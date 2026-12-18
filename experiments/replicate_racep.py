@@ -1,0 +1,175 @@
+"""Replicate RACE-P synthetic experiments with the same logic as scripts/experiment-detect-drift.py.
+
+Differences from the original script (deliberate, documented):
+  * Adds wall-clock timing per block (learning, prototype selection + detection) and summary timing.
+  * Writes a CSV row per run with paper-style columns (TP/FN/FP) plus timing and derived metrics.
+  * Does NOT change any algorithmic parameter. Parameters that the original script does not forward
+    (e.g. --distance) are reproduced as the original actually behaves, and recorded in the output.
+
+Usage (from the repository root):
+    python experiments/replicate_racep.py --stream mixed1 --block_size 1000 --explainer APete \
+        --kw_args alpha=0.05 --out results/racep_mixed1_chunk1000.json
+
+Run the original script on the same stream to check equivalence:
+    python scripts/experiment-detect-drift.py mixed1 APete -t 100 -kw alpha=0.05 -bs 1000
+"""
+from __future__ import annotations
+
+import argparse
+import gc
+import json
+import platform
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from river import forest
+
+from protree.data.named_stream import NamedStreamGeneratorFactory
+from protree.detectors import RaceP
+from protree.explainers import Explainer
+from protree.meta import RANDOM_SEED
+
+N_SAMPLES = 100_000  # same as the original script: while i * block_size < 100000
+
+
+def _parse_kw(kw_args: str) -> dict:
+    return dict(arg.split("=") for arg in kw_args.split(",")) if kw_args else {}
+
+
+def _git_info(root: Path) -> dict:
+    def run(*cmd):
+        return subprocess.check_output(cmd, cwd=root, text=True).strip()
+
+    try:
+        commit = run("git", "rev-parse", "HEAD")
+        dirty = bool(run("git", "status", "--porcelain", "--", "protree"))
+    except Exception:  # noqa: BLE001
+        commit, dirty = "unknown", None
+    return {"commit": commit, "uncommitted_changes_in_protree": dirty}
+
+
+def run_experiment(stream: str, explainer_name: str, kw_args: str, block_size: int, n_trees: int,
+                   measure: str, strategy: str, grace_period: int = 20) -> dict:
+    kw = _parse_kw(kw_args)
+    ds = NamedStreamGeneratorFactory.create(name=stream)
+
+    # Identical configuration to scripts/experiment-detect-drift.py
+    model = forest.ARFClassifier(seed=RANDOM_SEED, n_models=n_trees, leaf_prediction="nba",
+                                 grace_period=20, delta=0.1)
+    # The original script does NOT forward --distance to RaceP, so RaceP keeps its default distance="l2".
+    # RaceP grace period (γ). Default 20 = the original code's implicit default. See README notes:
+    # Figure 4 of the paper shows γ=40 chunks, but at chunk size 3000 the stream has only 33 blocks,
+    # so γ=40 cannot produce the detections reported in Table 4 for that chunk size.
+    detector = RaceP(model=model, prototype_selector=Explainer[explainer_name].value,
+                     prototype_selector_kwargs=kw, measure=measure, strategy=strategy,
+                     grace_period=grace_period)
+
+    drift_alarms: list[int] = []
+    block_timings = []
+    i = 0
+    t_total_start = time.perf_counter()
+
+    while i * block_size < N_SAMPLES:
+        x_block, y_block = zip(*ds.take(block_size))
+
+        t0 = time.perf_counter()
+        for x, y in zip(x_block, y_block):
+            model.learn_one(x, y)
+        t1 = time.perf_counter()
+        detector.update(x_block, y_block)
+        t2 = time.perf_counter()
+
+        block_timings.append({"block": i, "learn_s": t1 - t0, "detect_s": t2 - t1})
+        if detector.drift_detected:
+            drift_alarms.append(i * block_size)
+        i += 1
+        gc.collect()
+
+    total_s = time.perf_counter() - t_total_start
+
+    # Matching rule copied from scripts/experiment-detect-drift.py:
+    # alarm d_hat matches drift dp if (d_hat - 1.5*C) <= dp <= (d_hat + D + 1.5*C)
+    C, D = block_size, ds.drift_duration
+
+    def matches(d_hat: int, dp: int) -> bool:
+        return (d_hat - 1.5 * C) <= dp <= (d_hat + D + 1.5 * C)
+
+    drift_positions = list(ds.drift_position)
+    tp = sum(any(matches(d_hat, dp) for d_hat in drift_alarms) for dp in drift_positions)
+    fn = sum(not any(matches(d_hat, dp) for d_hat in drift_alarms) for dp in drift_positions)
+    fp = sum(not any(matches(d_hat, dp) for dp in drift_positions) for d_hat in drift_alarms)
+
+    learn_s = sum(b["learn_s"] for b in block_timings)
+    detect_s = sum(b["detect_s"] for b in block_timings)
+    n_blocks = len(block_timings)
+
+    # Detection delay: for each matched drift, first alarm inside its window minus drift start.
+    delays = []
+    for dp in drift_positions:
+        hits = [d_hat for d_hat in drift_alarms if matches(d_hat, dp)]
+        if hits:
+            delays.append(min(hits) - dp)
+
+    return {
+        "stream": stream,
+        "explainer": explainer_name,
+        "explainer_kwargs": kw,
+        "block_size": block_size,
+        "n_trees": n_trees,
+        "racep_grace_period": grace_period,
+        "measure": measure,
+        "strategy": strategy,
+        "distance_effective": "l2 (original script does not forward --distance)",
+        "random_seed": RANDOM_SEED,
+        "n_samples": N_SAMPLES,
+        "drift_positions": drift_positions,
+        "drift_duration": D,
+        "alarms": drift_alarms,
+        "TP": tp,
+        "FN": fn,
+        "FP": fp,
+        "precision": tp / (tp + fp) if (tp + fp) else None,
+        "recall": tp / (tp + fn) if (tp + fn) else None,
+        "mean_detection_delay_samples": (sum(delays) / len(delays)) if delays else None,
+        "n_blocks": n_blocks,
+        "time_total_s": total_s,
+        "time_learn_s": learn_s,
+        "time_detect_s": detect_s,
+        "time_detect_per_block_s": detect_s / n_blocks if n_blocks else None,
+        "block_timings": block_timings,
+    }
+
+
+def main() -> None:
+    p = argparse.ArgumentParser()
+    p.add_argument("--stream", required=True)
+    p.add_argument("--explainer", default="APete")
+    p.add_argument("--kw_args", default="alpha=0.05")
+    p.add_argument("--block_size", type=int, default=1000)
+    p.add_argument("--n_trees", type=int, default=100)
+    p.add_argument("--measure", default="prototype_reassignment_impact")
+    p.add_argument("--strategy", default="total")
+    p.add_argument("--out", required=True)
+    args = p.parse_args()
+
+    root = Path(__file__).resolve().parents[1]
+    result = run_experiment(args.stream, args.explainer, args.kw_args, args.block_size, args.n_trees,
+                            args.measure, args.strategy)
+    result["provenance"] = {
+        **_git_info(root),
+        "python": sys.version.split()[0],
+        "platform": platform.platform(),
+        "command": sys.argv,
+    }
+
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"{args.stream} chunk={args.block_size} TP={result['TP']} FN={result['FN']} FP={result['FP']} "
+          f"time_total={result['time_total_s']:.1f}s -> {out}")
+
+
+if __name__ == "__main__":
+    main()
