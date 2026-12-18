@@ -154,12 +154,13 @@ def main() -> None:
     p.add_argument("--n_trees", type=int, default=100)
     p.add_argument("--measure", default="prototype_reassignment_impact")
     p.add_argument("--strategy", default="total")
+    p.add_argument("--grace_period", type=int, default=20)
     p.add_argument("--out", required=True)
     args = p.parse_args()
 
     root = Path(__file__).resolve().parents[1]
     result = run_experiment(args.stream, args.explainer, args.kw_args, args.block_size, args.n_trees,
-                            args.measure, args.strategy)
+                            args.measure, args.strategy, grace_period=args.grace_period)
     result["provenance"] = {
         **_git_info(root),
         "python": sys.version.split()[0],
