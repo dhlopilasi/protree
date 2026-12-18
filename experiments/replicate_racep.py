@@ -1,5 +1,8 @@
 """Replicate RACE-P synthetic experiments with the same logic as scripts/experiment-detect-drift.py.
 
+Experimental environment: Google Colab (Python 3.13, current numpy). The numpy compatibility fix
+(np.in1d -> np.isin in protree/explainers/tree_distance.py) is needed there and is equivalent for 1-D input.
+
 Differences from the original script (deliberate, documented):
   * Adds wall-clock timing per block (learning, prototype selection + detection) and summary timing.
   * Writes a CSV row per run with paper-style columns (TP/FN/FP) plus timing and derived metrics.
