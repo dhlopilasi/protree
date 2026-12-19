@@ -112,7 +112,7 @@ Bảng của chúng ta phải đặt được cạnh Bảng 4 của bài báo v�
 
 - **Bốn dòng tiêu đề** cho mỗi nhóm cột, đúng thứ tự và đúng chữ: `Algorithm`, `Prototype sel.`, `Chunk size`, `No. prototypes`.
 - **Dòng tiêu đề cột**: `Data stream`, rồi với mỗi nhóm `TP`, `FN`, `FP`. Các nhóm ADWIN và Page-Hinkley có thêm `δ`, và `λ`, `α` như bài báo.
-- **Thứ tự nhóm**: các nhóm của bài báo theo đúng thứ tự gốc (RACE-P A-PETE 1000 dynamic, RACE-P A-PETE 3000 dynamic, RACE-P A-PETE 1000 5 per class, ADWIN, Page-Hinkley). Nhóm mới (ví dụ RACE-P + criticism) **thêm vào bên phải**, dùng đúng bốn dòng tiêu đề đó.
+- **Thứ tự nhóm**: các nhóm của bài báo theo đúng thứ tự gốc (RACE-P A-PETE 1000 dynamic, RACE-P A-PETE 3000 dynamic, RACE-P A-PETE 1000 5 per class, ADWIN, Page-Hinkley). Theo mục 6.0, ngay sau mỗi nhóm RACE-P của bài báo là nhóm baseline tái lập tương ứng (nếu có), rồi nhóm RACE-P + criticism tương ứng (nếu có). Mọi nhóm dùng đúng bốn dòng tiêu đề đó.
 - **Thứ tự dòng và tên luồng** đúng như bài báo, với chỉ số dưới:
 
   | Mã trong code | Tên hiển thị (LaTeX) |
