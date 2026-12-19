@@ -1,0 +1,19 @@
+# Reproduced baseline: paper Table 4, RACE-P / A-PETE / chunk 3000 / dynamic.
+# Environment: Google Colab (see docs/decisions.md).
+name: repro_apete_3000_g20
+role: reproduced
+pairs_with: paper_racep_apete_3000_dynamic
+algorithm: RACE-P
+prototype_sel: A-PETE
+chunk_size: 3000
+n_prototypes: dynamic
+explainer: APete
+kw_args: alpha=0.05
+grace_period: 20
+distance: original
+n_trees: 100
+measure: prototype_reassignment_impact
+strategy: total
+streams: all
+deviations:
+  - "grace_period=20: with 33 chunks γ=40 cannot detect; paper value for chunk 3000 unknown"

@@ -1,0 +1,19 @@
+# Repeatability check: same parameters as repro_apete_1000_g40 on two streams.
+# Environment: Google Colab (see docs/decisions.md).
+name: repeat_apete_1000_g40
+role: reproduced
+pairs_with: paper_racep_apete_1000_dynamic
+algorithm: RACE-P
+prototype_sel: A-PETE
+chunk_size: 1000
+n_prototypes: dynamic
+explainer: APete
+kw_args: alpha=0.05
+grace_period: 40
+distance: original
+n_trees: 100
+measure: prototype_reassignment_impact
+strategy: total
+streams: [mixed1, plane100]
+deviations:
+  - "grace_period=40 from Fig. 4 (code default is 20)"
