@@ -35,6 +35,31 @@ def _write_status(path: Path, name: str, done: list[str], remaining: list[str], 
     path.write_text(json.dumps(status, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
+SUMMARY_RUN_FIELDS = ["stream", "run_id", "TP", "FN", "FP", "time_total_s", "time_learn_s", "time_detect_s",
+                      "alarms", "drift_positions"]
+
+
+def write_summary(base: Path, runs: list[dict]) -> None:
+    """Compact <config>/summary.json (no per-block timings, shared provenance once) so the analyst can
+    read a whole group through the Drive connector in one small file; import with import_summary.py."""
+    if not runs:
+        return
+    first = runs[0]
+    common = {k: v for k, v in first["provenance"].items() if k != "command"}
+    summary = {k: first[k] for k in ("config", "config_hash", "params_hash", "role", "pairs_with")}
+    summary["provenance"] = common
+    summary["runs"] = []
+    for r in runs:
+        row = {k: r.get(k) for k in SUMMARY_RUN_FIELDS}
+        own = {k: v for k, v in r["provenance"].items() if k != "command"}
+        if own != common:
+            row["provenance"] = own
+        summary["runs"].append(row)
+    tmp = base / "summary.json.tmp"
+    tmp.write_text(json.dumps(summary, indent=1, ensure_ascii=False), encoding="utf-8")
+    os.replace(tmp, base / "summary.json")
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--config", required=True)
@@ -97,6 +122,7 @@ def main(argv: list[str] | None = None) -> int:
               f"time={result['time_total_s']:.0f}s", flush=True)
 
     done = [s for s in cfg.streams if is_done(s)]
+    write_summary(base, [json.loads(run_file(s).read_text(encoding="utf-8")) for s in done])
     _write_status(status_path, cfg.name, done, [s for s in cfg.streams if s not in done], None)
     print(f"{len(done)}/{len(cfg.streams)} streams done for {cfg.name}", flush=True)
     return 0

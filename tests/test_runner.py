@@ -91,6 +91,23 @@ class RunnerTests(unittest.TestCase):
                        .read_text(encoding="utf-8"))
         self.assertTrue(j["provenance"]["code_version"])
 
+    def test_summary_written_and_importable(self):
+        from import_summary import import_summary
+        from tables import load_run_group
+        self._main()
+        base = self.tmp / "probe_tree_distance_1000_g40"
+        s = json.loads((base / "summary.json").read_text(encoding="utf-8"))
+        self.assertEqual((s["config"], len(s["runs"])), ("probe_tree_distance_1000_g40", 2))
+        self.assertNotIn("block_timings", json.dumps(s))
+        self.assertEqual(s["runs"][0]["alarms"], [5000])
+        out = self.tmp / "imported"
+        self.assertEqual(import_summary(base / "summary.json", out), 2)
+        g = load_run_group(out, PROBE)
+        self.assertEqual((g.cells["mixed1"].tp, g.cells["mixed1"].alarms), (1, (5000,)))
+        self.assertEqual(g.provenance["environment"], s["provenance"]["environment"])
+        j = json.loads((out / "probe_tree_distance_1000_g40__mixed1.json").read_text(encoding="utf-8"))
+        self.assertTrue(j["imported_from_summary"])
+
     def test_no_table_csv_written(self):
         self._main()
         self.assertEqual(list(self.tmp.rglob("table4_*.csv")), [])
