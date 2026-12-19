@@ -1,0 +1,30 @@
+{
+ "config": "repro_apete_1000_g40",
+ "config_hash": "29e38a8b9246",
+ "params_hash": "c344fcc54d9e",
+ "role": "reproduced",
+ "pairs_with": "paper_racep_apete_1000_dynamic",
+ "provenance": {
+  "commit": "acf4d4b0b3d6afea61af69ae6e2697029f1fedd7",
+  "uncommitted_changes_in_protree": false,
+  "code_version": "protree=013606b7b60b;runner=7b681b02d29d",
+  "environment": "Google Colab",
+  "python": "3.13.18",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "library_versions": {"numpy": "2.4.6", "pandas": "2.2.3", "river": "0.27.0", "scikit-learn": "1.6.1"}
+ },
+ "runs": [
+  {"stream": "mixed1", "run_id": "repro_apete_1000_g40__mixed1", "TP": 1, "FN": 0, "FP": 3, "time_total_s": 248.14178539299996, "time_learn_s": 99.28187019000006, "time_detect_s": 139.21972792400038, "alarms": [50000, 59000, 71000, 95000], "drift_positions": [49900]},
+  {"stream": "plane100", "run_id": "repro_apete_1000_g40__plane100", "TP": 0, "FN": 4, "FP": 2, "time_total_s": 249.80990369999995, "time_learn_s": 103.08033074000059, "time_detect_s": 135.64714240499939, "alarms": [63000, 89000], "drift_positions": [55500, 77200, 83500, 94000]},
+  {"stream": "plane1000", "run_id": "repro_apete_1000_g40__plane1000", "TP": 2, "FN": 1, "FP": 1, "time_total_s": 250.38361188199997, "time_learn_s": 104.69179816499877, "time_detect_s": 134.4032470220002, "alarms": [63000, 73000, 89000], "drift_positions": [48500, 72200, 88700]},
+  {"stream": "plane5000", "run_id": "repro_apete_1000_g40__plane5000", "TP": 0, "FN": 2, "FP": 1, "time_total_s": 247.40191339800003, "time_learn_s": 101.43134000699979, "time_detect_s": 135.00377425200168, "alarms": [63000], "drift_positions": [43000, 75000]},
+  {"stream": "random_tree20", "run_id": "repro_apete_1000_g40__random_tree20", "TP": 0, "FN": 3, "FP": 0, "time_total_s": 306.17595541900005, "time_learn_s": 106.35828229700178, "time_detect_s": 160.11913380299848, "alarms": [], "drift_positions": [42100, 49800, 79500]},
+  {"stream": "random_tree500", "run_id": "repro_apete_1000_g40__random_tree500", "TP": 0, "FN": 3, "FP": 0, "time_total_s": 349.4215575530002, "time_learn_s": 93.45197609999559, "time_detect_s": 220.83062316100268, "alarms": [], "drift_positions": [50000, 70000, 90000]},
+  {"stream": "rbf1", "run_id": "repro_apete_1000_g40__rbf1", "TP": 0, "FN": 3, "FP": 0, "time_total_s": 264.0862372790002, "time_learn_s": 121.62838875000352, "time_detect_s": 132.5617516790012, "alarms": [], "drift_positions": [47100, 63000, 88800]},
+  {"stream": "rbf3000", "run_id": "repro_apete_1000_g40__rbf3000", "TP": 0, "FN": 2, "FP": 0, "time_total_s": 263.9915276490001, "time_learn_s": 121.23264122600267, "time_detect_s": 132.63295513000048, "alarms": [], "drift_positions": [44000, 71000]},
+  {"stream": "sea1", "run_id": "repro_apete_1000_g40__sea1", "TP": 0, "FN": 2, "FP": 0, "time_total_s": 249.01748331699991, "time_learn_s": 101.42966152700001, "time_detect_s": 137.6967676029999, "alarms": [], "drift_positions": [55000, 78500]},
+  {"stream": "sine1", "run_id": "repro_apete_1000_g40__sine1", "TP": 0, "FN": 4, "FP": 1, "time_total_s": 264.95748718000004, "time_learn_s": 106.11932902500439, "time_detect_s": 145.69345349499963, "alarms": [41000], "drift_positions": [42900, 55500, 67200, 81100]},
+  {"stream": "sine500", "run_id": "repro_apete_1000_g40__sine500", "TP": 2, "FN": 1, "FP": 0, "time_total_s": 266.776793085, "time_learn_s": 101.56603680000262, "time_detect_s": 152.48346884800003, "alarms": [41000, 61000], "drift_positions": [41300, 60000, 73000]},
+  {"stream": "stagger1", "run_id": "repro_apete_1000_g40__stagger1", "TP": 1, "FN": 1, "FP": 0, "time_total_s": 253.8720681359996, "time_learn_s": 107.61427589499544, "time_detect_s": 135.1160972400021, "alarms": [70000], "drift_positions": [43500, 69500]}
+ ]
+}

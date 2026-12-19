@@ -1,72 +1,40 @@
 {
   "stream": "sine500",
-  "explainer": "APete",
-  "explainer_kwargs": {
-    "alpha": "0.05"
-  },
-  "block_size": 1000,
-  "n_trees": 100,
-  "racep_grace_period": 40,
-  "measure": "prototype_reassignment_impact",
-  "strategy": "total",
-  "distance_effective": "l2 (original script does not forward --distance)",
-  "random_seed": 42,
-  "n_samples": 100000,
+  "run_id": "repro_apete_1000_g40__sine500",
+  "TP": 2,
+  "FN": 1,
+  "FP": 0,
+  "time_total_s": 266.776793085,
+  "time_learn_s": 101.56603680000262,
+  "time_detect_s": 152.48346884800003,
+  "alarms": [
+    41000,
+    61000
+  ],
   "drift_positions": [
     41300,
     60000,
     73000
   ],
-  "drift_duration": 500,
-  "alarms": [
-    41000,
-    61000
-  ],
-  "TP": 2,
-  "FN": 1,
-  "FP": 0,
-  "precision": 1.0,
-  "recall": 0.6666666666666666,
-  "mean_detection_delay_samples": 350.0,
-  "n_blocks": 100,
-  "time_total_s": 279.27,
-  "time_learn_s": 113.01,
-  "time_detect_s": 153.21,
-  "time_detect_per_block_s": 1.5321,
-  "block_timings_omitted": true,
-  "arm": "dynamic_1000",
-  "provenance": {
-    "commit": "0f431b8749186f49a703540feb1506d244e717c4",
-    "uncommitted_changes_in_protree": false,
-    "python": "3.13.18",
-    "command": [
-      "experiments/run_all.py",
-      "--out",
-      "/content/drive/MyDrive/racep_replication/chunk1000_grace40",
-      "--arms",
-      "dynamic_1000",
-      "--grace_period",
-      "40",
-      "--max_minutes",
-      "200"
-    ],
-    "library_versions": {},
-    "environment": "Google Colab"
-  },
-  "legacy_reconstruction": {
-    "summary_csv_drive_id": "1XOlsoEAxXiYZmHui-bGbOu20-z5QRDTE",
-    "batch_constant_fields_from": "dynamic_1000__mixed1.json",
-    "batch_constant_fields_drive_id": "19nTbwQRQUz1bZSCo1DPUjxHbi-UwccEk",
-    "original_json": "MyDrive/racep_replication/chunk1000_grace40/runs/dynamic_1000__sine500.json",
-    "note": "times rounded to 0.01 s as in the summary CSV; per-block timings not copied"
-  },
   "config": "repro_apete_1000_g40",
   "config_hash": "29e38a8b9246",
   "params_hash": "c344fcc54d9e",
   "role": "reproduced",
   "pairs_with": "paper_racep_apete_1000_dynamic",
-  "run_id": "repro_apete_1000_g40__sine500",
-  "legacy": true,
-  "legacy_source": "dynamic_1000__sine500.json",
-  "distance_setting": "original"
+  "provenance": {
+    "commit": "acf4d4b0b3d6afea61af69ae6e2697029f1fedd7",
+    "uncommitted_changes_in_protree": false,
+    "code_version": "protree=013606b7b60b;runner=7b681b02d29d",
+    "environment": "Google Colab",
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "library_versions": {
+      "numpy": "2.4.6",
+      "pandas": "2.2.3",
+      "river": "0.27.0",
+      "scikit-learn": "1.6.1"
+    }
+  },
+  "imported_from_summary": true,
+  "block_timings_omitted": true
 }

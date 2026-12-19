@@ -19,5 +19,5 @@ Cells: ours (reference); `*` = differs. Exact streams: 0/12 (same TP/FN/FP and, 
 | Total | 6 (29)* | 26 (3)* | 8 (34)* |  |
 
 † Time [s]: total wall-clock time per stream (ARF learning + prototype selection + detection); — = not reported in the paper.
-repro_apete_1000_g40: Google Colab, Python 3.13.18, library versions not recorded (legacy run), commit 0f431b8, grace 40, distance original; np.in1d→np.isin compatibility fix.
+repro_apete_1000_g40: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.27.0, scikit-learn 1.6.1, commit acf4d4b, grace 40, distance original; np.in1d→np.isin compatibility fix.
 repro_apete_1000_g40 deviation: grace_period=40 from Fig. 4 (code default is 20)
