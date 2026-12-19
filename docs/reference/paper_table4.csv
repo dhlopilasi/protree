@@ -1,0 +1,61 @@
+group_id,algorithm,prototype_sel,chunk_size,n_prototypes,stream,TP,FN,FP,delta,lambda,alpha
+paper_racep_apete_1000_dynamic,RACE-P,A-PETE,1000,dynamic,mixed1,1,0,1,,,
+paper_racep_apete_1000_dynamic,RACE-P,A-PETE,1000,dynamic,plane100,4,0,1,,,
+paper_racep_apete_1000_dynamic,RACE-P,A-PETE,1000,dynamic,plane1000,3,0,2,,,
+paper_racep_apete_1000_dynamic,RACE-P,A-PETE,1000,dynamic,plane5000,1,1,6,,,
+paper_racep_apete_1000_dynamic,RACE-P,A-PETE,1000,dynamic,random_tree20,3,0,1,,,
+paper_racep_apete_1000_dynamic,RACE-P,A-PETE,1000,dynamic,random_tree500,3,0,0,,,
+paper_racep_apete_1000_dynamic,RACE-P,A-PETE,1000,dynamic,rbf1,3,0,7,,,
+paper_racep_apete_1000_dynamic,RACE-P,A-PETE,1000,dynamic,rbf3000,2,0,10,,,
+paper_racep_apete_1000_dynamic,RACE-P,A-PETE,1000,dynamic,sea1,0,2,2,,,
+paper_racep_apete_1000_dynamic,RACE-P,A-PETE,1000,dynamic,sine1,4,0,4,,,
+paper_racep_apete_1000_dynamic,RACE-P,A-PETE,1000,dynamic,sine500,3,0,0,,,
+paper_racep_apete_1000_dynamic,RACE-P,A-PETE,1000,dynamic,stagger1,2,0,0,,,
+paper_racep_apete_3000_dynamic,RACE-P,A-PETE,3000,dynamic,mixed1,1,0,0,,,
+paper_racep_apete_3000_dynamic,RACE-P,A-PETE,3000,dynamic,plane100,4,0,0,,,
+paper_racep_apete_3000_dynamic,RACE-P,A-PETE,3000,dynamic,plane1000,3,0,0,,,
+paper_racep_apete_3000_dynamic,RACE-P,A-PETE,3000,dynamic,plane5000,2,0,0,,,
+paper_racep_apete_3000_dynamic,RACE-P,A-PETE,3000,dynamic,random_tree20,3,0,2,,,
+paper_racep_apete_3000_dynamic,RACE-P,A-PETE,3000,dynamic,random_tree500,3,0,0,,,
+paper_racep_apete_3000_dynamic,RACE-P,A-PETE,3000,dynamic,rbf1,3,0,0,,,
+paper_racep_apete_3000_dynamic,RACE-P,A-PETE,3000,dynamic,rbf3000,2,0,0,,,
+paper_racep_apete_3000_dynamic,RACE-P,A-PETE,3000,dynamic,sea1,0,2,0,,,
+paper_racep_apete_3000_dynamic,RACE-P,A-PETE,3000,dynamic,sine1,4,0,0,,,
+paper_racep_apete_3000_dynamic,RACE-P,A-PETE,3000,dynamic,sine500,3,0,0,,,
+paper_racep_apete_3000_dynamic,RACE-P,A-PETE,3000,dynamic,stagger1,2,0,0,,,
+paper_racep_apete_1000_5pc,RACE-P,A-PETE,1000,5 per class,mixed1,1,0,0,,,
+paper_racep_apete_1000_5pc,RACE-P,A-PETE,1000,5 per class,plane100,4,0,0,,,
+paper_racep_apete_1000_5pc,RACE-P,A-PETE,1000,5 per class,plane1000,3,0,0,,,
+paper_racep_apete_1000_5pc,RACE-P,A-PETE,1000,5 per class,plane5000,2,0,2,,,
+paper_racep_apete_1000_5pc,RACE-P,A-PETE,1000,5 per class,random_tree20,3,0,0,,,
+paper_racep_apete_1000_5pc,RACE-P,A-PETE,1000,5 per class,random_tree500,3,0,0,,,
+paper_racep_apete_1000_5pc,RACE-P,A-PETE,1000,5 per class,rbf1,3,0,1,,,
+paper_racep_apete_1000_5pc,RACE-P,A-PETE,1000,5 per class,rbf3000,2,0,2,,,
+paper_racep_apete_1000_5pc,RACE-P,A-PETE,1000,5 per class,sea1,0,2,1,,,
+paper_racep_apete_1000_5pc,RACE-P,A-PETE,1000,5 per class,sine1,4,0,2,,,
+paper_racep_apete_1000_5pc,RACE-P,A-PETE,1000,5 per class,sine500,3,0,0,,,
+paper_racep_apete_1000_5pc,RACE-P,A-PETE,1000,5 per class,stagger1,2,0,0,,,
+paper_adwin_1000,ADWIN,n/a,1000,n/a,mixed1,1,0,1,.030,,
+paper_adwin_1000,ADWIN,n/a,1000,n/a,plane100,3,1,0,.400,,
+paper_adwin_1000,ADWIN,n/a,1000,n/a,plane1000,3,1,0,.400,,
+paper_adwin_1000,ADWIN,n/a,1000,n/a,plane5000,2,0,0,.010,,
+paper_adwin_1000,ADWIN,n/a,1000,n/a,random_tree20,2,1,1,.020,,
+paper_adwin_1000,ADWIN,n/a,1000,n/a,random_tree500,3,0,0,.800,,
+paper_adwin_1000,ADWIN,n/a,1000,n/a,rbf1,2,1,1,.010,,
+paper_adwin_1000,ADWIN,n/a,1000,n/a,rbf3000,2,0,2,.010,,
+paper_adwin_1000,ADWIN,n/a,1000,n/a,sea1,1,1,1,.002,,
+paper_adwin_1000,ADWIN,n/a,1000,n/a,sine1,2,2,0,.300,,
+paper_adwin_1000,ADWIN,n/a,1000,n/a,sine500,3,0,0,.300,,
+paper_adwin_1000,ADWIN,n/a,1000,n/a,stagger1,1,1,0,.800,,
+paper_page_hinkley_1000,Page–Hinkley,n/a,1000,n/a,mixed1,1,0,0,.005,3.0,.999
+paper_page_hinkley_1000,Page–Hinkley,n/a,1000,n/a,plane100,4,0,0,.010,.3,.997
+paper_page_hinkley_1000,Page–Hinkley,n/a,1000,n/a,plane1000,4,0,0,.010,.3,.997
+paper_page_hinkley_1000,Page–Hinkley,n/a,1000,n/a,plane5000,2,0,0,.050,2.0,.999
+paper_page_hinkley_1000,Page–Hinkley,n/a,1000,n/a,random_tree20,3,0,0,.200,.5,.997
+paper_page_hinkley_1000,Page–Hinkley,n/a,1000,n/a,random_tree500,3,0,0,.020,0.5,.999
+paper_page_hinkley_1000,Page–Hinkley,n/a,1000,n/a,rbf1,3,0,0,.010,1.5,.999
+paper_page_hinkley_1000,Page–Hinkley,n/a,1000,n/a,rbf3000,2,0,0,.020,4.0,.999
+paper_page_hinkley_1000,Page–Hinkley,n/a,1000,n/a,sea1,1,1,0,.002,.1,.995
+paper_page_hinkley_1000,Page–Hinkley,n/a,1000,n/a,sine1,4,0,0,.002,0.2,.999
+paper_page_hinkley_1000,Page–Hinkley,n/a,1000,n/a,sine500,3,0,0,.100,0.5,.999
+paper_page_hinkley_1000,Page–Hinkley,n/a,1000,n/a,stagger1,2,0,0,.100,0.5,.999
