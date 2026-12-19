@@ -6,8 +6,9 @@ Experimental environment: Google Colab (Python 3.13, current numpy). The numpy c
 Differences from the original script (deliberate, documented):
   * Adds wall-clock timing per block (learning, prototype selection + detection) and summary timing.
   * Writes a CSV row per run with paper-style columns (TP/FN/FP) plus timing and derived metrics.
-  * Does NOT change any algorithmic parameter. Parameters that the original script does not forward
-    (e.g. --distance) are reproduced as the original actually behaves, and recorded in the output.
+  * Does NOT change any algorithmic parameter by default. Parameters that the original script does not
+    forward (e.g. --distance) are reproduced as the original actually behaves (distance="original"),
+    and recorded in the output; distance "l2"/"tree" are explicit hypothesis tests.
 
 Usage (from the repository root):
     python experiments/replicate_racep.py --stream mixed1 --block_size 1000 --explainer APete \
@@ -20,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import gc
+import importlib.metadata
 import json
 import platform
 import subprocess
@@ -53,21 +55,56 @@ def _git_info(root: Path) -> dict:
     return {"commit": commit, "uncommitted_changes_in_protree": dirty}
 
 
+def provenance(root: Path, argv: list[str]) -> dict:
+    return {
+        **_git_info(root),
+        "environment": environment(),
+        "python": sys.version.split()[0],
+        "platform": platform.platform(),
+        "library_versions": library_versions(),
+        "command": argv,
+    }
+
+
+def library_versions() -> dict[str, str]:
+    out = {}
+    for pkg in ("numpy", "pandas", "river", "scikit-learn"):
+        try:
+            out[pkg] = importlib.metadata.version(pkg)
+        except importlib.metadata.PackageNotFoundError:
+            out[pkg] = "not installed"
+    return out
+
+
+def environment() -> str:
+    return "Google Colab" if Path("/content").exists() else "local"
+
+
+def build_detector(model, explainer_name: str, kw: dict, measure: str, strategy: str,
+                   grace_period: int, distance: str) -> RaceP:
+    """RaceP as the paper script builds it.
+
+    distance="original" reproduces the script exactly: --distance is NOT forwarded, so RaceP keeps
+    its default (l2). "l2"/"tree" pass the value explicitly (hypothesis tests, see docs/decisions.md).
+    grace_period (γ): code default 20; Fig. 4 of the paper shows γ=40 chunks.
+    """
+    kwargs = dict(model=model, prototype_selector=Explainer[explainer_name].value,
+                  prototype_selector_kwargs=kw, measure=measure, strategy=strategy,
+                  grace_period=grace_period)
+    if distance != "original":
+        kwargs["distance"] = distance
+    return RaceP(**kwargs)
+
+
 def run_experiment(stream: str, explainer_name: str, kw_args: str, block_size: int, n_trees: int,
-                   measure: str, strategy: str, grace_period: int = 20) -> dict:
+                   measure: str, strategy: str, grace_period: int = 20, distance: str = "original") -> dict:
     kw = _parse_kw(kw_args)
     ds = NamedStreamGeneratorFactory.create(name=stream)
 
     # Identical configuration to scripts/experiment-detect-drift.py
     model = forest.ARFClassifier(seed=RANDOM_SEED, n_models=n_trees, leaf_prediction="nba",
                                  grace_period=20, delta=0.1)
-    # The original script does NOT forward --distance to RaceP, so RaceP keeps its default distance="l2".
-    # RaceP grace period (γ). Default 20 = the original code's implicit default. See README notes:
-    # Figure 4 of the paper shows γ=40 chunks, but at chunk size 3000 the stream has only 33 blocks,
-    # so γ=40 cannot produce the detections reported in Table 4 for that chunk size.
-    detector = RaceP(model=model, prototype_selector=Explainer[explainer_name].value,
-                     prototype_selector_kwargs=kw, measure=measure, strategy=strategy,
-                     grace_period=grace_period)
+    detector = build_detector(model, explainer_name, kw, measure, strategy, grace_period, distance)
 
     drift_alarms: list[int] = []
     block_timings = []
@@ -124,7 +161,8 @@ def run_experiment(stream: str, explainer_name: str, kw_args: str, block_size: i
         "racep_grace_period": grace_period,
         "measure": measure,
         "strategy": strategy,
-        "distance_effective": "l2 (original script does not forward --distance)",
+        "distance_setting": distance,
+        "distance_effective": detector.distance,
         "random_seed": RANDOM_SEED,
         "n_samples": N_SAMPLES,
         "drift_positions": drift_positions,
@@ -155,18 +193,15 @@ def main() -> None:
     p.add_argument("--measure", default="prototype_reassignment_impact")
     p.add_argument("--strategy", default="total")
     p.add_argument("--grace_period", type=int, default=20)
+    p.add_argument("--distance", default="original", choices=["original", "l2", "tree"])
     p.add_argument("--out", required=True)
     args = p.parse_args()
 
     root = Path(__file__).resolve().parents[1]
     result = run_experiment(args.stream, args.explainer, args.kw_args, args.block_size, args.n_trees,
-                            args.measure, args.strategy, grace_period=args.grace_period)
-    result["provenance"] = {
-        **_git_info(root),
-        "python": sys.version.split()[0],
-        "platform": platform.platform(),
-        "command": sys.argv,
-    }
+                            args.measure, args.strategy, grace_period=args.grace_period,
+                            distance=args.distance)
+    result["provenance"] = provenance(root, sys.argv)
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
