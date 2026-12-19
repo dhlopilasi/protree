@@ -96,6 +96,18 @@ Lệch tham số so với bài báo; push code; cấp quyền tài khoản; đư
 
 Bảng của chúng ta phải đặt được cạnh Bảng 4 của bài báo và đọc được theo cùng cách.
 
+### 6.0 Ba vai trò của các nhóm cột
+
+| Nhóm cột | Nguồn | TP/FN/FP | Time [s] | Dùng để |
+|---|---|---|---|---|
+| Bài báo | Bảng 4 gốc (Phụ lục A) | có | "—" (bài báo không báo cáo) | Mốc kiểm tra bản tái lập có đúng không |
+| Baseline tái lập | RACE-P gốc, chạy trên Google Colab | có | có | Đối chứng cho bản cải tiến |
+| RACE-P + criticism | Bản cải tiến, chạy trên Google Colab | có | có | Kết quả cải tiến |
+
+- **So sánh cải tiến là giữa baseline tái lập và RACE-P + criticism**: cùng môi trường, cùng cấu hình, cùng cách đo thời gian. Không so cải tiến trực tiếp với số của bài báo.
+- **Bài báo chỉ là mốc kiểm tra bản tái lập.** Chênh lệch giữa baseline tái lập và bài báo được báo cáo riêng, kèm nguyên nhân đã biết.
+- Mỗi nhóm baseline tái lập đứng ngay cạnh nhóm bài báo tương ứng (cùng chunk size, cùng số prototype). Nhóm criticism tương ứng đứng ngay sau.
+
 ### 6.1 Bố cục, giữ nguyên như bài báo
 
 - **Bốn dòng tiêu đề** cho mỗi nhóm cột, đúng thứ tự và đúng chữ: `Algorithm`, `Prototype sel.`, `Chunk size`, `No. prototypes`.
@@ -123,7 +135,7 @@ Bảng của chúng ta phải đặt được cạnh Bảng 4 của bài báo v�
 ### 6.2 Phần được thêm vào (theo yêu cầu: chỉ thêm cột thời gian, có giải thích)
 
 - Mỗi nhóm của chúng ta có thêm **một cột `Time [s]`†**, đặt sau `FP`: tổng thời gian chạy cả luồng (học ARF + chọn prototype + phát hiện).
-- Nhóm của bài báo không có cột thời gian. Ô đó để trống, không ghi 0.
+- Nhóm của bài báo không có số liệu thời gian: ô đó ghi **"—"**, kèm chú thích "không được báo cáo trong bài báo". Không để trống (dễ bị hiểu là thiếu dữ liệu) và không ghi 0 (dễ bị hiểu là chạy tức thì).
 - **Ghi chú dưới bảng** (bắt buộc): † định nghĩa thời gian đo; môi trường Google Colab (phiên bản Python và thư viện); commit; grace period; bản sửa `np.in1d` → `np.isin`; mọi điểm lệch so với cấu hình bài báo.
 - Precision, recall, độ trễ phát hiện **không vào bảng chính**. Chúng nằm ở bảng phụ riêng, có cùng thứ tự dòng.
 
