@@ -352,7 +352,35 @@ Expected: exit 0; `compare_repro_apete_1000_g40.md` Total row TP `6 (29)`; `comp
 
 ---
 
-### Task 9: Distance hypothesis and repeatability on Colab
+### Task 9a: Ambiguity sweep tooling (spec §7b)
+
+**Files:**
+- Create: `experiments/sweep.py`, `experiments/sweeps/table4_ambiguity.yaml`
+- Create: generated `experiments/configs/sweep_*.yaml`
+- Modify: `experiments/render.py` (add `match_score`), `experiments/make_table.py` (add `--rank-against`)
+- Test: `tests/test_sweep.py`
+
+**Interfaces:**
+- Consumes: `RunConfig`, `load_config` (Task 2); `compare`, `Group` (Tasks 4–5).
+- Produces: `expand(spec_path: Path) -> list[RunConfig]` and CLI `sweep.py expand SPEC --out experiments/configs` (writes one YAML per combination, name `sweep_<chunk>_g<grace>_<distance>_a<alpha>` or `sweep_5pc_<selector>`; deviations list each non-code-default choice with its source). Spec file: `base` (the repro_apete_1000 fields) + `arms`:
+  - `dynamic_1000`: grace {20, 40} × distance {original, tree} × alpha {0.05, 0.01}, pairs_with `paper_racep_apete_1000_dynamic` (8 configs).
+  - `dynamic_3000`: grace {20} × distance {original, tree} × alpha {0.05, 0.01}, chunk 3000, pairs_with `paper_racep_apete_3000_dynamic` (4 configs).
+  - `fixed5_1000`: explainer {G_KM, SM_A} with `n_prototypes=5`, grace/distance = the dynamic_1000 winner (filled in after that arm is ranked), pairs_with `paper_racep_apete_1000_5pc` (2 configs).
+- Produces: `match_score(ours: Group, ref: Group) -> dict` = `{"exact_streams": int, "exact_cells": int, "abs_error": int}` over TP/FN/FP; ranking key `(-exact_streams, abs_error, not is_code_default)`.
+- `make_table.py --rank-against PAPER_GROUP_ID --group ...` writes `ranking_<PAPER_GROUP_ID>.md`: one row per config with the three scores and its deviations, best first.
+- The existing legacy batch equals `sweep_1000_g40_original_a0.05` (same `params_hash`) and `sweep_3000_g20_original_a0.05`; backfill reuses them — those two are not rerun.
+
+- [ ] **Step 1: Write the failing tests** — `test_expand_counts` (8/4/2), `test_names_and_hash_unique`, `test_legacy_equivalence` (`params_hash` of `sweep_1000_g40_original_a0.05` == `repro_apete_1000_g40`), `test_match_score` (Mixed1 ours 1/0/3 vs paper 1/0/1 → exact_streams 0, exact_cells 2, abs_error 2), `test_ranking_order_and_tiebreak`.
+- [ ] **Step 2: Run to verify failure.**
+- [ ] **Step 3: Implement; generate the dynamic_1000 and dynamic_3000 configs.**
+- [ ] **Step 4: Run to verify pass.**
+- [ ] **Step 5: Commit and push.**
+
+### Task 9: Repeatability, distance hypothesis and ambiguity sweep on Colab
+
+Order matters: **repeatability first**. If `repeat_apete_1000_g40` differs from `repro_apete_1000_g40` (any `*` or `alarms differ`), stop the sweep, record it in `docs/decisions.md`, and report — rankings would be noise.
+
+After repeatability holds: run the 6 new `dynamic_1000` configs (≈50 min each), rank against `paper_racep_apete_1000_dynamic`, record the winner and why; set grace/distance for `fixed5_1000` from that winner, generate and run its 2 configs, rank against `paper_racep_apete_1000_5pc`; run the 3 new `dynamic_3000` configs (≈95 min each), rank against `paper_racep_apete_3000_dynamic`. Each config: notebook `CONFIG = "<name>"`, monitor `status.json` via Drive, download into `results/runs/<name>/`, merge registry. The probe config `probe_tree_distance_1000_g40` is superseded by `sweep_1000_g40_tree_a0.05` and is not run separately.
 
 **Files:**
 - Modify: `docs/decisions.md`

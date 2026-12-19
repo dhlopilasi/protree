@@ -162,6 +162,12 @@ Bảng của chúng ta phải đặt được cạnh Bảng 4 của bài báo v�
 - Cấu trúc thư mục `results/`.
 - Cách gắn mã băm cấu hình.
 
+## 7b. Quy tắc cho tham số mơ hồ
+
+Mọi tham số logic lấy từ bài báo gốc và code gốc (`scripts/experiment-detect-drift.py`, `protree/`). Khi hai nguồn mâu thuẫn hoặc đều im lặng, **chạy tất cả lựa chọn**, xếp hạng theo mức khớp Bảng 4 (số luồng khớp hoàn toàn TP/FN/FP, rồi tổng sai lệch tuyệt đối), chọn lựa chọn khớp nhất và ghi lý do vào `docs/decisions.md`. Tính lặp lại phải được xác nhận trước khi so các lựa chọn.
+
+Các điểm mơ hồ đã xác định: grace γ ∈ {20, 40}; khoảng cách PRI ∈ {L2 (script gốc), cây}; alpha A-PETE ∈ {0.05 (mặc định code), 0.01 (README)}; selector cho nhóm 5 per class ∈ {`G_KM`, `SM_A`}. Với chunk 3000 chỉ γ = 20 khả thi (33 chunk).
+
 ## 8. Việc mở
 
 - **Bài báo không nhất quán ở Plane$_{1000}$**: luồng có 3 drift, nhưng ADWIN ghi TP+FN = 4 và Page-Hinkley ghi TP = 4. Tham chiếu ghi đúng như in, đánh dấu ô này, và bước kiểm tra 6.4 bỏ qua TP+FN cho riêng các ô của bài báo.
