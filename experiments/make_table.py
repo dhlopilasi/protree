@@ -14,7 +14,9 @@ import argparse
 import sys
 from pathlib import Path
 
-from render import compare_markdown, to_latex, to_wide_csv
+from config import load_config
+from render import compare_markdown, ranking_markdown, to_latex, to_wide_csv
+from sweep import is_code_default
 from tables import TableValidationError, load_paper_groups, load_run_group, order_groups, validate
 
 
@@ -22,6 +24,8 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--reference", required=True)
     p.add_argument("--group", nargs=2, action="append", default=[], metavar=("RUNS_DIR", "CONFIG"))
+    p.add_argument("--rank-against", dest="rank_against", metavar="PAPER_GROUP_ID",
+                   help="also write ranking_<id>.md: our groups paired with it, best match first")
     p.add_argument("--out", required=True)
     args = p.parse_args(argv)
 
@@ -46,6 +50,14 @@ def main(argv: list[str] | None = None) -> int:
         if g.role == "criticism":
             ref = next((r for r in ours if r.role == "reproduced" and r.pairs_with == g.pairs_with), ref)
         (out / f"compare_{g.group_id}.md").write_text(compare_markdown(g, ref), encoding="utf-8")
+    if args.rank_against:
+        if args.rank_against not in by_id:
+            print(f"unknown paper group: {args.rank_against}", flush=True)
+            return 1
+        defaults = {load_config(Path(c)).name: is_code_default(load_config(Path(c))) for _, c in args.group}
+        entries = [(g, defaults[g.group_id]) for g in ours if g.pairs_with == args.rank_against]
+        (out / f"ranking_{args.rank_against}.md").write_text(
+            ranking_markdown(by_id[args.rank_against], entries), encoding="utf-8")
     print(f"wrote {len(groups)} groups to {out}", flush=True)
     return 0
 

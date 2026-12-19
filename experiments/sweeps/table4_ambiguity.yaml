@@ -1,0 +1,33 @@
+# Ambiguity sweep for the paper's Table 4 (spec §7b): run every option the paper/code leave open,
+# then rank configs by how closely they match the paper (make_table.py --rank-against).
+# Environment: Google Colab. Code defaults: grace 20, distance original (not forwarded), alpha 0.05.
+base:
+  role: reproduced
+  algorithm: RACE-P
+  prototype_sel: A-PETE
+  n_prototypes: dynamic
+  explainer: APete
+  n_trees: 100
+  measure: prototype_reassignment_impact
+  strategy: total
+arms:
+  dynamic_1000:
+    chunk_size: 1000
+    pairs_with: paper_racep_apete_1000_dynamic
+    grace_period: [20, 40]
+    distance: [original, tree]
+    alpha: ["0.05", "0.01"]
+  dynamic_3000:
+    chunk_size: 3000
+    pairs_with: paper_racep_apete_3000_dynamic
+    grace_period: [20]          # 33 chunks: γ=40 never leaves the reference window
+    distance: [original, tree]
+    alpha: ["0.05", "0.01"]
+  fixed5_1000:
+    chunk_size: 1000
+    pairs_with: paper_racep_apete_1000_5pc
+    n_prototypes: 5 per class
+    explainer: [G_KM, SM_A]     # A-PETE has no fixed-count option; SM_A = A-PETE without the alpha stop
+    kw_args: n_prototypes=5
+    # grace/distance: the dynamic_1000 winner. Placeholder until that arm is ranked (Task 9).
+    winner: {grace_period: 40, distance: original}

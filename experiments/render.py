@@ -148,3 +148,35 @@ def compare_markdown(ours: Group, ref: Group) -> str:
     out += [f"| {r['stream']} | {r['TP']} | {r['FN']} | {r['FP']} | {r['note']} |" for r in rows]
     out += ["", *build_notes([ours])]
     return "\n".join(out) + "\n"
+
+
+def match_score(ours: Group, ref: Group) -> dict:
+    """How closely ours reproduces ref over TP/FN/FP of the streams both have."""
+    exact_streams = exact_cells = abs_error = 0
+    for s in STREAMS:
+        o, r = ours.cells.get(s), ref.cells.get(s)
+        if o is None or r is None:
+            continue
+        diffs = [abs(a - b) for a, b in zip((o.tp, o.fn, o.fp), (r.tp, r.fn, r.fp))]
+        exact_streams += not any(diffs)
+        exact_cells += sum(d == 0 for d in diffs)
+        abs_error += sum(diffs)
+    return {"exact_streams": exact_streams, "exact_cells": exact_cells, "abs_error": abs_error}
+
+
+def rank_key(score: dict, is_code_default: bool) -> tuple:
+    """Best first: most exact streams, then least absolute error, then the code default on ties."""
+    return (-score["exact_streams"], score["abs_error"], not is_code_default)
+
+
+def ranking_markdown(ref: Group, entries: list[tuple[Group, bool]]) -> str:
+    rows = sorted(((match_score(g, ref), d, g) for g, d in entries), key=lambda x: rank_key(x[0], x[1]))
+    out = [f"# Ranking against {ref.group_id}", "",
+           "Order: exact streams (desc), absolute TP/FN/FP error (asc), code default first on ties.", "",
+           "| Rank | Config | Exact streams | Exact cells | Abs. error | Code default | Deviations |",
+           "|---|---|---|---|---|---|---|"]
+    for i, (s, d, g) in enumerate(rows, 1):
+        dev = "; ".join(g.deviations) or "—"
+        out.append(f"| {i} | {g.group_id} | {s['exact_streams']}/{len(STREAMS)} | {s['exact_cells']} | "
+                   f"{s['abs_error']} | {'yes' if d else 'no'} | {dev} |")
+    return "\n".join(out) + "\n"
