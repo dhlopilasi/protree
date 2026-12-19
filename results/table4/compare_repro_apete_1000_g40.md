@@ -1,6 +1,6 @@
 # repro_apete_1000_g40 vs paper_racep_apete_1000_dynamic
 
-Cells: ours (reference); `*` = differs. Exact streams: 0/12.
+Cells: ours (reference); `*` = differs. Exact streams: 0/12 (same TP/FN/FP and, where both groups record them, the same alarm positions).
 
 | Data stream | TP | FN | FP | Note |
 |---|---|---|---|---|

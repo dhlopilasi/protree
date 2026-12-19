@@ -105,6 +105,22 @@ class RenderTests(unittest.TestCase):
         self.assertIn("paper_racep_apete_1000_dynamic", (out / "compare_repro_apete_1000_g40.md").read_text("utf-8"))
         self.assertIn("vs repro_apete_1000_g40", (out / "compare_crit_1000.md").read_text("utf-8"))
 
+    def test_cli_pair_writes_compare(self):
+        rep_cfg = CFG / "repeat_apete_1000_g40.yaml"
+        rep_runs = full_runs(rep_cfg)
+        write_run(rep_runs, rep_cfg, "mixed1", tp=1, fn=0, fp=3, alarms=(43000,))
+        out = tmpdir() / "out"
+        with redirect_stdout(io.StringIO()):
+            code = make_table.main(["--reference", str(REFERENCE), "--streams", "mixed1", "plane100",
+                                    "--group", str(rep_runs), str(rep_cfg),
+                                    "--group", str(self.repro_runs), str(REPRO_1000),
+                                    "--pair", "repeat_apete_1000_g40", "repro_apete_1000_g40", "--out", str(out)])
+        self.assertEqual(code, 0)
+        text = (out / "compare_repeat_apete_1000_g40_vs_repro_apete_1000_g40.md").read_text("utf-8")
+        self.assertIn("alarms differ", text)
+        self.assertIn("Exact streams: 1/2", text)
+        self.assertNotIn("Plane1000", text)
+
     def test_cli_exit_code_on_invalid(self):
         runs = full_runs(REPRO_1000, streams=STREAMS[:7])
         buf = io.StringIO()

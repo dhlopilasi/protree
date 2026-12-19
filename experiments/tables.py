@@ -155,11 +155,12 @@ def order_groups(paper: list[Group], ours: list[Group]) -> list[Group]:
     return out
 
 
-def validate(groups: list[Group]) -> None:
+def validate(groups: list[Group], streams: list[str] = STREAMS) -> None:
+    """streams: the streams every group must have (all 12 for a table; a subset for probes)."""
     problems: list[str] = []
     paper_ids = {g.group_id for g in groups if g.role == "paper"}
     for g in groups:
-        missing = [s for s in STREAMS if s not in g.cells]
+        missing = [s for s in streams if s not in g.cells]
         if missing:
             problems.append(f"{g.group_id}: missing streams: {', '.join(missing)}")
         if g.role == "paper":

@@ -141,9 +141,10 @@ def compare(ours: Group, ref: Group) -> list[dict]:
 
 def compare_markdown(ours: Group, ref: Group) -> str:
     rows = compare(ours, ref)
-    n_exact = sum(not r["mismatch"] for r in rows[:-1])
+    n_exact = sum(not r["mismatch"] and not r["note"] for r in rows[:-1])
     out = [f"# {ours.group_id} vs {ref.group_id}", "",
-           f"Cells: ours (reference); `*` = differs. Exact streams: {n_exact}/{len(rows) - 1}.", "",
+           f"Cells: ours (reference); `*` = differs. Exact streams: {n_exact}/{len(rows) - 1} "
+           f"(same TP/FN/FP and, where both groups record them, the same alarm positions).", "",
            "| Data stream | TP | FN | FP | Note |", "|---|---|---|---|---|"]
     out += [f"| {r['stream']} | {r['TP']} | {r['FN']} | {r['FP']} | {r['note']} |" for r in rows]
     out += ["", *build_notes([ours])]

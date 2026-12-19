@@ -17,6 +17,7 @@ from pathlib import Path
 from config import load_config
 from render import compare_markdown, ranking_markdown, to_latex, to_wide_csv
 from sweep import is_code_default
+from streams import STREAMS
 from tables import TableValidationError, load_paper_groups, load_run_group, order_groups, validate
 
 
@@ -26,6 +27,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--group", nargs=2, action="append", default=[], metavar=("RUNS_DIR", "CONFIG"))
     p.add_argument("--rank-against", dest="rank_against", metavar="PAPER_GROUP_ID",
                    help="also write ranking_<id>.md: our groups paired with it, best match first")
+    p.add_argument("--streams", nargs="+", default=STREAMS,
+                   help="streams every group must have (default: all 12; a subset for probes)")
+    p.add_argument("--pair", nargs=2, action="append", default=[], metavar=("GROUP_ID", "REF_GROUP_ID"),
+                   help="also write compare_<GROUP_ID>_vs_<REF_GROUP_ID>.md (e.g. a repeat vs its original)")
     p.add_argument("--out", required=True)
     args = p.parse_args(argv)
 
@@ -33,7 +38,10 @@ def main(argv: list[str] | None = None) -> int:
         paper = load_paper_groups(Path(args.reference))
         ours = [load_run_group(Path(d), Path(c)) for d, c in args.group]
         groups = order_groups(paper, ours)
-        validate(groups)
+        validate(groups, streams=args.streams)
+        unknown = [g for pair in args.pair for g in pair if g not in {x.group_id for x in groups}]
+        if unknown:
+            raise TableValidationError([f"unknown --pair group: {g}" for g in unknown])
     except TableValidationError as e:
         print("Table validation failed:", flush=True)
         for problem in e.problems:
@@ -50,6 +58,8 @@ def main(argv: list[str] | None = None) -> int:
         if g.role == "criticism":
             ref = next((r for r in ours if r.role == "reproduced" and r.pairs_with == g.pairs_with), ref)
         (out / f"compare_{g.group_id}.md").write_text(compare_markdown(g, ref), encoding="utf-8")
+    for gid, rid in args.pair:
+        (out / f"compare_{gid}_vs_{rid}.md").write_text(compare_markdown(by_id[gid], by_id[rid]), encoding="utf-8")
     if args.rank_against:
         if args.rank_against not in by_id:
             print(f"unknown paper group: {args.rank_against}", flush=True)

@@ -65,6 +65,12 @@ class TablesTests(unittest.TestCase):
         self.assertIn("missing streams: plane1000, plane5000", str(e.exception))
         self.assertIn("repro_apete_1000_g40", str(e.exception))
 
+    def test_validate_subset_streams(self):
+        g = self.group(CFG / "repeat_apete_1000_g40.yaml")  # mixed1, plane100 only
+        validate(self.paper + [g], streams=["mixed1", "plane100"])
+        with self.assertRaisesRegex(TableValidationError, "missing streams: plane1000"):
+            validate(self.paper + [g])
+
     def test_valid_table_passes(self):
         validate(order_groups(self.paper, [self.group(REPRO_1000), self.group(REPRO_3000)]))
 
