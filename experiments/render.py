@@ -51,7 +51,12 @@ def build_notes(groups: list[Group]) -> list[str]:
             continue
         p = g.provenance
         v = p.get("library_versions") or {}
-        libs = ", ".join(f"{k} {v.get(k, '?')}" for k in ("numpy", "pandas", "river", "scikit-learn"))
+        if v:
+            libs = ", ".join(f"{k} {v.get(k, '?')}" for k in ("numpy", "pandas", "river", "scikit-learn"))
+        elif p.get("legacy"):
+            libs = "library versions not recorded (legacy run)"
+        else:
+            libs = "library versions missing"
         commit = (p.get("commit") or "?")[:7]
         notes.append(f"{g.group_id}: {p.get('environment', '?')}, Python {p.get('python', '?')}, {libs}, "
                      f"commit {commit}, grace {p.get('grace_period', '?')}, distance {p.get('distance', '?')}; "

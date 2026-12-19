@@ -31,6 +31,7 @@ from pathlib import Path
 
 from river import forest
 
+from config import parse_kw_args
 from protree.data.named_stream import NamedStreamGeneratorFactory
 from protree.detectors import RaceP
 from protree.explainers import Explainer
@@ -39,8 +40,7 @@ from protree.meta import RANDOM_SEED
 N_SAMPLES = 100_000  # same as the original script: while i * block_size < 100000
 
 
-def _parse_kw(kw_args: str) -> dict:
-    return dict(arg.split("=") for arg in kw_args.split(",")) if kw_args else {}
+_parse_kw = parse_kw_args  # same parsing as scripts/experiment-detect-drift.py
 
 
 def _git_info(root: Path) -> dict:

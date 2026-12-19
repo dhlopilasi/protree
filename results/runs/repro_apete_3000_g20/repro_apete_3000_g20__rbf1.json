@@ -1,0 +1,69 @@
+{
+  "stream": "rbf1",
+  "explainer": "APete",
+  "explainer_kwargs": {
+    "alpha": "0.05"
+  },
+  "block_size": 3000,
+  "n_trees": 100,
+  "racep_grace_period": 20,
+  "measure": "prototype_reassignment_impact",
+  "strategy": "total",
+  "distance_effective": "l2 (original script does not forward --distance)",
+  "random_seed": 42,
+  "n_samples": 100000,
+  "drift_positions": [
+    47100,
+    63000,
+    88800
+  ],
+  "drift_duration": 1,
+  "alarms": [],
+  "TP": 0,
+  "FN": 3,
+  "FP": 0,
+  "precision": null,
+  "recall": 0.0,
+  "mean_detection_delay_samples": null,
+  "n_blocks": 34,
+  "time_total_s": 461.28,
+  "time_learn_s": 128.34,
+  "time_detect_s": 329.22,
+  "time_detect_per_block_s": 9.683,
+  "block_timings_omitted": true,
+  "arm": "dynamic_3000",
+  "provenance": {
+    "commit": "0f431b8749186f49a703540feb1506d244e717c4",
+    "uncommitted_changes_in_protree": false,
+    "python": "3.13.18",
+    "command": [
+      "experiments/run_all.py",
+      "--out",
+      "/content/drive/MyDrive/racep_replication/chunk3000_grace20",
+      "--arms",
+      "dynamic_3000",
+      "--grace_period",
+      "20",
+      "--max_minutes",
+      "200"
+    ],
+    "library_versions": {},
+    "environment": "Google Colab"
+  },
+  "legacy_reconstruction": {
+    "summary_csv_drive_id": "1YL8RJ7F02itjA4Eo4ZtKExteJevu4Jcr",
+    "batch_constant_fields_from": "dynamic_3000__mixed1.json",
+    "batch_constant_fields_drive_id": "1hsqzZl2y3j92TkuJHcZldshrga_PQRgE",
+    "original_json": "MyDrive/racep_replication/chunk3000_grace20/runs/dynamic_3000__rbf1.json",
+    "note": "times rounded to 0.01 s as in the summary CSV; per-block timings not copied"
+  },
+  "config": "repro_apete_3000_g20",
+  "config_hash": "251b81aa0732",
+  "params_hash": "e5bf2939513f",
+  "role": "reproduced",
+  "pairs_with": "paper_racep_apete_3000_dynamic",
+  "run_id": "repro_apete_3000_g20__rbf1",
+  "legacy": true,
+  "legacy_source": "dynamic_3000__rbf1.json",
+  "distance_setting": "original"
+}

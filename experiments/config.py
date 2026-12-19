@@ -84,6 +84,11 @@ def load_config(path: str | Path) -> RunConfig:
     )
 
 
+def parse_kw_args(kw_args: str) -> dict[str, str]:
+    """'alpha=0.05,beta=1' -> {'alpha': '0.05', 'beta': '1'} (same parsing as the paper script)."""
+    return dict(arg.split("=") for arg in kw_args.split(",")) if kw_args else {}
+
+
 def config_hash(cfg: RunConfig) -> str:
     """First 12 hex chars of sha256 over every field except name and deviations."""
     payload = {k: v for k, v in dataclasses.asdict(cfg).items() if k not in ("name", "deviations")}
