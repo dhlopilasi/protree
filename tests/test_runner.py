@@ -72,6 +72,25 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(self.calls, [])
         self.assertEqual(len(read_registry(self.tmp / "registry.csv")), 2)
 
+    def test_corrupt_or_stale_json_is_rerun(self):
+        self._main()
+        runs = self.tmp / "probe_tree_distance_1000_g40" / "runs"
+        (runs / "probe_tree_distance_1000_g40__mixed1.json").write_text('{"TP": 1, "trunc', encoding="utf-8")
+        stale = json.loads((runs / "probe_tree_distance_1000_g40__plane100.json").read_text(encoding="utf-8"))
+        stale["config_hash"] = "000000000000"
+        (runs / "probe_tree_distance_1000_g40__plane100.json").write_text(json.dumps(stale), encoding="utf-8")
+        self.calls.clear()
+        self._main()
+        self.assertEqual([c[0] for c in self.calls], ["mixed1", "plane100"])
+        self.assertEqual(list(runs.glob("*.tmp")), [])
+        json.loads((runs / "probe_tree_distance_1000_g40__mixed1.json").read_text(encoding="utf-8"))
+
+    def test_provenance_has_code_version(self):
+        self._main()
+        j = json.loads((self.tmp / "probe_tree_distance_1000_g40/runs/probe_tree_distance_1000_g40__mixed1.json")
+                       .read_text(encoding="utf-8"))
+        self.assertTrue(j["provenance"]["code_version"])
+
     def test_no_table_csv_written(self):
         self._main()
         self.assertEqual(list(self.tmp.rglob("table4_*.csv")), [])

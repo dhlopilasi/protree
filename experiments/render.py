@@ -57,7 +57,7 @@ def build_notes(groups: list[Group]) -> list[str]:
             libs = "library versions not recorded (legacy run)"
         else:
             libs = "library versions missing"
-        commit = (p.get("commit") or "?")[:7]
+        commit = ", ".join(c.strip()[:7] for c in (p.get("commit") or "?").split(","))
         notes.append(f"{g.group_id}: {p.get('environment', '?')}, Python {p.get('python', '?')}, {libs}, "
                      f"commit {commit}, grace {p.get('grace_period', '?')}, distance {p.get('distance', '?')}; "
                      f"np.in1d→np.isin compatibility fix.")

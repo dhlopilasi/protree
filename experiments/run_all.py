@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import json
+import os
 import sys
 import time
 from datetime import datetime, timezone
@@ -55,8 +56,16 @@ def main(argv: list[str] | None = None) -> int:
     def run_file(stream: str) -> Path:
         return runs_dir / f"{cfg.name}__{stream}.json"
 
+    def is_done(stream: str) -> bool:
+        """Finished = the JSON parses and was produced by this exact config (a partial write from a
+        Colab disconnect, or a run of an edited config, is redone)."""
+        try:
+            return json.loads(run_file(stream).read_text(encoding="utf-8")).get("config_hash") == c_hash
+        except (OSError, ValueError):
+            return False
+
     for stream in cfg.streams:
-        done = [s for s in cfg.streams if run_file(s).exists()]
+        done = [s for s in cfg.streams if is_done(s)]
         remaining = [s for s in cfg.streams if s not in done]
         if stream in done:
             print(f"skip (done): {stream}", flush=True)
@@ -75,7 +84,9 @@ def main(argv: list[str] | None = None) -> int:
         result.update(config=cfg.name, config_hash=c_hash, params_hash=p_hash, role=cfg.role,
                       pairs_with=cfg.pairs_with, run_id=run_id,
                       config_fields=dataclasses.asdict(cfg), provenance=prov)
-        run_file(stream).write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
+        tmp = run_file(stream).with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
+        os.replace(tmp, run_file(stream))  # atomic: never leaves a half-written JSON behind
         append_run(out / "registry.csv", {
             "run_id": run_id, "config": cfg.name, "config_hash": c_hash, "params_hash": p_hash,
             "commit": prov["commit"], "environment": prov["environment"],
@@ -85,7 +96,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  TP={result['TP']} FN={result['FN']} FP={result['FP']} "
               f"time={result['time_total_s']:.0f}s", flush=True)
 
-    done = [s for s in cfg.streams if run_file(s).exists()]
+    done = [s for s in cfg.streams if is_done(s)]
     _write_status(status_path, cfg.name, done, [s for s in cfg.streams if s not in done], None)
     print(f"{len(done)}/{len(cfg.streams)} streams done for {cfg.name}", flush=True)
     return 0

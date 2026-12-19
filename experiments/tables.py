@@ -72,7 +72,10 @@ def load_paper_groups(csv_path: Path) -> list[Group]:
 
 
 def _provenance_key(p: dict) -> str:
-    keep = {k: p.get(k) for k in ("commit", "environment", "python", "library_versions")}
+    # code_version (git tree of protree/ + runner blob) identifies the code; commits that only touch
+    # docs or configs (e.g. between two Colab sessions of one group) do not split a group.
+    code = ("code_version", p["code_version"]) if p.get("code_version") else ("commit", p.get("commit"))
+    keep = {code[0]: code[1], **{k: p.get(k) for k in ("environment", "python", "library_versions")}}
     return json.dumps(keep, sort_keys=True)
 
 
@@ -87,7 +90,11 @@ def load_run_group(runs_dir: Path, config_path: Path) -> Group:
     problems: list[str] = []
     runs = []
     for f in files:
-        d = json.loads(f.read_text(encoding="utf-8"))
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+        except ValueError as e:
+            problems.append(f"{f.name}: unreadable JSON ({e}); delete it and rerun run_all.py for that stream")
+            continue
         if "config_hash" not in d or "params_hash" not in d:
             problems.append(f"{f.name}: legacy run JSON without config_hash; "
                             f"run backfill_legacy.py --config {config_path} first")
@@ -97,9 +104,21 @@ def load_run_group(runs_dir: Path, config_path: Path) -> Group:
         raise TableValidationError(problems)
 
     found = sorted({(d.get("config", "?"), d["params_hash"]) for _, d in runs} | {(cfg.name, expected)})
-    if len({h for _, h in found}) > 1 or any(d["params_hash"] != expected for _, d in runs):
+    if len(found) > 1:  # another config (even one with identical parameters) or other parameters
         raise TableValidationError(
             ["mixed configs: " + ", ".join(f"{n} ({h})" for n, h in found) + f" in {runs_dir}"])
+
+    seen: dict[str, str] = {}
+    for f, d in runs:
+        s = d.get("stream")
+        if s not in cfg.streams:
+            problems.append(f"{f.name}: stream {s!r} is not in config {cfg.name}")
+        elif s in seen:
+            problems.append(f"{f.name}: stream {s} also in {seen[s]}")
+        else:
+            seen[s] = f.name
+    if problems:
+        raise TableValidationError(problems)
 
     for f, d in runs:
         prov = d.get("provenance") or {}
@@ -117,7 +136,8 @@ def load_run_group(runs_dir: Path, config_path: Path) -> Group:
                                     f"python/library versions); rerun or split the group: {sorted(keys)}"])
 
     first = runs[0][1]["provenance"]
-    provenance = {k: first.get(k) for k in ("commit", "environment", "python")}
+    provenance = {k: first.get(k) for k in ("environment", "python", "code_version")}
+    provenance["commit"] = ", ".join(sorted({d["provenance"]["commit"] for _, d in runs}))
     provenance.update(library_versions=first.get("library_versions") or {},
                       legacy=any(bool(d.get("legacy")) for _, d in runs),
                       grace_period=cfg.grace_period, distance=cfg.distance)

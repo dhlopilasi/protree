@@ -1,6 +1,6 @@
 import unittest
 
-from tests._fixtures import CFG, REFERENCE, full_runs, tmpdir, write_config, write_run
+from tests._fixtures import CFG, PROVENANCE, REFERENCE, full_runs, tmpdir, write_config, write_run
 
 from streams import STREAMS  # noqa: E402  (path set by _fixtures)
 from tables import (TableValidationError, load_paper_groups, load_run_group,  # noqa: E402
@@ -95,6 +95,37 @@ class TablesTests(unittest.TestCase):
         self.assertIn("mixed configs: ", str(e.exception))
         self.assertIn("other_g20", str(e.exception))
         self.assertIn("repro_apete_1000_g40", str(e.exception))
+
+    def test_same_params_other_config_rejected(self):
+        runs = full_runs(REPRO_1000)
+        write_run(runs, CFG / "sweep_1000_g40_original_a0.05.yaml", "mixed1", fp=9)  # same params_hash
+        with self.assertRaises(TableValidationError) as e:
+            load_run_group(runs, REPRO_1000)
+        self.assertIn("mixed configs: ", str(e.exception))
+        self.assertIn("sweep_1000_g40_original_a0.05", str(e.exception))
+
+    def test_stream_outside_config_rejected(self):
+        cfg = CFG / "repeat_apete_1000_g40.yaml"
+        runs = full_runs(cfg)
+        write_run(runs, cfg, "sine1")
+        with self.assertRaisesRegex(TableValidationError, "sine1"):
+            load_run_group(runs, cfg)
+
+    def test_corrupt_json_is_validation_error(self):
+        runs = full_runs(REPRO_1000)
+        (runs / "repro_apete_1000_g40__mixed1.json").write_text('{"stream": "mix', encoding="utf-8")
+        with self.assertRaisesRegex(TableValidationError, "unreadable JSON"):
+            load_run_group(runs, REPRO_1000)
+
+    def test_same_code_different_commit_accepted(self):
+        runs = full_runs(REPRO_1000, provenance=dict(PROVENANCE, code_version="tree:abc"))
+        write_run(runs, REPRO_1000, "mixed1", provenance=dict(PROVENANCE, commit="f" * 40, code_version="tree:abc"))
+        g = load_run_group(runs, REPRO_1000)
+        self.assertIn("fffffff", g.provenance["commit"])
+        runs2 = full_runs(REPRO_1000, provenance=dict(PROVENANCE, code_version="tree:abc"))
+        write_run(runs2, REPRO_1000, "mixed1", provenance=dict(PROVENANCE, code_version="tree:xyz"))
+        with self.assertRaisesRegex(TableValidationError, "provenance differs"):
+            load_run_group(runs2, REPRO_1000)
 
     def test_missing_provenance_rejected(self):
         runs = full_runs(REPRO_1000)

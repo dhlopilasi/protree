@@ -55,9 +55,25 @@ def _git_info(root: Path) -> dict:
     return {"commit": commit, "uncommitted_changes_in_protree": dirty}
 
 
+def code_version(root: Path) -> str:
+    """Identity of the code that produces results: git tree of protree/ + blob of this runner.
+
+    Unlike the commit, it does not change when only docs/configs are committed, so a group resumed
+    on Colab after such a commit still counts as one code version."""
+    try:
+        tree, blob = subprocess.check_output(
+            ["git", "rev-parse", "HEAD:protree", "HEAD:experiments/replicate_racep.py"], cwd=root, text=True).split()
+        dirty = bool(subprocess.check_output(
+            ["git", "status", "--porcelain", "--", "protree", "experiments/replicate_racep.py"], cwd=root, text=True).strip())
+    except Exception:  # noqa: BLE001
+        return "unknown"
+    return f"protree={tree[:12]};runner={blob[:12]}" + (";uncommitted" if dirty else "")
+
+
 def provenance(root: Path, argv: list[str]) -> dict:
     return {
         **_git_info(root),
+        "code_version": code_version(root),
         "environment": environment(),
         "python": sys.version.split()[0],
         "platform": platform.platform(),
