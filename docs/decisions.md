@@ -1,0 +1,26 @@
+# Decision log
+
+Every choice that departs from, or fills a gap in, the paper ("Explaining data changes with prototypes:
+A measure-driven approach", Information Fusion 126, 2026) or its code (`scripts/experiment-detect-drift.py`).
+Experimental environment for every run: **Google Colab**. Changes made only to suit that environment
+are marked *(environment)*.
+
+| Date | Decision | Reason | Evidence |
+|---|---|---|---|
+| 2026-12-18 | Run every experiment on Google Colab, not locally. *(environment)* | The local CPU overheats on ARF/A-PETE runs. | Run JSONs record `provenance.environment` (backfilled legacy runs: `"Google Colab"`). |
+| 2026-12-18 | Replace `np.in1d` with `np.isin` in `protree/explainers/tree_distance.py` (2 calls). *(environment)* | Colab's current numpy removed `in1d`. For 1-D input `isin` gives the same result. | Commit `49528e9`; `tests/test_numpy_compat.py`. |
+| 2026-12-18 | Reproduced runs keep L2 distance in RaceP (`distance: original`). | The paper script takes `--distance` but never passes it to `RaceP`, so the default `l2` is used. `distance: tree` is tested only as a hypothesis (`probe_tree_distance_1000_g40`). | `scripts/experiment-detect-drift.py`; `experiments/replicate_racep.py::build_detector`. |
+| 2026-12-19 | Use grace period γ = 40 for chunk size 1000. | Fig. 4 of the paper shows γ = 40 chunks; the code default is 20. With γ = 20, Mixed1 gives TP 0; with γ = 40, TP 1 (paper: 1). | `MyDrive/racep_replication/racep_mixed1_chunk1000.json` (γ 20: 0/1/0), `..._g40.json` (γ 40: 1/0/3). |
+| 2026-12-19 | Use grace period γ = 20 for chunk size 3000. | 100 000 samples / 3000 gives about 33 chunks. With γ = 40 the reference window never closes, so no drift could be detected, yet the paper reports detections. The paper does not state the chunk-3000 value. | `experiments/configs/repro_apete_3000_g20.yaml` (deviation listed). |
+| 2026-12-19 | Keep the paper's Plane1000 cells as printed: ADWIN TP+FN = 4 and Page–Hinkley TP = 4, although the stream has 3 drifts. | The reference must equal the paper. The TP+FN check applies only to our groups. | `docs/reference/paper_table4.csv`; `experiments/tables.py::validate`. |
+| 2026-12-19 | Rebuild the two legacy Colab batches from their summary CSVs plus one full JSON per batch. | Reading 24 JSONs through the Drive connector would cost about 8k tokens per file, mostly per-block timings. The CSV was written from those same JSONs. | `results/legacy_sources/README.md`. |
+| 2026-12-19 | Settle ambiguous parameters by running every option and ranking the options by how well they match Table 4 (grace, PRI distance, A-PETE α, fixed-5 selector). | The paper and the code disagree or are silent on these parameters. Runs are cheaper than guessing. | Spec §7b; results added below after Task 9. |
+
+## First comparison (legacy batches, commit `0f431b8`)
+
+| Group | TP total, ours (paper) | FN | FP |
+|---|---|---|---|
+| RACE-P / A-PETE / 1000 / dynamic, γ = 40 | 6 (29) | 26 (3) | 8 (34) |
+| RACE-P / A-PETE / 3000 / dynamic, γ = 20 | 6 (30) | 26 (2) | 4 (2) |
+
+Full tables: `results/table4/`. Leading hypothesis for the gap: the PRI distance (L2 vs tree). Next step: `probe_tree_distance_1000_g40`.
