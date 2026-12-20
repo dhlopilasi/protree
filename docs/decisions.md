@@ -25,3 +25,11 @@ are marked *(environment)*.
 | RACE-P / A-PETE / 3000 / dynamic, γ = 20 | 6 (30) | 26 (2) | 4 (2) |
 
 Full tables: `results/table4/`. Leading hypothesis for the gap: the PRI distance (L2 vs tree). Next step: `probe_tree_distance_1000_g40`.
+
+## Colab free: stop cleanly before the runtime limit (2026-12-20)
+
+**Decision.** The runner notebook sets one `DEADLINE = start + SESSION_HOURS` (11 h) in its first cell. `run_all.py --deadline` does not start a stream unless it still fits: the estimate is the longest finished stream of that config, or 15 min if none has finished yet (chunk 3000 with the tree distance takes about 12 min). When time is up it writes `summary.json` and `status.json` and exits with code 3. The queue cell then stops, instead of starting the next config, and runs `drive.flush_and_unmount()`.
+
+**Why.** Colab free caps a runtime at about 12 h and may end it earlier. The old `--max_minutes` budget reset for every config and returned 0, so a queue kept starting new configs until the VM was killed. That lost the stream in progress, could lose unflushed Drive writes, and left the last config without `summary.json`.
+
+**Not covered.** Earlier, unpredictable disconnects (idle timeout, quota) still kill the runtime. Resume handles them: each finished stream is an atomic JSON, so Run all again redoes only the unfinished stream. `code_version` hashes only `protree/` and `replicate_racep.py`, so this runner change does not split result groups that are resumed across it.

@@ -33,6 +33,20 @@ class ColabRunnerNotebookTests(unittest.TestCase):
         for c in code_cells():
             self.assertNotIn("| tail", c)
 
+    def test_queue_cell_stops_before_free_tier_limit(self):
+        queue = next(c for c in code_cells() if "QUEUE = [" in c)
+        for name in queue.split("QUEUE = [")[1].split("]")[0].split('"')[1::2]:
+            self.assertTrue((CONFIGS / f"{name}.yaml").exists(), name)
+        first = code_cells()[0]
+        self.assertIn("SESSION_HOURS = ", first)    # deadline fixed at session start, not per config
+        self.assertIn("DEADLINE = ", first)
+        run = next(c for c in code_cells() if c.startswith("!python -u experiments/run_all.py"))
+        self.assertIn("--deadline {DEADLINE}", run)
+        self.assertIn("--deadline {DEADLINE}", queue)  # one deadline shared by every config in the queue
+        self.assertIn("== 3", queue)                # exit 3 = time up -> stop the queue, do not fail
+        self.assertIn("drive.flush_and_unmount()", queue)
+        self.assertEqual(code_cells()[-1], queue)   # unmount last, after the status cell read Drive
+
     def test_clones_fork_not_upstream(self):
         joined = "\n".join(code_cells())
         self.assertIn("https://github.com/dhlopilasi/protree.git", joined)

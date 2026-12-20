@@ -108,6 +108,37 @@ class RunnerTests(unittest.TestCase):
         j = json.loads((out / "probe_tree_distance_1000_g40__mixed1.json").read_text(encoding="utf-8"))
         self.assertTrue(j["imported_from_summary"])
 
+    def _main_deadline(self, minutes_left: float):
+        import time
+        return run_all.main(["--config", str(PROBE), "--out", str(self.tmp),
+                             "--deadline", str(time.time() + minutes_left * 60)])
+
+    def test_deadline_too_close_stops_before_any_stream_with_exit_3(self):
+        # no finished stream yet -> estimate is the 15-minute default, which overruns a 10-minute deadline
+        self.assertEqual(self._main_deadline(10), run_all.EXIT_TIME_UP)
+        self.assertEqual(self.calls, [])
+        base = self.tmp / "probe_tree_distance_1000_g40"
+        s = json.loads((base / "status.json").read_text(encoding="utf-8"))
+        self.assertEqual((s["done"], s["remaining"], s["current"]), ([], ["mixed1", "plane100"], None))
+        self.assertFalse((base / "summary.json").exists())  # nothing finished -> no summary
+
+    def test_deadline_with_room_runs_everything(self):
+        self.assertEqual(self._main_deadline(20), 0)
+        self.assertEqual([c[0] for c in self.calls], ["mixed1", "plane100"])
+
+    def test_deadline_estimate_uses_finished_stream_times(self):
+        self._main()
+        (self.tmp / "probe_tree_distance_1000_g40/runs/probe_tree_distance_1000_g40__plane100.json").unlink()
+        self.calls.clear()
+        # mixed1 took 1 s, so plane100 fits in 10 minutes even though the default estimate would not
+        self.assertEqual(self._main_deadline(10), 0)
+        self.assertEqual([c[0] for c in self.calls], ["plane100"])
+
+    def test_max_minutes_budget_returns_exit_3(self):
+        rc = run_all.main(["--config", str(PROBE), "--out", str(self.tmp), "--max_minutes", "1e-9"])
+        self.assertEqual(rc, run_all.EXIT_TIME_UP)
+        self.assertEqual(self.calls, [])
+
     def test_no_table_csv_written(self):
         self._main()
         self.assertEqual(list(self.tmp.rglob("table4_*.csv")), [])

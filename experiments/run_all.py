@@ -60,12 +60,20 @@ def write_summary(base: Path, runs: list[dict]) -> None:
     os.replace(tmp, base / "summary.json")
 
 
+EXIT_TIME_UP = 3  # stopped for time: rerun (in a new session) to resume; queues should stop, not fail
+DEFAULT_STREAM_MINUTES = 15.0  # estimate before any stream of the config has finished (chunk 3000 + tree ~12 min)
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--config", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--max_minutes", type=float, default=None,
                    help="Stop cleanly after this many minutes (Colab time limits); rerun to resume.")
+    p.add_argument("--deadline", type=float, default=None,
+                   help="Unix time by which to stop: a stream is not started unless the longest finished "
+                        "stream of this config (default %.0f min) still fits. Shared by a whole queue." %
+                        DEFAULT_STREAM_MINUTES)
     args = p.parse_args(argv)
 
     cfg = load_config(args.config)
@@ -89,6 +97,11 @@ def main(argv: list[str] | None = None) -> int:
         except (OSError, ValueError):
             return False
 
+    def estimate_s(done: list[str]) -> float:
+        times = [json.loads(run_file(s).read_text(encoding="utf-8")).get("time_total_s") or 0 for s in done]
+        return max(times) if times else DEFAULT_STREAM_MINUTES * 60
+
+    time_up = False
     for stream in cfg.streams:
         done = [s for s in cfg.streams if is_done(s)]
         remaining = [s for s in cfg.streams if s not in done]
@@ -97,6 +110,12 @@ def main(argv: list[str] | None = None) -> int:
             continue
         if args.max_minutes and (time.monotonic() - started) / 60 > args.max_minutes:
             print("time budget reached; rerun the same command to resume", flush=True)
+            time_up = True
+            break
+        if args.deadline is not None and time.time() + estimate_s(done) > args.deadline:
+            print(f"deadline: {stream} (~{estimate_s(done) / 60:.0f} min) would overrun; "
+                  "rerun in a new session to resume", flush=True)
+            time_up = True
             break
 
         _write_status(status_path, cfg.name, done, remaining, stream)
@@ -125,7 +144,7 @@ def main(argv: list[str] | None = None) -> int:
     write_summary(base, [json.loads(run_file(s).read_text(encoding="utf-8")) for s in done])
     _write_status(status_path, cfg.name, done, [s for s in cfg.streams if s not in done], None)
     print(f"{len(done)}/{len(cfg.streams)} streams done for {cfg.name}", flush=True)
-    return 0
+    return EXIT_TIME_UP if time_up else 0
 
 
 if __name__ == "__main__":
