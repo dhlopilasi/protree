@@ -28,7 +28,7 @@ Full tables: `results/table4/`. Leading hypothesis for the gap: the PRI distance
 
 ## Colab free: stop cleanly before the runtime limit (2026-12-20)
 
-**Decision.** The runner notebook sets one `DEADLINE = start + SESSION_HOURS` (11 h) in its first cell. `run_all.py --deadline` does not start a stream unless it still fits: the estimate is the longest finished stream of that config, or 15 min if none has finished yet (chunk 3000 with the tree distance takes about 12 min). When time is up it writes `summary.json` and `status.json` and exits with code 3. The queue cell then stops, instead of starting the next config, and runs `drive.flush_and_unmount()`.
+**Decision.** The runner notebook sets one `DEADLINE = start + SESSION_HOURS` (6 h, chosen by the user to save free-tier quota; the hard cap is about 12 h) in its first cell. `run_all.py --deadline` does not start a stream unless it still fits: the estimate is the longest finished stream of that config, or 15 min if none has finished yet (chunk 3000 with the tree distance takes about 12 min). When time is up it writes `summary.json` and `status.json` and exits with code 3. The queue cell then stops, instead of starting the next config, and runs `drive.flush_and_unmount()`.
 
 **Why.** Colab free caps a runtime at about 12 h and may end it earlier. The old `--max_minutes` budget reset for every config and returned 0, so a queue kept starting new configs until the VM was killed. That lost the stream in progress, could lose unflushed Drive writes, and left the last config without `summary.json`.
 
