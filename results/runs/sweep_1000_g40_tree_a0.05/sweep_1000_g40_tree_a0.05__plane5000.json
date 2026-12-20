@@ -1,0 +1,36 @@
+{
+  "stream": "plane5000",
+  "run_id": "sweep_1000_g40_tree_a0.05__plane5000",
+  "TP": 0,
+  "FN": 2,
+  "FP": 0,
+  "time_total_s": 327.0092667929998,
+  "time_learn_s": 105.60446985799854,
+  "time_detect_s": 209.85227992499813,
+  "alarms": [],
+  "drift_positions": [
+    43000,
+    75000
+  ],
+  "config": "sweep_1000_g40_tree_a0.05",
+  "config_hash": "1bf5c8a577f3",
+  "params_hash": "7e046d6e9e89",
+  "role": "reproduced",
+  "pairs_with": "paper_racep_apete_1000_dynamic",
+  "provenance": {
+    "commit": "b8391a07c3624a00737c097225516ad32e1a614e",
+    "uncommitted_changes_in_protree": false,
+    "code_version": "protree=013606b7b60b;runner=7b681b02d29d",
+    "environment": "Google Colab",
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "library_versions": {
+      "numpy": "2.4.6",
+      "pandas": "2.2.3",
+      "river": "0.27.0",
+      "scikit-learn": "1.6.1"
+    }
+  },
+  "imported_from_summary": true,
+  "block_timings_omitted": true
+}

@@ -1,0 +1,54 @@
+{
+  "stream": "rbf3000",
+  "run_id": "sweep_1000_g20_original_a0.05__rbf3000",
+  "TP": 1,
+  "FN": 1,
+  "FP": 16,
+  "time_total_s": 275.1851382089999,
+  "time_learn_s": 131.61629236500357,
+  "time_detect_s": 132.9779888009989,
+  "alarms": [
+    24000,
+    27000,
+    30000,
+    36000,
+    47000,
+    54000,
+    55000,
+    56000,
+    61000,
+    67000,
+    75000,
+    80000,
+    87000,
+    95000,
+    97000,
+    98000,
+    99000
+  ],
+  "drift_positions": [
+    44000,
+    71000
+  ],
+  "config": "sweep_1000_g20_original_a0.05",
+  "config_hash": "95017a73c01d",
+  "params_hash": "90d31d0dd133",
+  "role": "reproduced",
+  "pairs_with": "paper_racep_apete_1000_dynamic",
+  "provenance": {
+    "commit": "b8391a07c3624a00737c097225516ad32e1a614e",
+    "uncommitted_changes_in_protree": false,
+    "code_version": "protree=013606b7b60b;runner=7b681b02d29d",
+    "environment": "Google Colab",
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "library_versions": {
+      "numpy": "2.4.6",
+      "pandas": "2.2.3",
+      "river": "0.27.0",
+      "scikit-learn": "1.6.1"
+    }
+  },
+  "imported_from_summary": true,
+  "block_timings_omitted": true
+}
