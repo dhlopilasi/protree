@@ -69,10 +69,11 @@ class RaceP(DriftDetector):
         self.y_blocks = (self.y_blocks[1], y)
 
     def _update_explainers(self) -> None:
-        self.explainers = (
-            deepcopy(self.explainers[1]),
-            self.prototype_selector(deepcopy(self.model), **self.prototype_selector_kwargs)
-        )
+        # Explainers never modify their model, so the previous one is moved, not copied. The model itself needs a
+        # snapshot only if the previous explainer is used again in the next block. PRI uses just the current one,
+        # before the model learns further, so for PRI the copy (most of the runtime) would change nothing.
+        model = self.model if self.measure == "prototype_reassignment_impact" else deepcopy(self.model)
+        self.explainers = (self.explainers[1], self.prototype_selector(model, **self.prototype_selector_kwargs))
 
     def _find_prototypes(self) -> None:
         self.prototypes = (

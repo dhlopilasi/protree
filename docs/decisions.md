@@ -47,6 +47,22 @@ comparable with the old ones.
 **Also recorded now:** PRI and the number of prototypes per block (`metric_trace`, `n_prototypes_trace`). γ only sets
 the reference window and does not change PRI, so γ=40 can be evaluated from a γ=20 run without rerunning it.
 
+## RACE-P without redundant model copies (2026-12-21) *(environment)*
+
+With river 0.22.0 the published `RaceP.update` spent almost all of its time in `deepcopy`: in a 60 s profile of
+Plane100 on Colab (100 trees, chunk 1000) every sample was inside it, and only 21 of 100 chunks finished in 14 CPU minutes.
+It copies the whole ARF and the previous explainer at every chunk.
+
+**Change** (`protree/detectors.py::_update_explainers`). The previous explainer is moved instead of copied. The model is no
+longer copied when the measure is PRI, because PRI uses only the current explainer and is computed before the model learns
+further. Other measures keep the snapshot they need.
+
+**Outputs do not change.** `tests/test_racep_no_copy.py` compares it with the published update on Random Tree20 and RBF1,
+with L2 and tree distance: identical PRI, prototypes and alarms (5 trees, 100-sample blocks).
+
+**Effect on times.** Detection times describe the algorithm without this copying overhead, so they are lower than those of
+the published code. The baseline and the criticism variant must both use this version.
+
 ## Parallel Colab sessions (2026-12-21) *(environment)*
 
 The runner notebook has a `SESSION` picker; each config belongs to exactly one session, and every file, including
