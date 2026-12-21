@@ -54,3 +54,33 @@ All 8 combinations of γ ∈ {20, 40}, distance ∈ {original (= L2, not forward
 - **The TP gap (best 9 vs 29) is not explained by any documented option.** It stays an open replication difference, to report as such. Candidates not tested here are library versions (river 0.27 on Colab), generator seeds and the paper's exact matching window.
 
 Baseline for the criticism comparison: `sweep_1000_g20_original_a0.05` (closest to the paper). `repro_apete_1000_g40` (γ=40 from Fig. 4) stays as the secondary reproduction.
+
+## Fixed 5 prototypes per class, chunk 1000 (2026-12-21)
+
+A-PETE in this code base has no fixed-count option, so both selectors that accept `n_prototypes` ran with the chunk-1000 winner settings (γ=20, L2). Reference: `paper_racep_apete_1000_5pc`, TP/FN/FP 30/2/8.
+
+| Config | TP/FN/FP | Abs. error | Time (12 streams) |
+|---|---|---|---|
+| **sweep_5pc_G_KM** | 19/13/28 | **52** | 59 min |
+| sweep_5pc_SM_A | 8/24/30 | 72 | 56 min |
+
+**Used in the table: G_KM.** The header names the selector that actually ran (G_KM), not A-PETE. It detects 19 of 32 drifts, against 9 of 32 for the best dynamic A-PETE config. This is one run per stream with one seed, so it shows that the selector matters here, not by how much in general.
+
+## Chunk 3000 (A-PETE, dynamic): ambiguity sweep result (2026-12-21)
+
+Only γ=20 was run: with 33 chunks, γ=40 never leaves the reference window. Reference: `paper_racep_apete_3000_dynamic`, TP/FN/FP 30/2/2.
+
+| Config | TP/FN/FP | Abs. error | Time (12 streams) |
+|---|---|---|---|
+| original · α0.01 | 6/26/3 | 53 | 103 min |
+| **original · α0.05** (`repro_apete_3000_g20`) | 6/26/4 | 54 | 102 min |
+| tree · α0.05 | 0/32/0 | 62 | 119 min |
+| tree · α0.01 | 0/32/0 | 62 | 122 min |
+
+**Used in the table: original · α=0.05**, although α=0.01 ranks first. The two differ by one false positive, and α=0.05 is the code default and the chunk-1000 winner, so all A-PETE rows share one setting.
+
+The single "exact stream" of every chunk-3000 config is SEA1, where the paper itself reports no detection (0/2/0). It is not evidence of a successful replication.
+
+distance=tree is now rejected at both chunk sizes: 0 alarms in all 72 runs (6 configs × 12 streams).
+
+**Limit of this procedure.** Settings were chosen by closeness to the paper's reported numbers on the same 12 streams. That is right for a replication, but these totals are not an unbiased estimate of detector quality. The criticism variant must therefore be compared with a baseline that uses identical settings, and must not be tuned separately on these streams.

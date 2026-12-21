@@ -57,10 +57,22 @@ class AgentTests(unittest.TestCase):
         meta, body = frontmatter(SKILL)
         self.assertEqual(meta["name"], "thesis-cycle")
         self.assertTrue(meta["description"])
-        for s in ("docs/decisions.md", "status.json", "make_table.py", "colab_runner.ipynb",
-                  "bachtruongtanphat@gmail.com"):
+        for s in ("docs/decisions.md", "status.json", "make_table.py", "colab_runner.ipynb"):
             self.assertIn(s, body)
         self.assertIn("Only the main session writes `docs/decisions.md`", body)
+
+
+class NoPersonalEmailTests(unittest.TestCase):
+    def test_no_personal_email_in_tracked_text(self):
+        """The fork is public: the user's address must never be committed."""
+        import re
+        import subprocess
+        names = subprocess.check_output(["git", "ls-files", ".claude", "docs", "experiments", "tests", "notebooks",
+                                         "results"], cwd=ROOT, text=True).splitlines()
+        pattern = re.compile(r"[A-Za-z0-9._%+-]+@" + "gmail" + r"\.com")
+        bad = [n for n in names if (ROOT / n).is_file()
+               and pattern.search((ROOT / n).read_text(encoding="utf-8", errors="ignore"))]
+        self.assertEqual(bad, [])
 
 
 if __name__ == "__main__":

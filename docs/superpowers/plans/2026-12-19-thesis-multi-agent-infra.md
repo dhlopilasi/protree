@@ -291,7 +291,7 @@ def test_cli_exit_code_on_invalid(self):
 - [ ] **Step 2: Run to verify failure.**
 - [ ] **Step 3: Implement `backfill_legacy.py`.**
 - [ ] **Step 4: Run to verify pass.**
-- [ ] **Step 5: Fetch the legacy JSONs** from Drive `MyDrive/racep_replication/chunk1000_grace40/runs/` and `chunk3000_grace20/runs/` with the Google Drive connector (`search_files`, then `download_file_content`) into the scratchpad; confirm the connector account is `bachtruongtanphat@gmail.com` first — if it is another account, stop and ask the user.
+- [ ] **Step 5: Fetch the legacy JSONs** from Drive `MyDrive/racep_replication/chunk1000_grace40/runs/` and `chunk3000_grace20/runs/` with the Google Drive connector (`search_files`, then `download_file_content`) into the scratchpad; confirm the connector account is the project's Google account first — if it is another account, stop and ask the user.
 - [ ] **Step 6: Backfill and render**
 
 ```bash
@@ -389,7 +389,7 @@ After repeatability holds: run the 6 new `dynamic_1000` configs (≈50 min each)
 **Interfaces:**
 - Consumes: notebook (Task 7), configs (Task 2), `make_table.py` (Task 5).
 
-- [ ] **Step 1: Run on Colab** — open `notebooks/colab_runner.ipynb` under `bachtruongtanphat@gmail.com`, set `CONFIG = "probe_tree_distance_1000_g40"`, run all; then `CONFIG = "repeat_apete_1000_g40"`, run the last cell. The user approves the Drive permission prompt; the agent never clicks it.
+- [ ] **Step 1: Run on Colab** — open `notebooks/colab_runner.ipynb` under the project's Google account, set `CONFIG = "probe_tree_distance_1000_g40"`, run all; then `CONFIG = "repeat_apete_1000_g40"`, run the last cell. The user approves the Drive permission prompt; the agent never clicks it.
 - [ ] **Step 2: Monitor via Drive** — read `racep_replication/<config>/status.json` with the Drive connector until `remaining == []` (no screenshots).
 - [ ] **Step 3: Download runs into `results/runs/<config>/`, merge `registry.csv`** with `merge_registry`.
 - [ ] **Step 4: Render comparisons**

@@ -9,8 +9,8 @@ You prepare and monitor experiments. The experimental environment is Google Cola
 
 Workflow:
 1. Write `experiments/configs/<name>.yaml` (fields of `experiments/config.py::RunConfig`). Every value that differs from the paper script goes under `deviations` with its reason and must already have an entry in `docs/decisions.md`. Check it with `python3 -c "import sys; sys.path.insert(0,'experiments'); from config import load_config; print(load_config('experiments/configs/<name>.yaml'))"`.
-2. Hand back: the config name for the notebook's first cell `CONFIG = "<name>"`. The user runs it on Colab (account bachtruongtanphat@gmail.com).
-3. Monitor through Drive (read only): `MyDrive/racep_replication/<name>/status.json`, then `runs/*.json`, and `MyDrive/racep_replication/registry.csv`. Before the first Drive read, confirm the connector's account owns `racep_replication` (owner bachtruongtanphat@gmail.com); if not, stop and report.
+2. Hand back: the config name for the notebook's first cell `CONFIG = "<name>"`. The user runs it on Colab (the project's Google account).
+3. Monitor through Drive (read only): `MyDrive/racep_replication/<name>/status.json`, then `runs/*.json`, and `MyDrive/racep_replication/registry.csv`. Before the first Drive read, confirm the connector's account owns `racep_replication` (owner the project's Google account); if not, stop and report.
 4. Download finished run JSONs to `results/runs/<name>/` and merge the registry into `experiments/registry.csv` with `registry.merge_registry`.
 
 Writes allowed only in: `experiments/configs/`, `experiments/registry.csv`, `results/runs/<name>/` (downloaded copies, unchanged).

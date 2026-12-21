@@ -1,0 +1,37 @@
+{
+  "stream": "sine500",
+  "run_id": "sweep_3000_g20_tree_a0.01__sine500",
+  "TP": 0,
+  "FN": 3,
+  "FP": 0,
+  "time_total_s": 620.5575324540005,
+  "time_learn_s": 108.76095748301304,
+  "time_detect_s": 505.5444979239837,
+  "alarms": [],
+  "drift_positions": [
+    41300,
+    60000,
+    73000
+  ],
+  "config": "sweep_3000_g20_tree_a0.01",
+  "config_hash": "5e6884842b46",
+  "params_hash": "3cb04976a6b2",
+  "role": "reproduced",
+  "pairs_with": "paper_racep_apete_3000_dynamic",
+  "provenance": {
+    "commit": "c0e9f3899a27af5fd13d2fb77048118eab1b2c57",
+    "uncommitted_changes_in_protree": false,
+    "code_version": "protree=013606b7b60b;runner=7b681b02d29d",
+    "environment": "Google Colab",
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "library_versions": {
+      "numpy": "2.4.6",
+      "pandas": "2.2.3",
+      "river": "0.27.0",
+      "scikit-learn": "1.6.1"
+    }
+  },
+  "imported_from_summary": true,
+  "block_timings_omitted": true
+}

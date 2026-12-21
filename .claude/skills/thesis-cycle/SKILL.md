@@ -7,7 +7,7 @@ description: Use when advancing the RACE-P + criticism thesis by one research st
 
 One pass of the research loop. The main session orchestrates; agents in `.claude/agents/` do the parts.
 Only the main session writes `docs/decisions.md`.
-The experimental environment is Google Colab (account bachtruongtanphat@gmail.com). Nothing heavy runs locally.
+The experimental environment is Google Colab (the project's Google account). Nothing heavy runs locally.
 
 ## Loop
 

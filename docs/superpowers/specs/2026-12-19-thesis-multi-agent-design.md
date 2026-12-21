@@ -31,7 +31,7 @@ Lý do: trong lần tái lập đầu tiên, số liệu đã bị đọc nhầm
 
 ## 3. Ràng buộc
 
-- Môi trường thực nghiệm: **Google Colab** (Python 3.13, numpy mới), tài khoản `bachtruongtanphat@gmail.com`. Mọi bảng và báo cáo phải ghi rõ môi trường này, kèm bản sửa tương thích `np.in1d` → `np.isin`.
+- Môi trường thực nghiệm: **Google Colab** (Python 3.13, numpy mới), tài khoản Google của dự án. Mọi bảng và báo cáo phải ghi rõ môi trường này, kèm bản sửa tương thích `np.in1d` → `np.isin`.
 - Code nằm trên fork `dhlopilasi/protree`, nhánh `racep-replication-harness`. Repo gốc `jkarolczak/protree` chỉ có quyền đọc.
 - Máy local không chạy thực nghiệm nặng (lo ngại quá nhiệt CPU).
 - Subagent tốn kém vì phải dựng lại ngữ cảnh, nên chỉ dùng cho việc song song thật sự.
