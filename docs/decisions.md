@@ -84,6 +84,14 @@ them up once. `tests/test_pri_leaf_reuse.py` checks equality with the published 
 The Plane100 run made before this change (`river022/s1`, commit `987e5ec`) is kept: it is the reference for the full
 100-chunk comparison and for the time of the published PRI (detection 728 s with α = 0.05, 1 604 s with α = 0.01).
 
+**Checked on Colab (Plane100, 100 trees, all 100 chunks, 10 configs):** PRI, prototype counts and alarms are identical
+before and after the change. Detection time with the tree distance fell from 728 s to 124 s (α = 0.05) and from 1 604 s
+to 183 s (α = 0.01); a stream with all configs now takes 43 min instead of 113.
+
+**γ = 40** is computed from the recorded PRI traces by `experiments/derive_grace.py`, which first checks that the trace
+reproduces the alarms of the γ = 20 run. On Plane100 with the tree distance, α = 0.05 and γ = 40 it gives 4/0/1, the
+paper's cell. One stream only: the choice of settings waits for all 12.
+
 **Fixed-5 arm.** `sweep_5pc_G_KM_tree` was added. SM_A with `n_prototypes=5` selects 5 prototypes in total, not per class
 (`SM_A.select_prototypes`), so G_KM is the one that matches the paper's "5 per class".
 
