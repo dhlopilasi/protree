@@ -1,0 +1,23 @@
+﻿Algorithm,RACE-P,,,,RACE-P,,,,RACE-P,,,,RACE-P,,,,RACE-P,,,,ADWIN,,,,,Page–Hinkley,,,,,,
+Prototype sel.,A-PETE,,,,A-PETE,,,,A-PETE,,,,G_KM,,,,SM_A,,,,n/a,,,,,n/a,,,,,,
+Chunk size,1000,,,,3000,,,,1000,,,,1000,,,,1000,,,,1000,,,,,1000,,,,,,
+No. prototypes,dynamic,,,,dynamic,,,,5 per class,,,,5 per class,,,,5 per class,,,,n/a,,,,,n/a,,,,,,
+Data stream,TP,FN,FP,Time [s]†,TP,FN,FP,Time [s]†,TP,FN,FP,Time [s]†,TP,FN,FP,Time [s]†,TP,FN,FP,Time [s]†,TP,FN,FP,δ,Time [s]†,TP,FN,FP,δ,λ,α,Time [s]†
+Mixed1,1,0,1,—,1,0,0,—,1,0,0,—,1,0,6,273.4,1,0,0,258.9,1,0,1,.030,—,1,0,0,.005,3.0,.999,—
+Plane100,4,0,1,—,4,0,0,—,4,0,0,—,4,0,1,271.0,0,4,0,261.6,3,1,0,.400,—,4,0,0,.010,.3,.997,—
+Plane1000,3,0,2,—,3,0,0,—,3,0,0,—,0,3,2,273.2,0,3,0,262.8,3,1,0,.400,—,4,0,0,.010,.3,.997,—
+Plane5000,1,1,6,—,2,0,0,—,2,0,2,—,0,2,2,271.4,0,2,0,261.5,2,0,0,.010,—,2,0,0,.050,2.0,.999,—
+Random Tree20,3,0,1,—,3,0,2,—,3,0,0,—,3,0,0,331.5,1,2,0,316.7,2,1,1,.020,—,3,0,0,.200,.5,.997,—
+Random Tree500,3,0,0,—,3,0,0,—,3,0,0,—,3,0,2,372.5,0,3,0,362.2,3,0,0,.800,—,3,0,0,.020,0.5,.999,—
+RBF1,3,0,7,—,3,0,0,—,3,0,1,—,1,2,1,297.6,2,1,13,272.0,2,1,1,.010,—,3,0,0,.010,1.5,.999,—
+RBF3000,2,0,10,—,2,0,0,—,2,0,2,—,0,2,1,297.5,1,1,10,273.7,2,0,2,.010,—,2,0,0,.020,4.0,.999,—
+SEA1,0,2,2,—,0,2,0,—,0,2,1,—,2,0,5,275.2,0,2,0,260.0,1,1,1,.002,—,1,1,0,.002,.1,.995,—
+Sine1,4,0,4,—,4,0,0,—,4,0,2,—,1,3,5,296.4,1,3,2,274.9,2,2,0,.300,—,4,0,0,.002,0.2,.999,—
+Sine500,3,0,0,—,3,0,0,—,3,0,0,—,2,1,0,291.0,1,2,5,276.3,3,0,0,.300,—,3,0,0,.100,0.5,.999,—
+STAGGER1,2,0,0,—,2,0,0,—,2,0,0,—,2,0,3,284.3,1,1,0,269.9,1,1,0,.800,—,2,0,0,.100,0.5,.999,—
+
+† Time [s]: total wall-clock time per stream (ARF learning + prototype selection + detection); — = not reported in the paper.
+"sweep_5pc_G_KM: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.27.0, scikit-learn 1.6.1, commit 8b11a9e, grace 20, distance original; np.in1d→np.isin compatibility fix."
+sweep_5pc_G_KM deviation: selector G_KM with n_prototypes=5: A-PETE has no fixed-count option (paper header says A-PETE)
+"sweep_5pc_SM_A: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.27.0, scikit-learn 1.6.1, commit 8b11a9e, grace 20, distance original; np.in1d→np.isin compatibility fix."
+sweep_5pc_SM_A deviation: selector SM_A with n_prototypes=5: A-PETE has no fixed-count option (paper header says A-PETE)

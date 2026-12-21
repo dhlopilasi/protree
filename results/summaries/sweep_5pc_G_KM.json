@@ -1,0 +1,270 @@
+{
+ "config": "sweep_5pc_G_KM",
+ "config_hash": "5ad43023721d",
+ "params_hash": "d7d009277398",
+ "role": "reproduced",
+ "pairs_with": "paper_racep_apete_1000_5pc",
+ "provenance": {
+  "commit": "8b11a9e177442c10a6f925d3ff6ad2ff39b6120d",
+  "uncommitted_changes_in_protree": false,
+  "code_version": "protree=013606b7b60b;runner=7b681b02d29d",
+  "environment": "Google Colab",
+  "python": "3.13.18",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "library_versions": {
+   "numpy": "2.4.6",
+   "pandas": "2.2.3",
+   "river": "0.27.0",
+   "scikit-learn": "1.6.1"
+  }
+ },
+ "runs": [
+  {
+   "stream": "mixed1",
+   "run_id": "sweep_5pc_G_KM__mixed1",
+   "TP": 1,
+   "FN": 0,
+   "FP": 6,
+   "time_total_s": 273.3539332099999,
+   "time_learn_s": 104.79144450899366,
+   "time_detect_s": 160.09698913600369,
+   "alarms": [
+    50000,
+    58000,
+    59000,
+    89000,
+    90000,
+    97000,
+    98000
+   ],
+   "drift_positions": [
+    49900
+   ]
+  },
+  {
+   "stream": "plane100",
+   "run_id": "sweep_5pc_G_KM__plane100",
+   "TP": 4,
+   "FN": 0,
+   "FP": 1,
+   "time_total_s": 270.9551903170004,
+   "time_learn_s": 108.05482315399786,
+   "time_detect_s": 153.11439122200227,
+   "alarms": [
+    43000,
+    56000,
+    78000,
+    84000,
+    95000
+   ],
+   "drift_positions": [
+    55500,
+    77200,
+    83500,
+    94000
+   ]
+  },
+  {
+   "stream": "plane1000",
+   "run_id": "sweep_5pc_G_KM__plane1000",
+   "TP": 0,
+   "FN": 3,
+   "FP": 2,
+   "time_total_s": 273.158885586,
+   "time_learn_s": 108.85072368699275,
+   "time_detect_s": 154.4756883230075,
+   "alarms": [
+    43000,
+    74000
+   ],
+   "drift_positions": [
+    48500,
+    72200,
+    88700
+   ]
+  },
+  {
+   "stream": "plane5000",
+   "run_id": "sweep_5pc_G_KM__plane5000",
+   "TP": 0,
+   "FN": 2,
+   "FP": 2,
+   "time_total_s": 271.4235810950004,
+   "time_learn_s": 108.05027781999343,
+   "time_detect_s": 153.37882815899957,
+   "alarms": [
+    90000,
+    97000
+   ],
+   "drift_positions": [
+    43000,
+    75000
+   ]
+  },
+  {
+   "stream": "random_tree20",
+   "run_id": "sweep_5pc_G_KM__random_tree20",
+   "TP": 3,
+   "FN": 0,
+   "FP": 0,
+   "time_total_s": 331.4623833510004,
+   "time_learn_s": 114.22187854999811,
+   "time_detect_s": 178.9714198760039,
+   "alarms": [
+    43000,
+    50000,
+    80000
+   ],
+   "drift_positions": [
+    42100,
+    49800,
+    79500
+   ]
+  },
+  {
+   "stream": "random_tree500",
+   "run_id": "sweep_5pc_G_KM__random_tree500",
+   "TP": 3,
+   "FN": 0,
+   "FP": 2,
+   "time_total_s": 372.462431854,
+   "time_learn_s": 98.45263071900717,
+   "time_detect_s": 239.70041111200044,
+   "alarms": [
+    51000,
+    71000,
+    91000,
+    94000,
+    95000
+   ],
+   "drift_positions": [
+    50000,
+    70000,
+    90000
+   ]
+  },
+  {
+   "stream": "rbf1",
+   "run_id": "sweep_5pc_G_KM__rbf1",
+   "TP": 1,
+   "FN": 2,
+   "FP": 1,
+   "time_total_s": 297.5657289889996,
+   "time_learn_s": 126.63092336099635,
+   "time_detect_s": 162.1138318770045,
+   "alarms": [
+    24000,
+    48000
+   ],
+   "drift_positions": [
+    47100,
+    63000,
+    88800
+   ]
+  },
+  {
+   "stream": "rbf3000",
+   "run_id": "sweep_5pc_G_KM__rbf3000",
+   "TP": 0,
+   "FN": 2,
+   "FP": 1,
+   "time_total_s": 297.4770103050014,
+   "time_learn_s": 128.08805812000173,
+   "time_detect_s": 160.42222821998985,
+   "alarms": [
+    24000
+   ],
+   "drift_positions": [
+    44000,
+    71000
+   ]
+  },
+  {
+   "stream": "sea1",
+   "run_id": "sweep_5pc_G_KM__sea1",
+   "TP": 2,
+   "FN": 0,
+   "FP": 5,
+   "time_total_s": 275.1592867719992,
+   "time_learn_s": 109.28744039199228,
+   "time_detect_s": 156.99304749698786,
+   "alarms": [
+    20000,
+    44000,
+    51000,
+    56000,
+    75000,
+    80000,
+    88000
+   ],
+   "drift_positions": [
+    55000,
+    78500
+   ]
+  },
+  {
+   "stream": "sine1",
+   "run_id": "sweep_5pc_G_KM__sine1",
+   "TP": 1,
+   "FN": 3,
+   "FP": 5,
+   "time_total_s": 296.41798993200064,
+   "time_learn_s": 115.09778723699492,
+   "time_detect_s": 169.29162656799963,
+   "alarms": [
+    47000,
+    48000,
+    68000,
+    85000,
+    86000,
+    87000
+   ],
+   "drift_positions": [
+    42900,
+    55500,
+    67200,
+    81100
+   ]
+  },
+  {
+   "stream": "sine500",
+   "run_id": "sweep_5pc_G_KM__sine500",
+   "TP": 2,
+   "FN": 1,
+   "FP": 0,
+   "time_total_s": 290.96647363599914,
+   "time_learn_s": 108.95972466500825,
+   "time_detect_s": 170.29048524899008,
+   "alarms": [
+    61000,
+    74000
+   ],
+   "drift_positions": [
+    41300,
+    60000,
+    73000
+   ]
+  },
+  {
+   "stream": "stagger1",
+   "run_id": "sweep_5pc_G_KM__stagger1",
+   "TP": 2,
+   "FN": 0,
+   "FP": 3,
+   "time_total_s": 284.26541905199883,
+   "time_learn_s": 114.27255150501696,
+   "time_detect_s": 160.11771214499458,
+   "alarms": [
+    44000,
+    70000,
+    75000,
+    79000,
+    82000
+   ],
+   "drift_positions": [
+    43500,
+    69500
+   ]
+  }
+ ]
+}

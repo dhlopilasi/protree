@@ -1,0 +1,257 @@
+{
+ "config": "sweep_5pc_SM_A",
+ "config_hash": "25857a441806",
+ "params_hash": "bb214a6afae1",
+ "role": "reproduced",
+ "pairs_with": "paper_racep_apete_1000_5pc",
+ "provenance": {
+  "commit": "8b11a9e177442c10a6f925d3ff6ad2ff39b6120d",
+  "uncommitted_changes_in_protree": false,
+  "code_version": "protree=013606b7b60b;runner=7b681b02d29d",
+  "environment": "Google Colab",
+  "python": "3.13.18",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "library_versions": {
+   "numpy": "2.4.6",
+   "pandas": "2.2.3",
+   "river": "0.27.0",
+   "scikit-learn": "1.6.1"
+  }
+ },
+ "runs": [
+  {
+   "stream": "mixed1",
+   "run_id": "sweep_5pc_SM_A__mixed1",
+   "TP": 1,
+   "FN": 0,
+   "FP": 0,
+   "time_total_s": 258.86735671399947,
+   "time_learn_s": 109.78400019900073,
+   "time_detect_s": 140.6671545659974,
+   "alarms": [
+    50000
+   ],
+   "drift_positions": [
+    49900
+   ]
+  },
+  {
+   "stream": "plane100",
+   "run_id": "sweep_5pc_SM_A__plane100",
+   "TP": 0,
+   "FN": 4,
+   "FP": 0,
+   "time_total_s": 261.5581151059996,
+   "time_learn_s": 111.07891988798656,
+   "time_detect_s": 140.31428429902007,
+   "alarms": [],
+   "drift_positions": [
+    55500,
+    77200,
+    83500,
+    94000
+   ]
+  },
+  {
+   "stream": "plane1000",
+   "run_id": "sweep_5pc_SM_A__plane1000",
+   "TP": 0,
+   "FN": 3,
+   "FP": 0,
+   "time_total_s": 262.8105137479997,
+   "time_learn_s": 108.73064581799554,
+   "time_detect_s": 144.02649930500047,
+   "alarms": [],
+   "drift_positions": [
+    48500,
+    72200,
+    88700
+   ]
+  },
+  {
+   "stream": "plane5000",
+   "run_id": "sweep_5pc_SM_A__plane5000",
+   "TP": 0,
+   "FN": 2,
+   "FP": 0,
+   "time_total_s": 261.52682883499983,
+   "time_learn_s": 111.56501994000791,
+   "time_detect_s": 139.7548984460027,
+   "alarms": [],
+   "drift_positions": [
+    43000,
+    75000
+   ]
+  },
+  {
+   "stream": "random_tree20",
+   "run_id": "sweep_5pc_SM_A__random_tree20",
+   "TP": 1,
+   "FN": 2,
+   "FP": 0,
+   "time_total_s": 316.7241218910003,
+   "time_learn_s": 113.1609529570087,
+   "time_detect_s": 165.17420904698702,
+   "alarms": [
+    51000
+   ],
+   "drift_positions": [
+    42100,
+    49800,
+    79500
+   ]
+  },
+  {
+   "stream": "random_tree500",
+   "run_id": "sweep_5pc_SM_A__random_tree500",
+   "TP": 0,
+   "FN": 3,
+   "FP": 0,
+   "time_total_s": 362.19645897100054,
+   "time_learn_s": 98.27559533001113,
+   "time_detect_s": 229.41721969700484,
+   "alarms": [],
+   "drift_positions": [
+    50000,
+    70000,
+    90000
+   ]
+  },
+  {
+   "stream": "rbf1",
+   "run_id": "sweep_5pc_SM_A__rbf1",
+   "TP": 2,
+   "FN": 1,
+   "FP": 13,
+   "time_total_s": 271.96440636700027,
+   "time_learn_s": 126.47438199699536,
+   "time_detect_s": 136.66923170800692,
+   "alarms": [
+    21000,
+    24000,
+    30000,
+    36000,
+    48000,
+    61000,
+    67000,
+    69000,
+    70000,
+    71000,
+    80000,
+    87000,
+    89000,
+    91000,
+    95000
+   ],
+   "drift_positions": [
+    47100,
+    63000,
+    88800
+   ]
+  },
+  {
+   "stream": "rbf3000",
+   "run_id": "sweep_5pc_SM_A__rbf3000",
+   "TP": 1,
+   "FN": 1,
+   "FP": 10,
+   "time_total_s": 273.7479215259991,
+   "time_learn_s": 128.13963944800525,
+   "time_detect_s": 136.73544105599285,
+   "alarms": [
+    21000,
+    24000,
+    30000,
+    36000,
+    61000,
+    66000,
+    67000,
+    80000,
+    87000,
+    88000,
+    99000
+   ],
+   "drift_positions": [
+    44000,
+    71000
+   ]
+  },
+  {
+   "stream": "sea1",
+   "run_id": "sweep_5pc_SM_A__sea1",
+   "TP": 0,
+   "FN": 2,
+   "FP": 0,
+   "time_total_s": 259.954171632,
+   "time_learn_s": 105.29388554199431,
+   "time_detect_s": 146.23356540901113,
+   "alarms": [],
+   "drift_positions": [
+    55000,
+    78500
+   ]
+  },
+  {
+   "stream": "sine1",
+   "run_id": "sweep_5pc_SM_A__sine1",
+   "TP": 1,
+   "FN": 3,
+   "FP": 2,
+   "time_total_s": 274.94985434000046,
+   "time_learn_s": 108.26111735799896,
+   "time_detect_s": 154.96441107700048,
+   "alarms": [
+    48000,
+    66000,
+    68000,
+    87000
+   ],
+   "drift_positions": [
+    42900,
+    55500,
+    67200,
+    81100
+   ]
+  },
+  {
+   "stream": "sine500",
+   "run_id": "sweep_5pc_SM_A__sine500",
+   "TP": 1,
+   "FN": 2,
+   "FP": 5,
+   "time_total_s": 276.3374422699999,
+   "time_learn_s": 107.48891554999682,
+   "time_detect_s": 157.14589986499777,
+   "alarms": [
+    47000,
+    48000,
+    61000,
+    68000,
+    78000,
+    82000
+   ],
+   "drift_positions": [
+    41300,
+    60000,
+    73000
+   ]
+  },
+  {
+   "stream": "stagger1",
+   "run_id": "sweep_5pc_SM_A__stagger1",
+   "TP": 1,
+   "FN": 1,
+   "FP": 0,
+   "time_total_s": 269.86158699500083,
+   "time_learn_s": 114.72406900300666,
+   "time_detect_s": 145.25237633300458,
+   "alarms": [
+    70000
+   ],
+   "drift_positions": [
+    43500,
+    69500
+   ]
+  }
+ ]
+}

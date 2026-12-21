@@ -1,0 +1,44 @@
+{
+  "stream": "sea1",
+  "run_id": "sweep_5pc_G_KM__sea1",
+  "TP": 2,
+  "FN": 0,
+  "FP": 5,
+  "time_total_s": 275.1592867719992,
+  "time_learn_s": 109.28744039199228,
+  "time_detect_s": 156.99304749698786,
+  "alarms": [
+    20000,
+    44000,
+    51000,
+    56000,
+    75000,
+    80000,
+    88000
+  ],
+  "drift_positions": [
+    55000,
+    78500
+  ],
+  "config": "sweep_5pc_G_KM",
+  "config_hash": "5ad43023721d",
+  "params_hash": "d7d009277398",
+  "role": "reproduced",
+  "pairs_with": "paper_racep_apete_1000_5pc",
+  "provenance": {
+    "commit": "8b11a9e177442c10a6f925d3ff6ad2ff39b6120d",
+    "uncommitted_changes_in_protree": false,
+    "code_version": "protree=013606b7b60b;runner=7b681b02d29d",
+    "environment": "Google Colab",
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "library_versions": {
+      "numpy": "2.4.6",
+      "pandas": "2.2.3",
+      "river": "0.27.0",
+      "scikit-learn": "1.6.1"
+    }
+  },
+  "imported_from_summary": true,
+  "block_timings_omitted": true
+}

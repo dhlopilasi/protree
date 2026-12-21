@@ -1,0 +1,29 @@
+\begin{tabular}{lrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr}
+\toprule
+Algorithm & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{5}{c}{ADWIN} & \multicolumn{7}{c}{Page–Hinkley} \\
+Prototype sel. & \multicolumn{4}{c}{A-PETE} & \multicolumn{4}{c}{A-PETE} & \multicolumn{4}{c}{A-PETE} & \multicolumn{4}{c}{G\_KM} & \multicolumn{4}{c}{SM\_A} & \multicolumn{5}{c}{n/a} & \multicolumn{7}{c}{n/a} \\
+Chunk size & \multicolumn{4}{c}{1000} & \multicolumn{4}{c}{3000} & \multicolumn{4}{c}{1000} & \multicolumn{4}{c}{1000} & \multicolumn{4}{c}{1000} & \multicolumn{5}{c}{1000} & \multicolumn{7}{c}{1000} \\
+No. prototypes & \multicolumn{4}{c}{dynamic} & \multicolumn{4}{c}{dynamic} & \multicolumn{4}{c}{5 per class} & \multicolumn{4}{c}{5 per class} & \multicolumn{4}{c}{5 per class} & \multicolumn{5}{c}{n/a} & \multicolumn{7}{c}{n/a} \\
+\cmidrule(lr){2-5} \cmidrule(lr){6-9} \cmidrule(lr){10-13} \cmidrule(lr){14-17} \cmidrule(lr){18-21} \cmidrule(lr){22-26} \cmidrule(lr){27-33}
+Data stream & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & $\delta$ & Time [s]$^\dagger$ & TP & FN & FP & $\delta$ & $\lambda$ & $\alpha$ & Time [s]$^\dagger$ \\
+\midrule
+Mixed$_1$ & 1 & 0 & 1 & — & 1 & 0 & 0 & — & 1 & 0 & 0 & — & 1 & 0 & 6 & 273.4 & 1 & 0 & 0 & 258.9 & 1 & 0 & 1 & .030 & — & 1 & 0 & 0 & .005 & 3.0 & .999 & — \\
+Plane$_{100}$ & 4 & 0 & 1 & — & 4 & 0 & 0 & — & 4 & 0 & 0 & — & 4 & 0 & 1 & 271.0 & 0 & 4 & 0 & 261.6 & 3 & 1 & 0 & .400 & — & 4 & 0 & 0 & .010 & .3 & .997 & — \\
+Plane$_{1000}$ & 3 & 0 & 2 & — & 3 & 0 & 0 & — & 3 & 0 & 0 & — & 0 & 3 & 2 & 273.2 & 0 & 3 & 0 & 262.8 & 3 & 1 & 0 & .400 & — & 4 & 0 & 0 & .010 & .3 & .997 & — \\
+Plane$_{5000}$ & 1 & 1 & 6 & — & 2 & 0 & 0 & — & 2 & 0 & 2 & — & 0 & 2 & 2 & 271.4 & 0 & 2 & 0 & 261.5 & 2 & 0 & 0 & .010 & — & 2 & 0 & 0 & .050 & 2.0 & .999 & — \\
+Random Tree$_{20}$ & 3 & 0 & 1 & — & 3 & 0 & 2 & — & 3 & 0 & 0 & — & 3 & 0 & 0 & 331.5 & 1 & 2 & 0 & 316.7 & 2 & 1 & 1 & .020 & — & 3 & 0 & 0 & .200 & .5 & .997 & — \\
+Random Tree$_{500}$ & 3 & 0 & 0 & — & 3 & 0 & 0 & — & 3 & 0 & 0 & — & 3 & 0 & 2 & 372.5 & 0 & 3 & 0 & 362.2 & 3 & 0 & 0 & .800 & — & 3 & 0 & 0 & .020 & 0.5 & .999 & — \\
+RBF$_1$ & 3 & 0 & 7 & — & 3 & 0 & 0 & — & 3 & 0 & 1 & — & 1 & 2 & 1 & 297.6 & 2 & 1 & 13 & 272.0 & 2 & 1 & 1 & .010 & — & 3 & 0 & 0 & .010 & 1.5 & .999 & — \\
+RBF$_{3000}$ & 2 & 0 & 10 & — & 2 & 0 & 0 & — & 2 & 0 & 2 & — & 0 & 2 & 1 & 297.5 & 1 & 1 & 10 & 273.7 & 2 & 0 & 2 & .010 & — & 2 & 0 & 0 & .020 & 4.0 & .999 & — \\
+SEA$_1$ & 0 & 2 & 2 & — & 0 & 2 & 0 & — & 0 & 2 & 1 & — & 2 & 0 & 5 & 275.2 & 0 & 2 & 0 & 260.0 & 1 & 1 & 1 & .002 & — & 1 & 1 & 0 & .002 & .1 & .995 & — \\
+Sine$_1$ & 4 & 0 & 4 & — & 4 & 0 & 0 & — & 4 & 0 & 2 & — & 1 & 3 & 5 & 296.4 & 1 & 3 & 2 & 274.9 & 2 & 2 & 0 & .300 & — & 4 & 0 & 0 & .002 & 0.2 & .999 & — \\
+Sine$_{500}$ & 3 & 0 & 0 & — & 3 & 0 & 0 & — & 3 & 0 & 0 & — & 2 & 1 & 0 & 291.0 & 1 & 2 & 5 & 276.3 & 3 & 0 & 0 & .300 & — & 3 & 0 & 0 & .100 & 0.5 & .999 & — \\
+STAGGER$_1$ & 2 & 0 & 0 & — & 2 & 0 & 0 & — & 2 & 0 & 0 & — & 2 & 0 & 3 & 284.3 & 1 & 1 & 0 & 269.9 & 1 & 1 & 0 & .800 & — & 2 & 0 & 0 & .100 & 0.5 & .999 & — \\
+\bottomrule
+\end{tabular}
+
+$^\dagger$ Time [s]: total wall-clock time per stream (ARF learning + prototype selection + detection); — = not reported in the paper.\\
+sweep\_5pc\_G\_KM: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.27.0, scikit-learn 1.6.1, commit 8b11a9e, grace 20, distance original; np.in1d→np.isin compatibility fix.\\
+sweep\_5pc\_G\_KM deviation: selector G\_KM with n\_prototypes=5: A-PETE has no fixed-count option (paper header says A-PETE)\\
+sweep\_5pc\_SM\_A: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.27.0, scikit-learn 1.6.1, commit 8b11a9e, grace 20, distance original; np.in1d→np.isin compatibility fix.\\
+sweep\_5pc\_SM\_A deviation: selector SM\_A with n\_prototypes=5: A-PETE has no fixed-count option (paper header says A-PETE)\\
