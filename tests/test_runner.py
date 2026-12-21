@@ -92,7 +92,7 @@ class RunnerTests(unittest.TestCase):
         s = json.loads((base / "status.json").read_text(encoding="utf-8"))
         self.assertEqual((s["done"], s["remaining"], s["current"]), (["mixed1", "plane100"], [], None))
         self.assertEqual(s["config"], "probe_tree_distance_1000_g40")
-        reg = read_registry(self.tmp / "registry.csv")
+        reg = read_registry(self.tmp / "probe_tree_distance_1000_g40" / "registry.csv")
         self.assertEqual(len(reg), 2)
         self.assertEqual(reg[0]["status"], "done")
 
@@ -101,7 +101,7 @@ class RunnerTests(unittest.TestCase):
         self.calls.clear()
         self._main()
         self.assertEqual(self.calls, [])
-        self.assertEqual(len(read_registry(self.tmp / "registry.csv")), 2)
+        self.assertEqual(len(read_registry(self.tmp / "probe_tree_distance_1000_g40" / "registry.csv")), 2)
 
     def test_corrupt_or_stale_json_is_rerun(self):
         self._main()

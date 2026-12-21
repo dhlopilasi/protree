@@ -47,6 +47,12 @@ comparable with the old ones.
 **Also recorded now:** PRI and the number of prototypes per block (`metric_trace`, `n_prototypes_trace`). γ only sets
 the reference window and does not change PRI, so γ=40 can be evaluated from a γ=20 run without rerunning it.
 
+## Parallel Colab sessions (2026-12-21) *(environment)*
+
+The runner notebook has a `SESSION` picker; each config belongs to exactly one session, and every file, including
+`registry.csv`, now lives in that config's own folder. Sessions can therefore run side by side without overwriting each
+other. Streams inside one session still run one at a time, so that they do not compete for the CPU while being timed.
+
 ## SEA1 contains no drift (2026-12-21)
 
 `protree/data/river_generators.py::Sea.take` never increments `_iter_counter`, so the drift positions are never reached.

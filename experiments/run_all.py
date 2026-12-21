@@ -3,7 +3,8 @@
 Experimental environment: Google Colab. Writes, under ``--out`` (a Drive folder on Colab):
   <out>/<config name>/runs/<config name>__<stream>.json   one JSON per stream
   <out>/<config name>/status.json                         progress, rewritten before/after each stream
-  <out>/registry.csv                                      one row per finished run
+  <out>/<config name>/registry.csv                        one row per finished run (per config, so
+                                                          parallel Colab sessions never share a file)
 Resumable: a stream whose JSON already exists is skipped, so a disconnected Colab session
 is resumed by running the same command again. Tables are built by make_table.py (the analyst).
 
@@ -131,7 +132,7 @@ def main(argv: list[str] | None = None) -> int:
         tmp = run_file(stream).with_suffix(".json.tmp")
         tmp.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
         os.replace(tmp, run_file(stream))  # atomic: never leaves a half-written JSON behind
-        append_run(out / "registry.csv", {
+        append_run(base / "registry.csv", {
             "run_id": run_id, "config": cfg.name, "config_hash": c_hash, "params_hash": p_hash,
             "commit": prov["commit"], "environment": prov["environment"],
             "library_versions": json.dumps(prov["library_versions"], sort_keys=True),
