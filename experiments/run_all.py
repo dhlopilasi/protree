@@ -65,7 +65,7 @@ def write_summary(base: Path, runs: list[dict]) -> None:
 
 
 EXIT_TIME_UP = 3  # stopped for time: rerun (in a new session) to resume; queues should stop, not fail
-DEFAULT_STREAM_MINUTES = 75.0  # estimate before any stream of the config has finished (~30 min learning on Colab + all detectors)
+DEFAULT_STREAM_MINUTES = 60.0  # estimate before any stream has finished (all configs together, on Colab)
 
 
 class ConfigRun:

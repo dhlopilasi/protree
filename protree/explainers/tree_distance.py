@@ -103,10 +103,13 @@ class IExplainer(ABC):
             distances[cls] = self.distance_matrix(class_x)
         return distances
 
-    def predict_with_prototypes(self, x: TDataBatch, prototypes: TPrototypes) -> np.ndarray:
+    def predict_with_prototypes(self, x: TDataBatch, prototypes: TPrototypes, x_nodes: np.ndarray | None = None
+                                ) -> np.ndarray:
+        """``x_nodes``: leaf indices of ``x`` if already known (same model state), to avoid looking them up again."""
         predictions = (np.ones((len(x), 1)) * (-1)).astype(_type_to_np_dtype(prototypes))
         similarity = np.zeros((len(x)))
-        x_nodes = self.model.get_leave_indices(x)
+        if x_nodes is None:
+            x_nodes = self.model.get_leave_indices(x)
 
         for cls in prototypes:
             for _, prototype in (

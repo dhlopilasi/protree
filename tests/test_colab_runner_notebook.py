@@ -28,7 +28,7 @@ class ColabRunnerNotebookTests(unittest.TestCase):
         ns = self._first_cell()
         streams = [s for part in ns["SESSIONS"].values() for s in part]
         self.assertEqual(sorted(streams), sorted(STREAMS))
-        self.assertEqual(ns["OUT"], f"/content/drive/MyDrive/racep_replication/river022/s{ns['SESSION']}")
+        self.assertEqual(ns["OUT"], f"/content/drive/MyDrive/racep_replication/river022_v2/s{ns['SESSION']}")
 
     def test_runs_every_sweep_config(self):
         # gamma=40 is derived from the PRI trace of the g20 run, so it is not run separately

@@ -41,9 +41,10 @@ def get_euclidean_predictions(x: TDataBatch, prototypes: TPrototypes) -> np.ndar
     return predictions
 
 
-def _get_predictions(x: TDataBatch, prototypes: TPrototypes, explainer: IExplainer | None = None) -> np.ndarray:
+def _get_predictions(x: TDataBatch, prototypes: TPrototypes, explainer: IExplainer | None = None,
+                     x_nodes: np.ndarray | None = None) -> np.ndarray:
     if explainer:
-        return explainer.predict_with_prototypes(x, prototypes)
+        return explainer.predict_with_prototypes(x, prototypes, x_nodes)
     return get_euclidean_predictions(x, prototypes)
 
 
@@ -355,7 +356,8 @@ def classwise_mean_minimal_distance(a: TPrototypes, b: TPrototypes, penalty: flo
     return distances
 
 
-def _get_accuracy(prototypes: TPrototypes, x: TDataBatch, y: TTarget, explainer: IExplainer | None = None) -> float:
+def _get_accuracy(prototypes: TPrototypes, x: TDataBatch, y: TTarget, explainer: IExplainer | None = None,
+                  x_nodes: np.ndarray | None = None) -> float:
     """Get accuracy of predictions based on the given prototypes using the Euclidean distance or a custom explainer.
 
     :param prototypes: Prototypes.
@@ -366,6 +368,8 @@ def _get_accuracy(prototypes: TPrototypes, x: TDataBatch, y: TTarget, explainer:
     :type y: TTarget
     :param explainer: Explainer to generate predictions (Optional).
     :type explainer: IExplainer
+    :param x_nodes: Leaf indices of x in the explainer's model, if already known (Optional).
+    :type x_nodes: np.ndarray
 
     :returns: The accuracy of the predictions based on the given prototypes.
     :rtype: float
@@ -374,13 +378,13 @@ def _get_accuracy(prototypes: TPrototypes, x: TDataBatch, y: TTarget, explainer:
 
     from sklearn.metrics import accuracy_score
 
-    predictions = _get_predictions(x, prototypes, explainer)
+    predictions = _get_predictions(x, prototypes, explainer, x_nodes)
     return accuracy_score(y, predictions)
 
 
 def _one_way_swap_delta(prototypes_a: TPrototypes, prototypes_b: TPrototypes, x: TDataBatch, y: TTarget,
-                        explainer: IExplainer | None = None) -> float:
-    baseline_accuracy = _get_accuracy(prototypes_b, x, y, explainer)
+                        explainer: IExplainer | None = None, x_nodes: np.ndarray | None = None) -> float:
+    baseline_accuracy = _get_accuracy(prototypes_b, x, y, explainer, x_nodes)
 
     prototypes_a = parse_prototypes(prototypes_a)
     prototypes_b = parse_prototypes(prototypes_b)
@@ -397,7 +401,7 @@ def _one_way_swap_delta(prototypes_a: TPrototypes, prototypes_b: TPrototypes, x:
                     temp_prototypes[cls] = pd.DataFrame()
                 temp_prototypes[cls] = pd.concat([temp_prototypes[cls], prototype.to_frame().T]).reset_index(drop=True)
 
-                new_accuracy = _get_accuracy(temp_prototypes, x, y, explainer)
+                new_accuracy = _get_accuracy(temp_prototypes, x, y, explainer, x_nodes)
                 accuracy_changes.append(np.abs(baseline_accuracy - new_accuracy))
         except Exception as e:
             ic(prototypes)
@@ -429,6 +433,7 @@ def prototype_reassignment_impact(prototypes_a: TPrototypes, prototypes_b: TProt
     :returns: A distance metric score, with higher values indicating greater divergence between the two sets of prototypes.
     :rtype: float
     """
-    one_way_deterioration_a = _one_way_swap_delta(prototypes_a, prototypes_b, x, y, explainer)
-    one_way_deterioration_b = _one_way_swap_delta(prototypes_b, prototypes_a, x, y, explainer)
+    x_nodes = explainer.model.get_leave_indices(x) if explainer else None  # the same for every swap
+    one_way_deterioration_a = _one_way_swap_delta(prototypes_a, prototypes_b, x, y, explainer, x_nodes)
+    one_way_deterioration_b = _one_way_swap_delta(prototypes_b, prototypes_a, x, y, explainer, x_nodes)
     return (one_way_deterioration_a + one_way_deterioration_b) / 2

@@ -73,8 +73,19 @@ sizes 100 and 300) give the same PRI, prototype counts and alarms as when each r
 - **Times:** `time_learn_s` is measured once and counted in full for every config; `time_detect_s` is measured per
   config; `time_total_s` is their sum (it no longer includes generating the data). When comparing configs, look at the
   detection time.
-- **Sessions:** the notebook splits the 12 streams over 3 sessions with separate output folders
-  (`river022/s1` to `s3`), so they can run side by side. Streams inside a session run one at a time.
+- **Sessions:** the notebook splits the 12 streams over 2 sessions with separate output folders
+  (`river022_v2/s1`, `s2`), so they can run side by side. Streams inside a session run one at a time.
+
+## PRI with the tree distance looks up the chunk's leaves once (2026-12-21) *(environment)*
+
+The published PRI looks up the leaves of the whole chunk again for every prototype it swaps, although neither the chunk nor
+the model changes. On Plane100 this took most of the 6 782 s for 10 configs. `prototype_reassignment_impact` now looks
+them up once. `tests/test_pri_leaf_reuse.py` checks equality with the published computation on RBF1, Mixed1 and STAGGER1.
+The Plane100 run made before this change (`river022/s1`, commit `987e5ec`) is kept: it is the reference for the full
+100-chunk comparison and for the time of the published PRI (detection 728 s with α = 0.05, 1 604 s with α = 0.01).
+
+**Fixed-5 arm.** `sweep_5pc_G_KM_tree` was added. SM_A with `n_prototypes=5` selects 5 prototypes in total, not per class
+(`SM_A.select_prototypes`), so G_KM is the one that matches the paper's "5 per class".
 
 ## SEA1 contains no drift (2026-12-21)
 

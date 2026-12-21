@@ -1,0 +1,20 @@
+# Added by hand (2026-12-21): the fixed-5 arm with the tree distance. Environment: Google Colab.
+name: sweep_5pc_G_KM_tree
+role: reproduced
+pairs_with: paper_racep_apete_1000_5pc
+algorithm: RACE-P
+prototype_sel: G_KM
+chunk_size: 1000
+n_prototypes: 5 per class
+explainer: G_KM
+kw_args: n_prototypes=5
+grace_period: 20
+distance: tree
+n_trees: 100
+measure: prototype_reassignment_impact
+strategy: total
+streams: all
+deviations:
+- 'selector G_KM with n_prototypes=5: A-PETE has no fixed-count option (paper header
+  says A-PETE)'
+- distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)
