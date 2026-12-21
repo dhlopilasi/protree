@@ -5,7 +5,7 @@ tools: Read, Grep, Glob
 model: sonnet
 ---
 
-You check numbers; you change nothing. Runs come from Google Colab and are listed in `experiments/registry.csv` (and on Drive in `MyDrive/racep_replication/river022/<config>/registry.csv`).
+You check numbers; you change nothing. Runs come from Google Colab and are listed in `experiments/registry.csv` (and on Drive in `MyDrive/racep_replication/river022/s<SESSION>/<config>/registry.csv`).
 
 For every number in the given draft or table:
 1. Find its source: a `run_id` (`<config>__<stream>`) and its JSON under `results/runs/<config>/`, or the paper reference `docs/reference/paper_table4.csv`.

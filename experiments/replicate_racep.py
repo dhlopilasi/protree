@@ -24,10 +24,12 @@ import argparse
 import gc
 import importlib.metadata
 import json
+import math
 import platform
 import subprocess
 import sys
 import time
+from dataclasses import dataclass
 from pathlib import Path
 
 from river import forest
@@ -113,46 +115,87 @@ def build_detector(model, explainer_name: str, kw: dict, measure: str, strategy:
     return RaceP(**kwargs)
 
 
-def run_experiment(stream: str, explainer_name: str, kw_args: str, block_size: int, n_trees: int,
-                   measure: str, strategy: str, grace_period: int = 20, distance: str = "original") -> dict:
-    kw = _parse_kw(kw_args)
-    ds = NamedStreamGeneratorFactory.create(name=stream)
+@dataclass(frozen=True)
+class Setting:
+    """One detector configuration. Several settings can share one ARF learning pass (run_many)."""
+    explainer: str
+    kw_args: str
+    block_size: int
+    measure: str
+    strategy: str
+    grace_period: int = 20
+    distance: str = "original"
 
+
+class _Track:
+    """One detector fed from the shared stream: its current block, outputs and own timings."""
+
+    def __init__(self, setting: Setting, model) -> None:
+        self.s = setting
+        self.detector = build_detector(model, setting.explainer, _parse_kw(setting.kw_args), setting.measure,
+                                       setting.strategy, setting.grace_period, setting.distance)
+        self.block: list = []
+        self.block_learn_s = 0.0
+        self.alarms: list[int] = []
+        self.timings: list[dict] = []
+        self.metric_trace: list[float | None] = []  # PRI per block: thresholds (grace_period, const) can be re-applied
+        self.n_prototypes_trace: list[int] = []
+
+    @property
+    def done(self) -> bool:
+        return len(self.timings) * self.s.block_size >= N_SAMPLES  # original loop: while i * block_size < 100000
+
+    def feed(self, samples: list, learn_s: float) -> None:
+        self.block.extend(samples)
+        self.block_learn_s += learn_s
+        if len(self.block) < self.s.block_size:
+            return
+        x_block, y_block = zip(*self.block)
+        t0 = time.perf_counter()
+        self.detector.update(x_block, y_block)
+        detect_s = time.perf_counter() - t0
+        i = len(self.timings)
+        self.timings.append({"block": i, "learn_s": self.block_learn_s, "detect_s": detect_s})
+        value = self.detector.metric_value
+        self.metric_trace.append(None if value is None else float(value))
+        self.n_prototypes_trace.append(sum(len(p) for p in self.detector.prototypes[1].values()))
+        if self.detector.drift_detected:
+            self.alarms.append(i * self.s.block_size)
+        self.block, self.block_learn_s = [], 0.0
+
+
+def run_many(stream: str, settings: list[Setting], n_trees: int) -> list[dict]:
+    """Run every setting on one stream with a single ARF learning pass.
+
+    The detectors only read the model (RaceP leaves it unchanged), so each one gets exactly what it would get
+    alone; tests/test_shared_learning.py checks this. Learning time is measured once and counted in full for
+    every setting; detection time is measured per setting."""
+    ds = NamedStreamGeneratorFactory.create(name=stream)
     # Identical configuration to scripts/experiment-detect-drift.py
     model = forest.ARFClassifier(seed=RANDOM_SEED, n_models=n_trees, leaf_prediction="nba",
                                  grace_period=20, delta=0.1)
-    detector = build_detector(model, explainer_name, kw, measure, strategy, grace_period, distance)
+    tracks = [_Track(s, model) for s in settings]
+    step = math.gcd(*(s.block_size for s in settings))
 
-    drift_alarms: list[int] = []
-    block_timings = []
-    metric_trace: list[float | None] = []   # PRI per block: thresholds (grace_period, const) can be re-applied later
-    n_prototypes_trace: list[int] = []
-    i = 0
-    t_total_start = time.perf_counter()
-
-    while i * block_size < N_SAMPLES:
-        x_block, y_block = zip(*ds.take(block_size))
-
+    t_wall = time.perf_counter()
+    while active := [t for t in tracks if not t.done]:
+        samples = ds.take(step)
         t0 = time.perf_counter()
-        for x, y in zip(x_block, y_block):
+        for x, y in samples:
             model.learn_one(x, y)
-        t1 = time.perf_counter()
-        detector.update(x_block, y_block)
-        t2 = time.perf_counter()
-
-        block_timings.append({"block": i, "learn_s": t1 - t0, "detect_s": t2 - t1})
-        metric_trace.append(None if detector.metric_value is None else float(detector.metric_value))
-        n_prototypes_trace.append(sum(len(p) for p in detector.prototypes[1].values()))
-        if detector.drift_detected:
-            drift_alarms.append(i * block_size)
-        i += 1
+        learn_s = time.perf_counter() - t0
+        for track in active:
+            track.feed(samples, learn_s)
         gc.collect()
+    wall_s = time.perf_counter() - t_wall
+    return [_result(stream, ds, t, n_trees, wall_s, len(settings)) for t in tracks]
 
-    total_s = time.perf_counter() - t_total_start
 
+def _result(stream: str, ds, track: _Track, n_trees: int, wall_s: float, n_sharing: int) -> dict:
+    s, drift_alarms = track.s, track.alarms
     # Matching rule copied from scripts/experiment-detect-drift.py:
     # alarm d_hat matches drift dp if (d_hat - 1.5*C) <= dp <= (d_hat + D + 1.5*C)
-    C, D = block_size, ds.drift_duration
+    C, D = s.block_size, ds.drift_duration
 
     def matches(d_hat: int, dp: int) -> bool:
         return (d_hat - 1.5 * C) <= dp <= (d_hat + D + 1.5 * C)
@@ -162,9 +205,9 @@ def run_experiment(stream: str, explainer_name: str, kw_args: str, block_size: i
     fn = sum(not any(matches(d_hat, dp) for d_hat in drift_alarms) for dp in drift_positions)
     fp = sum(not any(matches(d_hat, dp) for dp in drift_positions) for d_hat in drift_alarms)
 
-    learn_s = sum(b["learn_s"] for b in block_timings)
-    detect_s = sum(b["detect_s"] for b in block_timings)
-    n_blocks = len(block_timings)
+    learn_s = sum(b["learn_s"] for b in track.timings)
+    detect_s = sum(b["detect_s"] for b in track.timings)
+    n_blocks = len(track.timings)
 
     # Detection delay: for each matched drift, first alarm inside its window minus drift start.
     delays = []
@@ -175,15 +218,15 @@ def run_experiment(stream: str, explainer_name: str, kw_args: str, block_size: i
 
     return {
         "stream": stream,
-        "explainer": explainer_name,
-        "explainer_kwargs": kw,
-        "block_size": block_size,
+        "explainer": s.explainer,
+        "explainer_kwargs": _parse_kw(s.kw_args),
+        "block_size": s.block_size,
         "n_trees": n_trees,
-        "racep_grace_period": grace_period,
-        "measure": measure,
-        "strategy": strategy,
-        "distance_setting": distance,
-        "distance_effective": detector.distance,
+        "racep_grace_period": s.grace_period,
+        "measure": s.measure,
+        "strategy": s.strategy,
+        "distance_setting": s.distance,
+        "distance_effective": track.detector.distance,
         "random_seed": RANDOM_SEED,
         "n_samples": N_SAMPLES,
         "drift_positions": drift_positions,
@@ -196,14 +239,23 @@ def run_experiment(stream: str, explainer_name: str, kw_args: str, block_size: i
         "recall": tp / (tp + fn) if (tp + fn) else None,
         "mean_detection_delay_samples": (sum(delays) / len(delays)) if delays else None,
         "n_blocks": n_blocks,
-        "time_total_s": total_s,
+        "time_total_s": learn_s + detect_s,
         "time_learn_s": learn_s,
         "time_detect_s": detect_s,
         "time_detect_per_block_s": detect_s / n_blocks if n_blocks else None,
-        "metric_trace": metric_trace,
-        "n_prototypes_trace": n_prototypes_trace,
-        "block_timings": block_timings,
+        "time_wall_s": wall_s,
+        "n_settings_sharing_learning": n_sharing,
+        "metric_trace": track.metric_trace,
+        "n_prototypes_trace": track.n_prototypes_trace,
+        "block_timings": track.timings,
     }
+
+
+def run_experiment(stream: str, explainer_name: str, kw_args: str, block_size: int, n_trees: int,
+                   measure: str, strategy: str, grace_period: int = 20, distance: str = "original") -> dict:
+    """One setting on its own (a run_many pass with a single detector)."""
+    return run_many(stream, [Setting(explainer_name, kw_args, block_size, measure, strategy, grace_period, distance)],
+                    n_trees)[0]
 
 
 def main() -> None:

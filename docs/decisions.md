@@ -63,11 +63,18 @@ with L2 and tree distance: identical PRI, prototypes and alarms (5 trees, 100-sa
 **Effect on times.** Detection times describe the algorithm without this copying overhead, so they are lower than those of
 the published code. The baseline and the criticism variant must both use this version.
 
-## Parallel Colab sessions (2026-12-21) *(environment)*
+## One learning pass per stream, split over parallel sessions (2026-12-21) *(environment)*
 
-The runner notebook has a `SESSION` picker; each config belongs to exactly one session, and every file, including
-`registry.csv`, now lives in that config's own folder. Sessions can therefore run side by side without overwriting each
-other. Streams inside one session still run one at a time, so that they do not compete for the CPU while being timed.
+On Colab, Plane100 with chunk 1000 takes about 15 s of ARF learning and 0.7 s of detection per chunk. Learning does not
+depend on the detector settings, so `run_all.py` now accepts several configs and feeds all their detectors from one ARF
+(`replicate_racep.run_many`). `tests/test_shared_learning.py` checks that four different settings (L2/tree, α, G_KM, chunk
+sizes 100 and 300) give the same PRI, prototype counts and alarms as when each runs alone.
+
+- **Times:** `time_learn_s` is measured once and counted in full for every config; `time_detect_s` is measured per
+  config; `time_total_s` is their sum (it no longer includes generating the data). When comparing configs, look at the
+  detection time.
+- **Sessions:** the notebook splits the 12 streams over 3 sessions with separate output folders
+  (`river022/s1` to `s3`), so they can run side by side. Streams inside a session run one at a time.
 
 ## SEA1 contains no drift (2026-12-21)
 

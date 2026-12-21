@@ -62,18 +62,17 @@ class RunnerTests(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.calls = []
-        self._orig = run_all.run_experiment
+        self._orig = run_all.run_many
 
-        def fake(stream, explainer_name, kw_args, block_size, n_trees, measure, strategy,
-                 grace_period=20, distance="original"):
-            self.calls.append((stream, block_size, grace_period, distance))
-            return {"stream": stream, "TP": 1, "FN": 0, "FP": 0, "time_total_s": 1.0, "alarms": [5000],
-                    "distance_setting": distance}
+        def fake(stream, settings, n_trees):
+            self.calls.append((stream, [(s.block_size, s.grace_period, s.distance) for s in settings]))
+            return [{"stream": stream, "TP": 1, "FN": 0, "FP": 0, "time_total_s": 1.0, "time_wall_s": 2.0,
+                     "alarms": [5000], "distance_setting": s.distance} for s in settings]
 
-        run_all.run_experiment = fake
+        run_all.run_many = fake
 
     def tearDown(self):
-        run_all.run_experiment = self._orig
+        run_all.run_many = self._orig
 
     def _main(self):
         return run_all.main(["--config", str(PROBE), "--out", str(self.tmp)])
@@ -88,7 +87,7 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(len(j["params_hash"]), 12)
         self.assertIn("library_versions", j["provenance"])
         self.assertIn(j["provenance"]["environment"], ("Google Colab", "local"))
-        self.assertEqual(self.calls, [("mixed1", 1000, 40, "tree"), ("plane100", 1000, 40, "tree")])
+        self.assertEqual(self.calls, [("mixed1", [(1000, 40, "tree")]), ("plane100", [(1000, 40, "tree")])])
         s = json.loads((base / "status.json").read_text(encoding="utf-8"))
         self.assertEqual((s["done"], s["remaining"], s["current"]), (["mixed1", "plane100"], [], None))
         self.assertEqual(s["config"], "probe_tree_distance_1000_g40")
@@ -169,6 +168,21 @@ class RunnerTests(unittest.TestCase):
         rc = run_all.main(["--config", str(PROBE), "--out", str(self.tmp), "--max_minutes", "1e-9"])
         self.assertEqual(rc, run_all.EXIT_TIME_UP)
         self.assertEqual(self.calls, [])
+
+    def test_several_configs_share_one_pass_and_resume_only_what_is_missing(self):
+        other = ROOT / "experiments" / "configs" / "sweep_3000_g20_original_a0.05.yaml"
+        argv = ["--config", str(PROBE), str(other), "--out", str(self.tmp), "--streams", "mixed1", "plane100"]
+        self.assertEqual(run_all.main(argv), 0)
+        both = [(1000, 40, "tree"), (3000, 20, "original")]
+        self.assertEqual(self.calls, [("mixed1", both), ("plane100", both)])
+        lost = self.tmp / "sweep_3000_g20_original_a0.05/runs/sweep_3000_g20_original_a0.05__plane100.json"
+        lost.unlink()
+        self.calls.clear()
+        self.assertEqual(run_all.main(argv), 0)
+        self.assertEqual(self.calls, [("plane100", [(3000, 20, "original")])])
+        self.assertTrue(lost.exists())
+        s = json.loads((self.tmp / "sweep_3000_g20_original_a0.05/status.json").read_text())
+        self.assertEqual((s["done"], s["remaining"]), (["mixed1", "plane100"], []))  # only this session's streams
 
     def test_no_table_csv_written(self):
         self._main()

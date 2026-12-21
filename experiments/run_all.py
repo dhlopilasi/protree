@@ -1,4 +1,6 @@
-"""Run one YAML config (one results-table column group) stream by stream.
+"""Run one or more YAML configs (each one results-table column group) stream by stream.
+
+Configs given together share one ARF learning pass per stream, which is ~95 % of the runtime.
 
 Experimental environment: Google Colab. Writes, under ``--out`` (a Drive folder on Colab):
   <out>/<config name>/runs/<config name>__<stream>.json   one JSON per stream
@@ -25,7 +27,8 @@ from pathlib import Path
 
 from config import config_hash, load_config, params_hash
 from registry import append_run
-from replicate_racep import provenance, run_experiment
+from replicate_racep import Setting, provenance, run_many
+from streams import STREAMS
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -62,89 +65,115 @@ def write_summary(base: Path, runs: list[dict]) -> None:
 
 
 EXIT_TIME_UP = 3  # stopped for time: rerun (in a new session) to resume; queues should stop, not fail
-DEFAULT_STREAM_MINUTES = 45.0  # estimate before any stream of the config has finished (river 0.22.0 learns ~13x slower than 0.27)
+DEFAULT_STREAM_MINUTES = 75.0  # estimate before any stream of the config has finished (~30 min learning on Colab + all detectors)
+
+
+class ConfigRun:
+    """One config's output folder: which streams are finished, and how to store one."""
+
+    def __init__(self, path: str, out: Path, streams: list[str] | None) -> None:
+        self.cfg = load_config(path)
+        self.c_hash, self.p_hash = config_hash(self.cfg), params_hash(self.cfg)
+        self.streams = [s for s in self.cfg.streams if not streams or s in streams]
+        self.out, self.base = out, out / self.cfg.name
+        (self.base / "runs").mkdir(parents=True, exist_ok=True)
+
+    def file(self, stream: str) -> Path:
+        return self.base / "runs" / f"{self.cfg.name}__{stream}.json"
+
+    def load(self, stream: str) -> dict | None:
+        """The finished run, or None. Finished = the JSON parses and was produced by this exact config (a
+        partial write from a Colab disconnect, or a run of an edited config, is redone)."""
+        try:
+            run = json.loads(self.file(stream).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+        return run if run.get("config_hash") == self.c_hash else None
+
+    def finished(self) -> list[dict]:
+        return [run for s in self.streams if (run := self.load(s))]
+
+    def write_status(self, current: str | None) -> None:
+        done = [s for s in self.streams if self.load(s)]
+        _write_status(self.base / "status.json", self.cfg.name, done, [s for s in self.streams if s not in done], current)
+
+    def setting(self) -> Setting:
+        c = self.cfg
+        return Setting(c.explainer, c.kw_args, c.chunk_size, c.measure, c.strategy, c.grace_period, c.distance)
+
+    def store(self, stream: str, result: dict, command: list[str]) -> None:
+        run_id = f"{self.cfg.name}__{stream}"
+        prov = provenance(ROOT, command)
+        result.update(config=self.cfg.name, config_hash=self.c_hash, params_hash=self.p_hash, role=self.cfg.role,
+                      pairs_with=self.cfg.pairs_with, run_id=run_id,
+                      config_fields=dataclasses.asdict(self.cfg), provenance=prov)
+        tmp = self.file(stream).with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
+        os.replace(tmp, self.file(stream))  # atomic: never leaves a half-written JSON behind
+        append_run(self.base / "registry.csv", {
+            "run_id": run_id, "config": self.cfg.name, "config_hash": self.c_hash, "params_hash": self.p_hash,
+            "commit": prov["commit"], "environment": prov["environment"],
+            "library_versions": json.dumps(prov["library_versions"], sort_keys=True),
+            "stream": stream, "results_path": str(self.file(stream).relative_to(self.out)), "status": "done",
+        })
+        print(f"  {self.cfg.name}: TP={result['TP']} FN={result['FN']} FP={result['FP']} "
+              f"time={result['time_total_s']:.0f}s", flush=True)
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser()
-    p.add_argument("--config", required=True)
+    p.add_argument("--config", required=True, nargs="+")
     p.add_argument("--out", required=True)
+    p.add_argument("--streams", nargs="+", default=None,
+                   help="Only these streams (default: all in the config); lets parallel sessions split the work.")
     p.add_argument("--max_minutes", type=float, default=None,
                    help="Stop cleanly after this many minutes (Colab time limits); rerun to resume.")
     p.add_argument("--deadline", type=float, default=None,
                    help="Unix time by which to stop: a stream is not started unless the longest finished "
-                        "stream of this config (default %.0f min) still fits. Shared by a whole queue." %
-                        DEFAULT_STREAM_MINUTES)
+                        "stream (default %.0f min) still fits." % DEFAULT_STREAM_MINUTES)
     args = p.parse_args(argv)
+    if unknown := sorted(set(args.streams or ()) - set(STREAMS)):
+        p.error(f"unknown stream(s) {unknown}; allowed: {list(STREAMS)}")
 
-    cfg = load_config(args.config)
-    c_hash, p_hash = config_hash(cfg), params_hash(cfg)
-    out = Path(args.out)
-    base = out / cfg.name
-    runs_dir = base / "runs"
-    runs_dir.mkdir(parents=True, exist_ok=True)
-    status_path = base / "status.json"
+    configs = [ConfigRun(path, Path(args.out), args.streams) for path in args.config]
+    if len({c.cfg.n_trees for c in configs}) != 1:
+        p.error("configs that run together must have the same n_trees (they share the ARF)")
+    command = sys.argv if argv is None else ["run_all.py", *argv]
     started = time.monotonic()
-    print(f"config {cfg.name} ({c_hash}) -> {base}", flush=True)
+    for c in configs:
+        print(f"config {c.cfg.name} ({c.c_hash}) -> {c.base}", flush=True)
 
-    def run_file(stream: str) -> Path:
-        return runs_dir / f"{cfg.name}__{stream}.json"
-
-    def is_done(stream: str) -> bool:
-        """Finished = the JSON parses and was produced by this exact config (a partial write from a
-        Colab disconnect, or a run of an edited config, is redone)."""
-        try:
-            return json.loads(run_file(stream).read_text(encoding="utf-8")).get("config_hash") == c_hash
-        except (OSError, ValueError):
-            return False
-
-    def estimate_s(done: list[str]) -> float:
-        times = [json.loads(run_file(s).read_text(encoding="utf-8")).get("time_total_s") or 0 for s in done]
+    def estimate_s() -> float:
+        times = [run.get("time_wall_s") or run.get("time_total_s") or 0 for c in configs for run in c.finished()]
         return max(times) if times else DEFAULT_STREAM_MINUTES * 60
 
     time_up = False
-    for stream in cfg.streams:
-        done = [s for s in cfg.streams if is_done(s)]
-        remaining = [s for s in cfg.streams if s not in done]
-        if stream in done:
+    for stream in dict.fromkeys(s for c in configs for s in c.streams):
+        pending = [c for c in configs if stream in c.streams and not c.load(stream)]
+        if not pending:
             print(f"skip (done): {stream}", flush=True)
             continue
         if args.max_minutes and (time.monotonic() - started) / 60 > args.max_minutes:
             print("time budget reached; rerun the same command to resume", flush=True)
             time_up = True
             break
-        if args.deadline is not None and time.time() + estimate_s(done) > args.deadline:
-            print(f"deadline: {stream} (~{estimate_s(done) / 60:.0f} min) would overrun; "
+        if args.deadline is not None and time.time() + estimate_s() > args.deadline:
+            print(f"deadline: {stream} (~{estimate_s() / 60:.0f} min) would overrun; "
                   "rerun in a new session to resume", flush=True)
             time_up = True
             break
+        for c in pending:
+            c.write_status(stream)
+        print(f"running: {stream} with {len(pending)} config(s) ...", flush=True)
+        results = run_many(stream, [c.setting() for c in pending], pending[0].cfg.n_trees)
+        for c, result in zip(pending, results):
+            c.store(stream, result, command)
 
-        _write_status(status_path, cfg.name, done, remaining, stream)
-        print(f"running: {cfg.name} {stream} ...", flush=True)
-        result = run_experiment(stream, cfg.explainer, cfg.kw_args, cfg.chunk_size, cfg.n_trees,
-                                cfg.measure, cfg.strategy, grace_period=cfg.grace_period,
-                                distance=cfg.distance)
-        run_id = f"{cfg.name}__{stream}"
-        prov = provenance(ROOT, sys.argv if argv is None else ["run_all.py", *argv])
-        result.update(config=cfg.name, config_hash=c_hash, params_hash=p_hash, role=cfg.role,
-                      pairs_with=cfg.pairs_with, run_id=run_id,
-                      config_fields=dataclasses.asdict(cfg), provenance=prov)
-        tmp = run_file(stream).with_suffix(".json.tmp")
-        tmp.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
-        os.replace(tmp, run_file(stream))  # atomic: never leaves a half-written JSON behind
-        append_run(base / "registry.csv", {
-            "run_id": run_id, "config": cfg.name, "config_hash": c_hash, "params_hash": p_hash,
-            "commit": prov["commit"], "environment": prov["environment"],
-            "library_versions": json.dumps(prov["library_versions"], sort_keys=True),
-            "stream": stream, "results_path": str(run_file(stream).relative_to(out)), "status": "done",
-        })
-        print(f"  TP={result['TP']} FN={result['FN']} FP={result['FP']} "
-              f"time={result['time_total_s']:.0f}s", flush=True)
-
-    done = [s for s in cfg.streams if is_done(s)]
-    write_summary(base, [json.loads(run_file(s).read_text(encoding="utf-8")) for s in done])
-    _write_status(status_path, cfg.name, done, [s for s in cfg.streams if s not in done], None)
-    print(f"{len(done)}/{len(cfg.streams)} streams done for {cfg.name}", flush=True)
+    for c in configs:
+        runs = c.finished()
+        write_summary(c.base, runs)
+        c.write_status(None)
+        print(f"{len(runs)}/{len(c.streams)} streams done for {c.cfg.name}", flush=True)
     return EXIT_TIME_UP if time_up else 0
 
 

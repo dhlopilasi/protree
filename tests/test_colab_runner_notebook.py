@@ -1,8 +1,13 @@
 import json
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "experiments"))
+
+from streams import STREAMS  # noqa: E402
+
 NB = ROOT / "notebooks" / "colab_runner.ipynb"
 CONFIGS = ROOT / "experiments" / "configs"
 
@@ -13,22 +18,23 @@ def code_cells() -> list[str]:
 
 
 class ColabRunnerNotebookTests(unittest.TestCase):
-    def _sessions(self) -> dict:
+    def _first_cell(self) -> dict:
         ns: dict = {}
         exec(code_cells()[0], ns)  # plain assignments only
         return ns
 
-    def test_sessions_split_every_config_once(self):
-        """Parallel Colab sessions must never share a config: they would write the same files."""
-        ns = self._sessions()
-        names = [c for configs in ns["SESSIONS"].values() for c in configs]
-        self.assertEqual(len(names), len(set(names)))
-        for name in names:
-            self.assertTrue((CONFIGS / f"{name}.yaml").exists(), name)
-        self.assertEqual(ns["QUEUE"], ns["SESSIONS"][ns["SESSION"]])
-        # gamma=40 is derived from the PRI trace of the g20 run, so it needs no session
+    def test_sessions_split_every_stream_once(self):
+        """Parallel sessions must never share a stream or an output folder."""
+        ns = self._first_cell()
+        streams = [s for part in ns["SESSIONS"].values() for s in part]
+        self.assertEqual(sorted(streams), sorted(STREAMS))
+        self.assertEqual(ns["OUT"], f"/content/drive/MyDrive/racep_replication/river022/s{ns['SESSION']}")
+
+    def test_runs_every_sweep_config(self):
+        # gamma=40 is derived from the PRI trace of the g20 run, so it is not run separately
         expected = {p.stem for p in CONFIGS.glob("sweep_*.yaml") if "_g40_" not in p.stem}
-        self.assertEqual(set(names), expected)
+        configs = self._first_cell()["CONFIGS"]
+        self.assertEqual((len(configs), set(configs)), (len(expected), expected))
 
     def test_cell_order_mount_clone_install_run(self):
         cells = code_cells()
@@ -37,26 +43,16 @@ class ColabRunnerNotebookTests(unittest.TestCase):
                            "python -u experiments/run_all.py --config")}
         self.assertEqual(sorted(idx, key=idx.get), list(idx))
 
-    def test_run_streams_output(self):
+    def test_run_cell(self):
         run = next(c for c in code_cells() if "experiments/run_all.py" in c)
-        # Own folder per river version: resume compares only config_hash, so runs made with the
-        # incompatible river 0.27 would otherwise be skipped as finished.
-        self.assertIn('OUT = "/content/drive/MyDrive/racep_replication/river022"', code_cells()[0])
         self.assertIn("--out {OUT}", run)
-        self.assertIn("--out {OUT}", next(c for c in code_cells() if "for c in QUEUE" in c))
-        self.assertIn("{c}.yaml", run)
+        self.assertIn("--deadline {DEADLINE}", run)
+        self.assertIn("--streams", run)
+        first = code_cells()[0]
+        self.assertIn("SESSION_HOURS = ", first)
         for c in code_cells():
             self.assertNotIn("| tail", c)
-
-    def test_queue_cell_stops_before_free_tier_limit(self):
-        queue = next(c for c in code_cells() if "for c in QUEUE" in c)
-        first = code_cells()[0]
-        self.assertIn("SESSION_HOURS = ", first)    # deadline fixed at session start, not per config
-        self.assertIn("DEADLINE = ", first)
-        self.assertIn("--deadline {DEADLINE}", queue)  # one deadline shared by every config in the queue
-        self.assertIn("== 3", queue)                # exit 3 = time up -> stop the queue, do not fail
-        self.assertIn("drive.flush_and_unmount()", queue)
-        self.assertEqual(code_cells()[-1], queue)   # unmount last, after the status cell read Drive
+        self.assertIn("drive.flush_and_unmount()", code_cells()[-1])  # unmount last, after status read Drive
 
     def test_clones_fork_not_upstream(self):
         joined = "\n".join(code_cells())

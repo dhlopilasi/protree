@@ -1,6 +1,7 @@
 """RACE-P with PRI must not deep-copy the ARF, and dropping the copies must not change any output.
 Unit-sized checks only (5 trees, 100-sample blocks); no full ARF stream is run locally."""
 import importlib.metadata
+import importlib.util
 import unittest
 from copy import deepcopy
 
@@ -39,6 +40,7 @@ class OriginalRaceP(RaceP):
         )
 
 
+@unittest.skipUnless(importlib.util.find_spec("icecream"), "protree.metrics.compare needs icecream")
 class NoCopyTests(unittest.TestCase):
     X, Y = [{"a": 0.0}, {"a": 1.0}, {"a": 0.2}], [0, 1, 0]
 
