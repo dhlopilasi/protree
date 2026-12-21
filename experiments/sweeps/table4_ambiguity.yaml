@@ -20,7 +20,7 @@ arms:
   dynamic_3000:
     chunk_size: 3000
     pairs_with: paper_racep_apete_3000_dynamic
-    grace_period: [20]          # 33 chunks: γ=40 never leaves the reference window
+    grace_period: [20, 13]      # 34 chunks: γ=40 never leaves the reference window; 13 chunks ≈ 40 000 samples
     distance: [original, tree]
     alpha: ["0.05", "0.01"]
   fixed5_1000:

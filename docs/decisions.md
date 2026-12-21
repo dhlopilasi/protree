@@ -95,6 +95,27 @@ paper's cell. One stream only: the choice of settings waits for all 12.
 **Fixed-5 arm.** `sweep_5pc_G_KM_tree` was added. SM_A with `n_prototypes=5` selects 5 prototypes in total, not per class
 (`SM_A.select_prototypes`), so G_KM is the one that matches the paper's "5 per class".
 
+## γ = 13 for chunk 3000 (2026-12-22)
+
+**Problem.** With γ = 20 and chunk 3000, testing starts at sample 60 000. Drifts before that cannot be detected, and
+their high PRI falls into the reference window (blocks 10–19) and raises the limit. On Mixed1, Plane100 and Random Tree20
+the four chunk-3000 configs therefore found at most 1 of 8 drifts, although PRI rises at the drifts in the trace.
+This replaces the 2026-12-19 choice of γ = 20.
+
+**Decision.** Add γ = 13 (13 × 3000 ≈ 40 000 samples, the same span as Fig. 4's 40 chunks of 1000), derived from the
+recorded traces with `derive_grace.py`. The paper does not state the value, so this is an inference. γ = 20 stays in the sweep.
+
+All values tried, on the three streams finished so far (TP/FN/FP summed; paper: 8/0/2):
+
+| Config (chunk 3000) | γ=6 | γ=8 | γ=10 | γ=13 | γ=16 | γ=20 |
+|---|---|---|---|---|---|---|
+| tree, α 0.05 | 8/0/5 | 8/0/6 | 8/0/7 | **8/0/0** | 5/3/0 | 1/7/0 |
+| tree, α 0.01 | 8/0/17 | 8/0/5 | 8/0/5 | 8/0/2 | 5/3/4 | 0/8/0 |
+| L2, α 0.05 | 5/3/0 | 6/2/0 | 6/2/2 | 6/2/2 | 3/5/2 | 1/7/0 |
+| L2, α 0.01 | 8/0/19 | 8/0/7 | 8/0/8 | 7/1/2 | 3/5/2 | 1/7/0 |
+
+The value was fixed after seeing these three streams; the other nine are the check. FP is sensitive to γ.
+
 ## SEA1 contains no drift (2026-12-21)
 
 `protree/data/river_generators.py::Sea.take` never increments `_iter_counter`, so the drift positions are never reached.

@@ -1,4 +1,5 @@
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -31,8 +32,8 @@ class ColabRunnerNotebookTests(unittest.TestCase):
         self.assertEqual(ns["OUT"], f"/content/drive/MyDrive/racep_replication/river022_v2/s{ns['SESSION']}")
 
     def test_runs_every_sweep_config(self):
-        # gamma=40 is derived from the PRI trace of the g20 run, so it is not run separately
-        expected = {p.stem for p in CONFIGS.glob("sweep_*.yaml") if "_g40_" not in p.stem}
+        # gamma=40 and gamma=13 are derived from the PRI trace of the g20 run, so they are not run separately
+        expected = {p.stem for p in CONFIGS.glob("sweep_*.yaml") if not re.search("_g(40|13)_", p.stem)}
         configs = self._first_cell()["CONFIGS"]
         self.assertEqual((len(configs), set(configs)), (len(expected), expected))
 

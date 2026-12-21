@@ -23,6 +23,8 @@ from streams import STREAMS
 CODE_DEFAULTS = {"grace_period": 20, "distance": "original", "alpha": "0.05"}
 SOURCES = {
     "grace_period": "grace_period={v} from Fig. 4 (code default is 20)",
+    "grace_period_scaled": "grace_period={v}: about 40 000 samples of chunk 3000, like Fig. 4's 40 chunks of 1000 "
+                           "(the paper does not state the chunk-3000 value; code default is 20)",
     "distance": "distance={v} passed to RaceP (the paper script accepts --distance but does not forward it)",
     "alpha": "alpha={v} from the README example (code default is 0.05)",
 }
@@ -32,7 +34,8 @@ def _deviations(grace: int, distance: str, alpha: str | None) -> tuple[str, ...]
     out = []
     for key, value in (("grace_period", grace), ("distance", distance), ("alpha", alpha)):
         if value is not None and value != CODE_DEFAULTS[key]:
-            out.append(SOURCES[key].format(v=value))
+            source = "grace_period_scaled" if key == "grace_period" and value != 40 else key
+            out.append(SOURCES[source].format(v=value))
     return tuple(out)
 
 

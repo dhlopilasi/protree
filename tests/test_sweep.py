@@ -24,12 +24,12 @@ class SweepTests(unittest.TestCase):
         counts = {}
         for c in self.cfgs:
             counts[c.pairs_with] = counts.get(c.pairs_with, 0) + 1
-        self.assertEqual(counts, {"paper_racep_apete_1000_dynamic": 8, "paper_racep_apete_3000_dynamic": 4,
+        self.assertEqual(counts, {"paper_racep_apete_1000_dynamic": 8, "paper_racep_apete_3000_dynamic": 8,
                                   "paper_racep_apete_1000_5pc": 2})
 
     def test_names_and_hash_unique(self):
-        self.assertEqual(len(self.by_name), 14)
-        self.assertEqual(len({params_hash(c) for c in self.cfgs}), 14)
+        self.assertEqual(len(self.by_name), 18)
+        self.assertEqual(len({params_hash(c) for c in self.cfgs}), 18)
         self.assertIn("sweep_1000_g20_tree_a0.01", self.by_name)
         self.assertIn("sweep_3000_g20_original_a0.05", self.by_name)
         self.assertEqual(sorted(n for n in self.by_name if "5pc" in n), ["sweep_5pc_G_KM", "sweep_5pc_SM_A"])
@@ -49,6 +49,13 @@ class SweepTests(unittest.TestCase):
         self.assertTrue(is_code_default(self.by_name["sweep_1000_g20_original_a0.05"]))
         self.assertFalse(is_code_default(self.by_name["sweep_1000_g40_original_a0.05"]))
 
+    def test_grace_13_covers_the_same_samples_as_grace_40(self):
+        c = self.by_name["sweep_3000_g13_tree_a0.05"]
+        self.assertEqual((c.chunk_size, c.grace_period), (3000, 13))
+        text = " | ".join(c.deviations)
+        self.assertIn("grace_period=13: about 40 000 samples", text)
+        self.assertNotIn("grace_period=13 from Fig. 4", text)
+
     def test_fixed5_configs(self):
         g = self.by_name["sweep_5pc_G_KM"]
         self.assertEqual((g.explainer, g.kw_args, g.n_prototypes, g.prototype_sel),
@@ -57,7 +64,7 @@ class SweepTests(unittest.TestCase):
     def test_write_configs_roundtrip(self):
         out = tmpdir()
         paths = write_configs([c for c in self.cfgs if c.chunk_size == 3000], out)
-        self.assertEqual(len(paths), 4)
+        self.assertEqual(len(paths), 8)
         for p in paths:
             self.assertEqual(load_config(p), self.by_name[p.stem])
 
