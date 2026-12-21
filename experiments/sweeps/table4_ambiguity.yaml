@@ -29,5 +29,5 @@ arms:
     n_prototypes: 5 per class
     explainer: [G_KM, SM_A]     # A-PETE has no fixed-count option; SM_A = A-PETE without the alpha stop
     kw_args: n_prototypes=5
-    # grace/distance: the dynamic_1000 winner. Placeholder until that arm is ranked (Task 9).
-    winner: {grace_period: 40, distance: original}
+    # grace/distance: the dynamic_1000 winner (ranked 2026-12-21, see docs/decisions.md).
+    winner: {grace_period: 20, distance: original}

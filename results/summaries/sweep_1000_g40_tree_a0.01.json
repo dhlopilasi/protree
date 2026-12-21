@@ -1,0 +1,211 @@
+{
+ "config": "sweep_1000_g40_tree_a0.01",
+ "config_hash": "e57c799f7186",
+ "params_hash": "fbbb26560db5",
+ "role": "reproduced",
+ "pairs_with": "paper_racep_apete_1000_dynamic",
+ "provenance": {
+  "commit": "b8391a07c3624a00737c097225516ad32e1a614e",
+  "uncommitted_changes_in_protree": false,
+  "code_version": "protree=013606b7b60b;runner=7b681b02d29d",
+  "environment": "Google Colab",
+  "python": "3.13.18",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "library_versions": {
+   "numpy": "2.4.6",
+   "pandas": "2.2.3",
+   "river": "0.27.0",
+   "scikit-learn": "1.6.1"
+  }
+ },
+ "runs": [
+  {
+   "stream": "mixed1",
+   "run_id": "sweep_1000_g40_tree_a0.01__mixed1",
+   "TP": 0,
+   "FN": 1,
+   "FP": 0,
+   "time_total_s": 338.33967470899995,
+   "time_learn_s": 100.81360595399985,
+   "time_detect_s": 227.58886593199998,
+   "alarms": [],
+   "drift_positions": [
+    49900
+   ]
+  },
+  {
+   "stream": "plane100",
+   "run_id": "sweep_1000_g40_tree_a0.01__plane100",
+   "TP": 0,
+   "FN": 4,
+   "FP": 0,
+   "time_total_s": 342.76227163399994,
+   "time_learn_s": 107.59027976200036,
+   "time_detect_s": 223.9907221449996,
+   "alarms": [],
+   "drift_positions": [
+    55500,
+    77200,
+    83500,
+    94000
+   ]
+  },
+  {
+   "stream": "plane1000",
+   "run_id": "sweep_1000_g40_tree_a0.01__plane1000",
+   "TP": 0,
+   "FN": 3,
+   "FP": 0,
+   "time_total_s": 340.78180521,
+   "time_learn_s": 106.45261073600057,
+   "time_detect_s": 223.18444885800034,
+   "alarms": [],
+   "drift_positions": [
+    48500,
+    72200,
+    88700
+   ]
+  },
+  {
+   "stream": "plane5000",
+   "run_id": "sweep_1000_g40_tree_a0.01__plane5000",
+   "TP": 0,
+   "FN": 2,
+   "FP": 0,
+   "time_total_s": 341.418570714,
+   "time_learn_s": 105.10361954400037,
+   "time_detect_s": 225.05055982800081,
+   "alarms": [],
+   "drift_positions": [
+    43000,
+    75000
+   ]
+  },
+  {
+   "stream": "random_tree20",
+   "run_id": "sweep_1000_g40_tree_a0.01__random_tree20",
+   "TP": 0,
+   "FN": 3,
+   "FP": 0,
+   "time_total_s": 396.5763343350002,
+   "time_learn_s": 110.60517109000239,
+   "time_detect_s": 247.56834588699712,
+   "alarms": [],
+   "drift_positions": [
+    42100,
+    49800,
+    79500
+   ]
+  },
+  {
+   "stream": "random_tree500",
+   "run_id": "sweep_1000_g40_tree_a0.01__random_tree500",
+   "TP": 0,
+   "FN": 3,
+   "FP": 0,
+   "time_total_s": 438.5713604890002,
+   "time_learn_s": 95.31157968999787,
+   "time_detect_s": 309.0545579870027,
+   "alarms": [],
+   "drift_positions": [
+    50000,
+    70000,
+    90000
+   ]
+  },
+  {
+   "stream": "rbf1",
+   "run_id": "sweep_1000_g40_tree_a0.01__rbf1",
+   "TP": 0,
+   "FN": 3,
+   "FP": 0,
+   "time_total_s": 385.0600963439997,
+   "time_learn_s": 125.27267607399472,
+   "time_detect_s": 249.59689850000404,
+   "alarms": [],
+   "drift_positions": [
+    47100,
+    63000,
+    88800
+   ]
+  },
+  {
+   "stream": "rbf3000",
+   "run_id": "sweep_1000_g40_tree_a0.01__rbf3000",
+   "TP": 0,
+   "FN": 2,
+   "FP": 0,
+   "time_total_s": 386.9937804420001,
+   "time_learn_s": 126.29175973999872,
+   "time_detect_s": 250.43672185499963,
+   "alarms": [],
+   "drift_positions": [
+    44000,
+    71000
+   ]
+  },
+  {
+   "stream": "sea1",
+   "run_id": "sweep_1000_g40_tree_a0.01__sea1",
+   "TP": 0,
+   "FN": 2,
+   "FP": 0,
+   "time_total_s": 341.9601345609999,
+   "time_learn_s": 102.72131027200021,
+   "time_detect_s": 229.3489390280006,
+   "alarms": [],
+   "drift_positions": [
+    55000,
+    78500
+   ]
+  },
+  {
+   "stream": "sine1",
+   "run_id": "sweep_1000_g40_tree_a0.01__sine1",
+   "TP": 0,
+   "FN": 4,
+   "FP": 0,
+   "time_total_s": 359.24775500700025,
+   "time_learn_s": 106.36486504200093,
+   "time_detect_s": 240.2320692449989,
+   "alarms": [],
+   "drift_positions": [
+    42900,
+    55500,
+    67200,
+    81100
+   ]
+  },
+  {
+   "stream": "sine500",
+   "run_id": "sweep_1000_g40_tree_a0.01__sine500",
+   "TP": 0,
+   "FN": 3,
+   "FP": 0,
+   "time_total_s": 356.2094209089996,
+   "time_learn_s": 103.11086383000202,
+   "time_detect_s": 240.6447701479974,
+   "alarms": [],
+   "drift_positions": [
+    41300,
+    60000,
+    73000
+   ]
+  },
+  {
+   "stream": "stagger1",
+   "run_id": "sweep_1000_g40_tree_a0.01__stagger1",
+   "TP": 0,
+   "FN": 2,
+   "FP": 0,
+   "time_total_s": 318.86534424,
+   "time_learn_s": 109.6941873550013,
+   "time_detect_s": 198.13631740699475,
+   "alarms": [],
+   "drift_positions": [
+    43500,
+    69500
+   ]
+  }
+ ]
+}

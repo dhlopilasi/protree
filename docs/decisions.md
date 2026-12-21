@@ -33,3 +33,24 @@ Full tables: `results/table4/`. Leading hypothesis for the gap: the PRI distance
 **Why.** Colab free caps a runtime at about 12 h and may end it earlier. The old `--max_minutes` budget reset for every config and returned 0, so a queue kept starting new configs until the VM was killed. That lost the stream in progress, could lose unflushed Drive writes, and left the last config without `summary.json`.
 
 **Not covered.** Earlier, unpredictable disconnects (idle timeout, quota) still kill the runtime. Resume handles them: each finished stream is an atomic JSON, so Run all again redoes only the unfinished stream. `code_version` hashes only `protree/` and `replicate_racep.py`, so this runner change does not split result groups that are resumed across it.
+
+## Chunk 1000 (A-PETE, dynamic): ambiguity sweep result (2026-12-21)
+
+All 8 combinations of γ ∈ {20, 40}, distance ∈ {original (= L2, not forwarded), tree} and α ∈ {0.05, 0.01} ran on Colab at the same code_version. They are ranked against `paper_racep_apete_1000_dynamic` (TP/FN/FP 29/3/34) in `results/sweep_1000/`.
+
+| Config | TP/FN/FP | Abs. error | Time (12 streams) |
+|---|---|---|---|
+| **g20 · original · α0.05** (code default) | 9/23/41 | **71** | 55 min |
+| g20 · original · α0.01 | 8/24/41 | 73 | 55 min |
+| g40 · original · α0.05 | 6/26/8 | 78 | 54 min |
+| g40 · original · α0.01 | 6/26/5 | 79 | 55 min |
+| any γ, α · tree | 0/32/0 | 92 | 72–73 min |
+
+**Winner: g20 · original · α=0.05.** It has the lowest absolute error and is also the code default. It is now the `winner` used by the fixed-5 arm (`sweep_5pc_G_KM`, `sweep_5pc_SM_A`). No config matches any stream exactly (0/12).
+
+- **distance=tree is rejected.** It gave 0 alarms in all 48 runs (4 configs × 12 streams) and was about 30 % slower, the opposite of the paper's many detections.
+- **γ is the only knob that moves results.** γ=20 detects more (TP 9 vs 6) and has far more FP (41 vs 8, mostly rbf1 and rbf3000). The paper's FP is high too (34).
+- **α barely matters** (±1 TP, FP 8 → 5 at γ=40).
+- **The TP gap (best 9 vs 29) is not explained by any documented option.** It stays an open replication difference, to report as such. Candidates not tested here are library versions (river 0.27 on Colab), generator seeds and the paper's exact matching window.
+
+Baseline for the criticism comparison: `sweep_1000_g20_original_a0.05` (closest to the paper). `repro_apete_1000_g40` (γ=40 from Fig. 4) stays as the secondary reproduction.
