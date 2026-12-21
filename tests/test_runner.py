@@ -27,6 +27,37 @@ class BuildDetectorTests(unittest.TestCase):
         self.assertEqual(build_detector(m, *args, "tree").grace_period, 40)
 
 
+class TraceTests(unittest.TestCase):
+    def test_run_records_metric_and_prototypes_per_block(self):
+        """The PRI trace lets grace_period / const be re-evaluated without rerunning the stream."""
+        import replicate_racep as rr
+
+        class FakeDetector:
+            distance, drift_detected, metric_value, n = "l2", False, None, 0
+
+            def update(self, x, y):
+                self.n += 1
+                self.metric_value = None if self.n == 1 else self.n / 1000
+                self.prototypes = ({}, {0: [1] * self.n, 1: [1]})
+
+        class FakeModel:
+            def learn_one(self, x, y):
+                pass
+
+        saved = rr.build_detector, rr.forest.ARFClassifier, rr.N_SAMPLES
+        rr.build_detector = lambda *a, **k: FakeDetector()
+        rr.forest.ARFClassifier = lambda **k: FakeModel()
+        rr.N_SAMPLES = 300
+        try:
+            r = rr.run_experiment("plane100", "APete", "alpha=0.05", 100, 3, "m", "total")
+        finally:
+            rr.build_detector, rr.forest.ARFClassifier, rr.N_SAMPLES = saved
+        self.assertEqual(r["metric_trace"], [None, 0.002, 0.003])
+        self.assertEqual(r["n_prototypes_trace"], [2, 3, 4])
+        for field in ("metric_trace", "n_prototypes_trace"):
+            self.assertIn(field, run_all.SUMMARY_RUN_FIELDS)
+
+
 class RunnerTests(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
@@ -114,7 +145,7 @@ class RunnerTests(unittest.TestCase):
                              "--deadline", str(time.time() + minutes_left * 60)])
 
     def test_deadline_too_close_stops_before_any_stream_with_exit_3(self):
-        # no finished stream yet -> estimate is the 15-minute default, which overruns a 10-minute deadline
+        # no finished stream yet -> estimate is DEFAULT_STREAM_MINUTES, which overruns a 10-minute deadline
         self.assertEqual(self._main_deadline(10), run_all.EXIT_TIME_UP)
         self.assertEqual(self.calls, [])
         base = self.tmp / "probe_tree_distance_1000_g40"
@@ -123,7 +154,7 @@ class RunnerTests(unittest.TestCase):
         self.assertFalse((base / "summary.json").exists())  # nothing finished -> no summary
 
     def test_deadline_with_room_runs_everything(self):
-        self.assertEqual(self._main_deadline(20), 0)
+        self.assertEqual(self._main_deadline(run_all.DEFAULT_STREAM_MINUTES + 5), 0)
         self.assertEqual([c[0] for c in self.calls], ["mixed1", "plane100"])
 
     def test_deadline_estimate_uses_finished_stream_times(self):

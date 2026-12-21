@@ -17,6 +17,43 @@ are marked *(environment)*.
 | 2026-12-19 | Settle ambiguous parameters by running every option and ranking the options by how well they match Table 4 (grace, PRI distance, A-PETE α, fixed-5 selector). | The paper and the code disagree or are silent on these parameters. Runs are cheaper than guessing. | Spec §7b; results added below after Task 9. |
 | 2026-12-19 | Results are repeatable: use the fresh `repro_apete_1000_g40` run (commit `acf4d4b`, library versions recorded) as the chunk-1000 baseline; the legacy batch moves to `results/legacy_sources/backfilled/`. | Same config, same seed, two Colab sessions at commits `0f431b8` and `acf4d4b`. All 12 streams have identical TP/FN/FP and identical alarm positions; only wall-clock time differs (4–7%). So the gap to the paper is not noise, and the sweep ranking is meaningful. | `results/summaries/repro_apete_1000_g40.json` vs `results/legacy_sources/backfilled/repro_apete_1000_g40/`. |
 
+> **Correction (2026-12-21): every result below obtained with river 0.27.0 is invalid.** This covers the first
+> comparison, the three ambiguity sweeps, the choice of winners, "distance=tree is rejected" and all times.
+> See "River version" right below. The files moved to `results/invalid_river027/`.
+
+## River version: pin 0.22.0 (2026-12-21) *(environment)*
+
+**What went wrong.** `requirements.txt` did not pin river, so Colab installed 0.27.0. That version stores ARF trees in a
+native backend and leaves `_root` as `None`. protree reads leaves through `_root`, got `None` for every point, and
+`None == None` made every pair of points look identical. No error was raised.
+
+**Evidence** (3 trees, 400 samples of Random Tree20, river 0.27.0, native backend on / off):
+
+| | native on (as on Colab) | native off |
+|---|---|---|
+| distinct leaves per tree | 1, 1, 1 | 6, 5, 22 |
+| largest tree distance | 0 | 1 |
+| PRI (tree) after swapping prototype labels | 0 | 0.126 |
+
+This explains the 0 alarms in all 72 distance=tree runs. L2 runs are affected too: L2 is used only inside PRI, while the
+prototypes are always selected with the tree distance.
+
+**Decision.** Pin `river==0.22.0` (released 2024-11-25), the newest version when RACE-P was merged upstream (2025-01-10).
+The paper does not state the version, so this is an inference from dates. `predict_leaf_one` now raises an error if a
+grown tree hides its root. New runs go to `MyDrive/racep_replication/river022/`, because resume compares only the config
+hash and would skip the old runs. **Cost:** ARF learning is about 13 times slower (local estimate), so times are not
+comparable with the old ones.
+
+**Also recorded now:** PRI and the number of prototypes per block (`metric_trace`, `n_prototypes_trace`). γ only sets
+the reference window and does not change PRI, so γ=40 can be evaluated from a γ=20 run without rerunning it.
+
+## SEA1 contains no drift (2026-12-21)
+
+`protree/data/river_generators.py::Sea.take` never increments `_iter_counter`, so the drift positions are never reached.
+Over 100 000 samples the counter stays 0, and a decision tree trained before each nominal drift scores the same after it
+(0.98 → 0.99 and 0.98 → 0.98; on Random Tree it falls from 1.00 to 0.00). The paper's 0 TP on SEA1 is what this code must
+give, apart from chance hits. The generator is left unchanged to reproduce the original experiment.
+
 ## First comparison (legacy batches, commit `0f431b8`)
 
 | Group | TP total, ours (paper) | FN | FP |

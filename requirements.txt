@@ -1,6 +1,6 @@
 click
 numpy
 pandas
-river
+river==0.22.0
 scikit-learn
 scipy

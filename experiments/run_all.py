@@ -36,7 +36,7 @@ def _write_status(path: Path, name: str, done: list[str], remaining: list[str], 
 
 
 SUMMARY_RUN_FIELDS = ["stream", "run_id", "TP", "FN", "FP", "time_total_s", "time_learn_s", "time_detect_s",
-                      "alarms", "drift_positions"]
+                      "alarms", "drift_positions", "metric_trace", "n_prototypes_trace"]
 
 
 def write_summary(base: Path, runs: list[dict]) -> None:
@@ -61,7 +61,7 @@ def write_summary(base: Path, runs: list[dict]) -> None:
 
 
 EXIT_TIME_UP = 3  # stopped for time: rerun (in a new session) to resume; queues should stop, not fail
-DEFAULT_STREAM_MINUTES = 15.0  # estimate before any stream of the config has finished (chunk 3000 + tree ~12 min)
+DEFAULT_STREAM_MINUTES = 45.0  # estimate before any stream of the config has finished (river 0.22.0 learns ~13x slower than 0.27)
 
 
 def main(argv: list[str] | None = None) -> int:

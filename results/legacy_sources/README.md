@@ -1,5 +1,7 @@
 # Legacy Colab batches (before YAML configs)
 
+> Backfilled runs predate version recording; Colab installed the newest river then, so treat them as invalid too (see `docs/decisions.md`, "River version").
+
 Environment: Google Colab, Python 3.13.18, commit `0f431b8`. Originals stay on Drive:
 `MyDrive/racep_replication/{chunk1000_grace40,chunk3000_grace20}/runs/*.json`.
 

@@ -48,3 +48,6 @@ def predict_leaf_one(model: ARFClassifier | HoeffdingTreeClassifier, x: dict[str
         else:
             leaf = model._root
         return id(leaf)
+    if model.n_nodes:  # a tree ARF has just reset has no nodes; a grown one must expose its root
+        raise RuntimeError("Cannot read the leaves of a grown tree: this river version keeps trees outside `_root`, "
+                           "so the tree distance would be 0 for every pair. Install river==0.22.0.")

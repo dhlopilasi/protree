@@ -5,6 +5,7 @@ Experimental environment: Google Colab (Python 3.13, current numpy). The numpy c
 
 Differences from the original script (deliberate, documented):
   * Adds wall-clock timing per block (learning, prototype selection + detection) and summary timing.
+  * Records the metric value and the number of prototypes per block (outside the timed sections).
   * Writes a CSV row per run with paper-style columns (TP/FN/FP) plus timing and derived metrics.
   * Does NOT change any algorithmic parameter by default. Parameters that the original script does not
     forward (e.g. --distance) are reproduced as the original actually behaves (distance="original"),
@@ -124,6 +125,8 @@ def run_experiment(stream: str, explainer_name: str, kw_args: str, block_size: i
 
     drift_alarms: list[int] = []
     block_timings = []
+    metric_trace: list[float | None] = []   # PRI per block: thresholds (grace_period, const) can be re-applied later
+    n_prototypes_trace: list[int] = []
     i = 0
     t_total_start = time.perf_counter()
 
@@ -138,6 +141,8 @@ def run_experiment(stream: str, explainer_name: str, kw_args: str, block_size: i
         t2 = time.perf_counter()
 
         block_timings.append({"block": i, "learn_s": t1 - t0, "detect_s": t2 - t1})
+        metric_trace.append(None if detector.metric_value is None else float(detector.metric_value))
+        n_prototypes_trace.append(sum(len(p) for p in detector.prototypes[1].values()))
         if detector.drift_detected:
             drift_alarms.append(i * block_size)
         i += 1
@@ -195,6 +200,8 @@ def run_experiment(stream: str, explainer_name: str, kw_args: str, block_size: i
         "time_learn_s": learn_s,
         "time_detect_s": detect_s,
         "time_detect_per_block_s": detect_s / n_blocks if n_blocks else None,
+        "metric_trace": metric_trace,
+        "n_prototypes_trace": n_prototypes_trace,
         "block_timings": block_timings,
     }
 

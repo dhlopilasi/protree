@@ -28,7 +28,11 @@ class ColabRunnerNotebookTests(unittest.TestCase):
 
     def test_run_streams_output(self):
         run = next(c for c in code_cells() if "experiments/run_all.py" in c)
-        self.assertIn("--out /content/drive/MyDrive/racep_replication", run)
+        # Own folder per river version: resume compares only config_hash, so runs made with the
+        # incompatible river 0.27 would otherwise be skipped as finished.
+        self.assertIn('OUT = "/content/drive/MyDrive/racep_replication/river022"', code_cells()[0])
+        self.assertIn("--out {OUT}", run)
+        self.assertIn("--out {OUT}", next(c for c in code_cells() if "QUEUE = [" in c))
         self.assertIn("{CONFIG}.yaml", run)
         for c in code_cells():
             self.assertNotIn("| tail", c)
