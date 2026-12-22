@@ -46,6 +46,9 @@ def write_run(runs_dir: Path, config_path: Path, stream: str, tp=None, fn=0, fp=
          "config": cfg.name, "config_hash": config_hash(cfg), "params_hash": params_hash(cfg),
          "role": cfg.role, "pairs_with": cfg.pairs_with, "run_id": f"{cfg.name}__{stream}",
          "provenance": dict(PROVENANCE if provenance is None else provenance)}
+    # Real run JSONs carry the drifts; by default every drift lies next to the default alarm (5000), so the
+    # recorded TP/FN/FP of the defaults hold under both matching rules.
+    d.update(drift_positions=[4000 + 500 * k for k in range(N_DRIFTS[stream])], drift_duration=1)
     d.update(extra)
     for key in drop:
         d.pop(key, None)

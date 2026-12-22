@@ -92,6 +92,30 @@ class RenderTests(unittest.TestCase):
         self.assertIn("grace_period=40 from Fig. 4", n)
         self.assertNotIn("paper_racep_apete_1000_dynamic:", n)
 
+    def test_notes_name_the_match_rule(self):
+        runs = full_runs(REPRO_1000, streams=["plane5000"], alarms=(47000,), drift_positions=[43000, 75000],
+                         drift_duration=5000)
+        paper_rule = load_run_group(runs, REPRO_1000, match_rule="paper")
+        n = "\n".join(build_notes([self.paper_1000, paper_rule]))
+        self.assertIn("TP/FN/FP of our groups: the paper's definition (Sec. 6.2.1)", n)
+        self.assertIn("t ∈ [t_d − 1.5·C, t_d + D + 1.5·C]", n)
+        self.assertNotIn("experiment-detect-drift.py", "\n".join(build_notes([self.paper_1000, paper_rule])))
+        self.assertIn("experiment-detect-drift.py", "\n".join(build_notes([self.paper_1000, self.repro])))
+
+    def test_cli_match_rule_default_is_paper(self):
+        runs = full_runs(REPRO_1000)
+        out = tmpdir() / "out"
+        with redirect_stdout(io.StringIO()):
+            code = make_table.main(["--reference", str(REFERENCE), "--streams", "mixed1",
+                                    "--group", str(runs), str(REPRO_1000), "--out", str(out)])
+        self.assertEqual(code, 0)
+        self.assertIn("the paper's definition", (out / "compare_repro_apete_1000_g40.md").read_text("utf-8"))
+        out2 = tmpdir() / "out"
+        with redirect_stdout(io.StringIO()):
+            make_table.main(["--reference", str(REFERENCE), "--streams", "mixed1", "--match-rule", "code",
+                             "--group", str(runs), str(REPRO_1000), "--out", str(out2)])
+        self.assertIn("experiment-detect-drift.py", (out2 / "compare_repro_apete_1000_g40.md").read_text("utf-8"))
+
     def test_cli_writes_outputs(self):
         out = tmpdir() / "out"
         crit = write_config(tmpdir(), "repro_apete_1000_g40", name="crit_1000", role="criticism")

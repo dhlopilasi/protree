@@ -10,6 +10,7 @@ import csv
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
+from matching import DESCRIPTIONS as MATCH_DESCRIPTIONS
 from streams import DISPLAY_LATEX, DISPLAY_PLAIN, STREAMS
 from tables import Cell, Group
 
@@ -46,6 +47,8 @@ def _latex_escape(s: str) -> str:
 
 def build_notes(groups: list[Group]) -> list[str]:
     notes = [TIME_NOTE]
+    rules = sorted({g.provenance["match_rule"] for g in groups if g.role != "paper" and "match_rule" in g.provenance})
+    notes.extend(MATCH_DESCRIPTIONS[r] for r in rules)
     for g in groups:
         if g.role == "paper":
             continue

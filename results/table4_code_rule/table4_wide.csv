@@ -1,0 +1,30 @@
+﻿Algorithm,RACE-P,,,,RACE-P,,,,RACE-P,,,,RACE-P,,,,RACE-P,,,,RACE-P,,,,ADWIN,,,,,Page–Hinkley,,,,,,
+Prototype sel.,A-PETE,,,,A-PETE,,,,A-PETE,,,,A-PETE,,,,A-PETE,,,,G_KM,,,,n/a,,,,,n/a,,,,,,
+Chunk size,1000,,,,1000,,,,3000,,,,3000,,,,1000,,,,1000,,,,1000,,,,,1000,,,,,,
+No. prototypes,dynamic,,,,dynamic,,,,dynamic,,,,dynamic,,,,5 per class,,,,5 per class,,,,n/a,,,,,n/a,,,,,,
+Data stream,TP,FN,FP,Time [s]†,TP,FN,FP,Time [s]†,TP,FN,FP,Time [s]†,TP,FN,FP,Time [s]†,TP,FN,FP,Time [s]†,TP,FN,FP,Time [s]†,TP,FN,FP,δ,Time [s]†,TP,FN,FP,δ,λ,α,Time [s]†
+Mixed1,1,0,1,—,1,0,1,1360.2,1,0,0,—,1,0,0,1394.2,1,0,0,—,1,0,5,1391.7,1,0,1,.030,—,1,0,0,.005,3.0,.999,—
+Plane100,4,0,1,—,4,0,1,1452.1,4,0,0,—,4,0,0,1481.7,4,0,0,—,4,0,0,1481.2,3,1,0,.400,—,4,0,0,.010,.3,.997,—
+Plane1000,3,0,2,—,3,0,3,1722.7,3,0,0,—,3,0,1,1771.8,3,0,0,—,3,0,0,1770.3,3,1,0,.400,—,4,0,0,.010,.3,.997,—
+Plane5000,1,1,6,—,0,2,10,1753.4,2,0,0,—,2,0,0,1803.7,2,0,2,—,1,1,7,1798.1,2,0,0,.010,—,2,0,0,.050,2.0,.999,—
+Random Tree20,3,0,1,—,3,0,3,1524.9,3,0,2,—,3,0,0,1550.8,3,0,0,—,3,0,0,1533.3,2,1,1,.020,—,3,0,0,.200,.5,.997,—
+Random Tree500,3,0,0,—,3,0,0,1290.5,3,0,0,—,3,0,1,1354.1,3,0,0,—,3,0,0,1320.3,3,0,0,.800,—,3,0,0,.020,0.5,.999,—
+RBF1,3,0,7,—,3,0,8,3252.5,3,0,0,—,3,0,0,3306.1,3,0,1,—,3,0,5,3386.0,2,1,1,.010,—,3,0,0,.010,1.5,.999,—
+RBF3000,2,0,10,—,2,0,16,3685.5,2,0,0,—,2,0,2,3759.9,2,0,2,—,2,0,8,3869.6,2,0,2,.010,—,2,0,0,.020,4.0,.999,—
+SEA1,0,2,2,—,1,1,2,1943.7,0,2,0,—,1,1,3,1983.3,0,2,1,—,0,2,2,1973.0,1,1,1,.002,—,1,1,0,.002,.1,.995,—
+Sine1,4,0,4,—,4,0,1,932.5,4,0,0,—,4,0,0,952.2,4,0,2,—,4,0,6,944.0,2,2,0,.300,—,4,0,0,.002,0.2,.999,—
+Sine500,3,0,0,—,3,0,2,1100.7,3,0,0,—,3,0,1,1134.9,3,0,0,—,3,0,2,1120.9,3,0,0,.300,—,3,0,0,.100,0.5,.999,—
+STAGGER1,2,0,0,—,2,0,0,893.2,2,0,0,—,2,0,0,903.4,2,0,0,—,2,0,0,895.8,1,1,0,.800,—,2,0,0,.100,0.5,.999,—
+
+† Time [s]: total wall-clock time per stream (ARF learning + prototype selection + detection); — = not reported in the paper.
+"TP/FN/FP of our groups: the rule of scripts/experiment-detect-drift.py, an alarm at t detects the drift at t_d if t ∈ [t_d − D − 1.5·C, t_d + 1.5·C]."
+"sweep_1000_g40_tree_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit dac3d1d, e61b99a, grace 40, distance tree; np.in1d→np.isin compatibility fix."
+sweep_1000_g40_tree_a0.05 deviation: grace_period=40 from Fig. 4 (code default is 20)
+sweep_1000_g40_tree_a0.05 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)
+"sweep_3000_g13_tree_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit dac3d1d, e61b99a, grace 13, distance tree; np.in1d→np.isin compatibility fix."
+"sweep_3000_g13_tree_a0.05 deviation: grace_period=13: about 40 000 samples of chunk 3000, like Fig. 4's 40 chunks of 1000 (the paper does not state the chunk-3000 value; code default is 20)"
+sweep_3000_g13_tree_a0.05 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)
+"sweep_5pc_g40_G_KM_tree: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit dac3d1d, e61b99a, grace 40, distance tree; np.in1d→np.isin compatibility fix."
+sweep_5pc_g40_G_KM_tree deviation: selector G_KM with n_prototypes=5: A-PETE has no fixed-count option (paper header says A-PETE)
+sweep_5pc_g40_G_KM_tree deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)
+sweep_5pc_g40_G_KM_tree deviation: grace_period=40 from Fig. 4 (code default is 20)

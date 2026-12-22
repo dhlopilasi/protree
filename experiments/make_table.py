@@ -7,6 +7,7 @@ Exit code 1 with every problem printed when validation fails.
 Usage:
     python3 experiments/make_table.py --reference docs/reference/paper_table4.csv \
         --group results/runs/repro_apete_1000_g40 experiments/configs/repro_apete_1000_g40.yaml --out results/tables
+        [--match-rule paper|code]   (default paper: the paper's TP/FN/FP definition, see matching.py)
 """
 from __future__ import annotations
 
@@ -15,6 +16,7 @@ import sys
 from pathlib import Path
 
 from config import load_config
+from matching import RULES
 from render import compare_markdown, ranking_markdown, to_latex, to_wide_csv
 from sweep import is_code_default
 from streams import STREAMS
@@ -31,12 +33,15 @@ def main(argv: list[str] | None = None) -> int:
                    help="streams every group must have (default: all 12; a subset for probes)")
     p.add_argument("--pair", nargs=2, action="append", default=[], metavar=("GROUP_ID", "REF_GROUP_ID"),
                    help="also write compare_<GROUP_ID>_vs_<REF_GROUP_ID>.md (e.g. a repeat vs its original)")
+    p.add_argument("--match-rule", dest="match_rule", choices=RULES, default="paper",
+                   help="TP/FN/FP of our groups: 'paper' = Sec. 6.2.1 (rescored from the recorded alarms, default), "
+                        "'code' = as recorded by scripts/experiment-detect-drift.py's rule")
     p.add_argument("--out", required=True)
     args = p.parse_args(argv)
 
     try:
         paper = load_paper_groups(Path(args.reference))
-        ours = [load_run_group(Path(d), Path(c)) for d, c in args.group]
+        ours = [load_run_group(Path(d), Path(c), args.match_rule) for d, c in args.group]
         groups = order_groups(paper, ours)
         validate(groups, streams=args.streams)
         unknown = [g for pair in args.pair for g in pair if g not in {x.group_id for x in groups}]

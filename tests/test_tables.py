@@ -19,6 +19,23 @@ class TablesTests(unittest.TestCase):
     def group(self, cfg, **kw):
         return load_run_group(full_runs(cfg, **kw), cfg)
 
+    def test_paper_match_rule_rescores_recorded_alarms(self):
+        # Recorded TP/FN/FP follow the published script; the paper's definition counts alarms during a long drift.
+        runs = full_runs(REPRO_1000, streams=["plane5000"], tp=0, fn=2, fp=2, alarms=(47000, 48000),
+                         drift_positions=[43000, 75000], drift_duration=5000)
+        code = load_run_group(runs, REPRO_1000).cells["plane5000"]
+        paper = load_run_group(runs, REPRO_1000, match_rule="paper")
+        self.assertEqual((code.tp, code.fn, code.fp), (0, 2, 2))
+        c = paper.cells["plane5000"]
+        self.assertEqual((c.tp, c.fn, c.fp, c.alarms), (1, 1, 0, (47000, 48000)))
+        self.assertEqual(paper.provenance["match_rule"], "paper")
+
+    def test_paper_match_rule_needs_drift_positions(self):
+        runs = full_runs(REPRO_1000, streams=["plane5000"], drop=("drift_positions",))
+        with self.assertRaises(TableValidationError) as e:
+            load_run_group(runs, REPRO_1000, match_rule="paper")
+        self.assertIn("drift_positions", str(e.exception))
+
     def test_paper_groups_loaded_in_order(self):
         self.assertEqual([g.group_id for g in self.paper],
                          ["paper_racep_apete_1000_dynamic", "paper_racep_apete_3000_dynamic",

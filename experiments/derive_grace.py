@@ -21,6 +21,7 @@ from pathlib import Path
 import numpy as np
 
 from config import config_hash, load_config, params_hash
+from matching import score  # recorded TP/FN/FP use the "code" rule (the default)
 
 CONST = 3.0  # RaceP default, not changed by any config
 
@@ -30,15 +31,6 @@ def alarms_from_trace(trace: list[float | None], grace: int, block_size: int, co
     window = trace[grace // 2:grace]
     limit = np.mean(window) + const * np.std(window)
     return [i * block_size for i in range(grace, len(trace)) if trace[i] > limit]
-
-
-def score(alarms: list[int], drifts: list[int], duration: int, chunk: int) -> tuple[int, int, int]:
-    """TP/FN/FP with the matching rule of scripts/experiment-detect-drift.py."""
-    def hit(a: int, d: int) -> bool:
-        return a - 1.5 * chunk <= d <= a + duration + 1.5 * chunk
-
-    tp = sum(any(hit(a, d) for a in alarms) for d in drifts)
-    return tp, len(drifts) - tp, sum(not any(hit(a, d) for d in drifts) for a in alarms)
 
 
 def derive(src_dir: Path, src_config: Path, dst_config: Path, out_dir: Path) -> int:

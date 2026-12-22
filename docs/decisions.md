@@ -95,7 +95,47 @@ paper's cell. One stream only: the choice of settings waits for all 12.
 **Fixed-5 arm.** `sweep_5pc_G_KM_tree` was added. SM_A with `n_prototypes=5` selects 5 prototypes in total, not per class
 (`SM_A.select_prototypes`), so G_KM is the one that matches the paper's "5 per class".
 
+## TP/FN/FP by the paper's definition, not the script's (2026-12-22)
+
+**Finding.** The paper (Sec. 6.2.1, p. 8) counts a TP when an alarm falls at t ∈ [t_d − 1.5·C, t_d + D + 1.5·C].
+`scripts/experiment-detect-drift.py` tests `(d_hat − 1.5·C) <= dp <= (d_hat + D + 1.5·C)`, i.e. alarm and drift swapped,
+so its window is t ∈ [t_d − D − 1.5·C, t_d + 1.5·C]. Both agree for abrupt drifts (D = 1). For long drifts the script
+counts alarms *during* the drift as FP and the drift as missed. Example: Plane5000, drift 43 000–48 000, alarms at
+47 000 and 48 000: script 0 TP / 2 FP, paper definition 1 TP / 0 FP. Our runs used the script's rule (copied as is).
+
+**Evidence.** Rescored from the recorded alarms (no rerun). `matching.score(..., "code")` reproduces the recorded
+TP/FN/FP of all 264 runs. Baseline totals over 12 streams, paper rule (script rule):
+
+| Group (paper) | Config | TP/FN/FP | Exact streams | Abs. error |
+|---|---|---|---|---|
+| 1000 dynamic (29/3/34) | γ40 · tree · α0.05 | 31/1/38 (29/3/47) | 5/12 (4/12) | 16 (23) |
+| 3000 dynamic (30/2/2) | γ13 · tree · α0.05 | 31/1/7 (31/1/8) | 7/12 (6/12) | 11 (12) |
+| 1000 fixed-5 (30/2/8) | G_KM · tree · γ40 | 30/2/22 (29/3/35) | 6/12 (5/12) | 18 (29) |
+| | G_KM · tree · γ20 | 30/2/11 (29/3/23) | 5/12 (5/12) | 11 (21) |
+
+All groups move closer to Table 4. The chunk-1000 FP excess drops from +13 to +4. We infer that Table 4 was scored by the
+paper's definition (not stated anywhere; an inference from the fit). Merging consecutive alarms into one was also tried
+and rejected: it fits fixed-5 exactly (30/2/8) but drops chunk 1000 to 22 FP (paper 34) and worsens chunk 3000, and
+Algorithm 1 raises one alarm per chunk.
+
+**Decision (approved by the user).** Tables use the paper's definition (`make_table.py --match-rule paper`, the default).
+The script's rule is kept as `--match-rule code`; `results/table4_code_rule/` shows the baseline by it. Run JSONs keep
+the recorded (script-rule) TP/FN/FP and the raw alarms. Baseline and criticism are always scored by the same rule.
+
+**Ranking under the new rule** (`results/sweep_*/ranking_*.md`, exact streams first, then abs. error): the chunk-1000
+and chunk-3000 winners are unchanged. In fixed-5, `sweep_5pc_g40_G_KM_tree` (6/12) now ranks above
+`sweep_5pc_G_KM_tree` (5/12), although it has 11 more FP. Following the ranking rule fixed before the results, the
+fixed-5 baseline becomes **G_KM · tree · γ40**. All chunk-1000 rows now share γ 40 (Fig. 4).
+
+**Still open at chunk 1000 (+4 FP):** alarms far from any drift: RBF3000 13 vs 10, Random Tree20 3 vs 1, Sine500 2 vs
+0, RBF1 8 vs 7, and Sine1 1 vs 4. These are PRI fluctuations above μ + 3σ. The paper itself reports that chunk 1000
+gives false alarms from unstable A-PETE prototype counts (Sec. 6.2.2). Multi-seed runs will show whether ±4 is within
+seed-to-seed variation.
+
 ## Baseline on river 0.22.0: all 12 streams (2026-12-22)
+
+> Scored by the script's rule. Superseded in part by the section above: tables now use the paper's TP/FN/FP
+> definition, and the fixed-5 baseline is G_KM · tree · γ40.
 
 11 configs ran on Google Colab (`river022_v2/s1`, `s2`; commits `dac3d1d` and `e61b99a`, same `code_version`, river
 0.22.0, seed 42). The other 11 configs (γ 40 at chunk 1000, γ 13 at chunk 3000, γ 40 for fixed-5) were derived from the

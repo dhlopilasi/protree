@@ -13,10 +13,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from config import load_config, params_hash
+from matching import RULES, score
 from streams import N_DRIFTS, STREAMS
 
 PARAM_COLUMNS = ["delta", "lambda", "alpha"]
 REQUIRED_PROVENANCE = ("commit", "environment")
+RESCORE_KEYS = ("alarms", "drift_positions", "drift_duration")
 
 
 class TableValidationError(Exception):
@@ -79,8 +81,11 @@ def _provenance_key(p: dict) -> str:
     return json.dumps(keep, sort_keys=True)
 
 
-def load_run_group(runs_dir: Path, config_path: Path) -> Group:
-    """One of our groups: header values from the config, cells from the run JSONs in runs_dir."""
+def load_run_group(runs_dir: Path, config_path: Path, match_rule: str = "code") -> Group:
+    """One of our groups: header values from the config, cells from the run JSONs in runs_dir.
+
+    match_rule "code" keeps the recorded TP/FN/FP; "paper" rescores the recorded alarms (matching.py).
+    """
     cfg = load_config(config_path)
     expected = params_hash(cfg)
     files = sorted(Path(runs_dir).glob("*.json"))
@@ -142,10 +147,22 @@ def load_run_group(runs_dir: Path, config_path: Path) -> Group:
                       legacy=any(bool(d.get("legacy")) for _, d in runs),
                       grace_period=cfg.grace_period, distance=cfg.distance)
 
+    if match_rule not in RULES:
+        raise TableValidationError([f"unknown match rule {match_rule!r}; expected one of {RULES}"])
+    if match_rule != "code":
+        problems = [f"{f.name}: needs {', '.join(k for k in RESCORE_KEYS if k not in d)} to rescore with the "
+                    f"{match_rule} rule" for f, d in runs if any(k not in d for k in RESCORE_KEYS)]
+        if problems:
+            raise TableValidationError(problems)
+    provenance["match_rule"] = match_rule
+
     cells = {}
     for _, d in runs:
         alarms = d.get("alarms")
-        cells[d["stream"]] = Cell(int(d["TP"]), int(d["FN"]), int(d["FP"]), d.get("time_total_s"), {},
+        tp, fn, fp = int(d["TP"]), int(d["FN"]), int(d["FP"])
+        if match_rule != "code":
+            tp, fn, fp = score(d["alarms"], d["drift_positions"], d["drift_duration"], cfg.chunk_size, match_rule)
+        cells[d["stream"]] = Cell(tp, fn, fp, d.get("time_total_s"), {},
                                   tuple(alarms) if alarms is not None else None)
     cells = {s: cells[s] for s in STREAMS if s in cells}
 
