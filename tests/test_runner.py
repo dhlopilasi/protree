@@ -191,3 +191,11 @@ class RunnerTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CriticismRoleTests(unittest.TestCase):
+    def test_role_criticism_runs_racecp_and_reproduced_runs_racep(self):
+        tmp = Path(tempfile.mkdtemp())
+        cfgs = ROOT / "experiments" / "configs"
+        self.assertTrue(run_all.ConfigRun(str(cfgs / "crit_1000_g40_tree_a0.05.yaml"), tmp, None).setting().criticism)
+        self.assertFalse(run_all.ConfigRun(str(cfgs / "sweep_1000_g40_tree_a0.05.yaml"), tmp, None).setting().criticism)

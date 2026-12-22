@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from time import perf_counter
 from typing import Type, Literal, Callable
 
 import numpy as np
@@ -184,3 +185,89 @@ class RaceP(DriftDetector):
 
     def _compute_spatial_metric(self, metric: Callable[..., float | dict[int | str, float]]) -> float | dict[int | str, float]:
         return metric(*self.prototypes)
+
+
+class RaceCP(RaceP):
+    """RACE-P + criticism: RACE-P (its PRI and alarms are unchanged) that also computes MMD-critic criticisms with the
+    tree kernel (protree.criticism) on every chunk. Side outputs, read after ``update``:
+
+    - ``criticism_value``: weighted over classes, mean |witness| of the current chunk's criticisms against the
+      previous chunk's prototypes (how badly the last explanation fits the new data at its worst points);
+    - ``mmd_value``: weighted over classes, MMD^2 between the current chunk and the previous prototypes;
+    - ``criticisms``: the current chunk's criticisms against its own prototypes (the explanation shown with the
+      prototypes), as indices into the chunk, per class. One criticism per prototype of the class (at least one);
+    - ``part_timings``: seconds spent in each part, so each way of using criticisms can be timed on its own.
+
+    Thresholds for the side measures are applied offline from the recorded traces (same rule as RACE-P)."""
+
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        if self.distance != "tree":
+            raise ValueError("RaceCP uses the tree kernel for criticisms; pass distance='tree'")
+        self.criticism_value: float | None = None
+        self.mmd_value: float | None = None
+        self.criticisms: dict[int | str, list[int]] = {}
+        self.part_timings: dict[str, float] = {}
+
+    def _find_prototypes(self) -> None:
+        t0 = perf_counter()
+        super()._find_prototypes()
+        self.part_timings["select_s"] = perf_counter() - t0
+
+    def _compute_metric(self) -> float | dict[int | str, float]:
+        t0 = perf_counter()
+        value = super()._compute_metric()
+        self.part_timings["pri_s"] = perf_counter() - t0
+        return value
+
+    def _prototype_leaves(self, prototypes: TPrototypes, n_trees: int) -> dict[int | str, np.ndarray]:
+        from protree.utils import parse_prototypes
+
+        out = {}
+        for cls, frame in parse_prototypes(prototypes).items():
+            rows = frame.to_dict("records")
+            out[cls] = (np.asarray(self.explainers[1].model.get_leave_indices(rows)) if rows
+                        else np.empty((0, n_trees), dtype=np.int64))
+        return out
+
+    def update(self, x: TDataBatch, y: TTarget) -> None:
+        from protree.criticism import mmd2, select_criticisms, witness
+
+        self.part_timings = {}
+        self.criticism_value = self.mmd_value = None
+        super().update(x, y)
+        timings = self.part_timings
+
+        t0 = perf_counter()
+        leaves = np.asarray(self.explainers[1].model.get_leave_indices(list(x)))
+        labels = np.asarray(list(y.values.squeeze(1)) if hasattr(y, "values") else list(y))
+        classes = {cls: np.flatnonzero(labels == cls) for cls in dict.fromkeys(labels.tolist())}
+        n_trees = leaves.shape[1]
+        timings["leaves_s"] = perf_counter() - t0
+
+        def criticise(protos: dict, cls) -> tuple[np.ndarray, list[int]]:
+            idx = classes[cls]
+            p = protos.get(cls, np.empty((0, n_trees), dtype=np.int64))
+            w = witness(leaves[idx], leaves[idx], p)
+            return w, select_criticisms(leaves[idx], w, max(1, len(p)))
+
+        if self._iter_counter >= 2:  # a previous chunk, hence previous prototypes, exists (as for PRI)
+            t0 = perf_counter()
+            previous = self._prototype_leaves(self.prototypes[0], n_trees)
+            value = 0.0
+            for cls, idx in classes.items():
+                w, chosen = criticise(previous, cls)
+                value += len(idx) / len(labels) * (float(np.mean(np.abs(w[chosen]))) if chosen else 0.0)
+            self.criticism_value = value
+            timings["criticism_s"] = perf_counter() - t0
+
+            t0 = perf_counter()
+            self.mmd_value = float(sum(
+                len(idx) / len(labels) * mmd2(leaves[idx], previous.get(cls, np.empty((0, n_trees), dtype=np.int64)))
+                for cls, idx in classes.items()))
+            timings["mmd_s"] = perf_counter() - t0
+
+        t0 = perf_counter()
+        current = self._prototype_leaves(self.prototypes[1], n_trees)
+        self.criticisms = {cls: [int(classes[cls][i]) for i in criticise(current, cls)[1]] for cls in classes}
+        timings["explain_s"] = perf_counter() - t0

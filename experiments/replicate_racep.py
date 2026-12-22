@@ -36,7 +36,7 @@ from river import forest
 
 from config import parse_kw_args
 from protree.data.named_stream import NamedStreamGeneratorFactory
-from protree.detectors import RaceP
+from protree.detectors import RaceCP, RaceP
 from protree.explainers import Explainer
 from protree.meta import RANDOM_SEED
 
@@ -100,19 +100,20 @@ def environment() -> str:
 
 
 def build_detector(model, explainer_name: str, kw: dict, measure: str, strategy: str,
-                   grace_period: int, distance: str) -> RaceP:
+                   grace_period: int, distance: str, criticism: bool = False) -> RaceP:
     """RaceP as the paper script builds it.
 
     distance="original" reproduces the script exactly: --distance is NOT forwarded, so RaceP keeps
     its default (l2). "l2"/"tree" pass the value explicitly (hypothesis tests, see docs/decisions.md).
     grace_period (γ): code default 20; Fig. 4 of the paper shows γ=40 chunks.
+    criticism=True builds RaceCP: the same RACE-P plus MMD-critic criticisms and their traces (thesis variant).
     """
     kwargs = dict(model=model, prototype_selector=Explainer[explainer_name].value,
                   prototype_selector_kwargs=kw, measure=measure, strategy=strategy,
                   grace_period=grace_period)
     if distance != "original":
         kwargs["distance"] = distance
-    return RaceP(**kwargs)
+    return (RaceCP if criticism else RaceP)(**kwargs)
 
 
 @dataclass(frozen=True)
@@ -125,6 +126,7 @@ class Setting:
     strategy: str
     grace_period: int = 20
     distance: str = "original"
+    criticism: bool = False
 
 
 class _Track:
@@ -133,13 +135,16 @@ class _Track:
     def __init__(self, setting: Setting, model) -> None:
         self.s = setting
         self.detector = build_detector(model, setting.explainer, _parse_kw(setting.kw_args), setting.measure,
-                                       setting.strategy, setting.grace_period, setting.distance)
+                                       setting.strategy, setting.grace_period, setting.distance, setting.criticism)
         self.block: list = []
         self.block_learn_s = 0.0
         self.alarms: list[int] = []
         self.timings: list[dict] = []
         self.metric_trace: list[float | None] = []  # PRI per block: thresholds (grace_period, const) can be re-applied
         self.n_prototypes_trace: list[int] = []
+        self.criticism_trace: list[float | None] = []  # RaceCP only: side measures and explanations per block
+        self.mmd_trace: list[float | None] = []
+        self.criticisms: list[dict[str, list[int]]] = []
 
     @property
     def done(self) -> bool:
@@ -156,6 +161,12 @@ class _Track:
         detect_s = time.perf_counter() - t0
         i = len(self.timings)
         self.timings.append({"block": i, "learn_s": self.block_learn_s, "detect_s": detect_s})
+        if self.s.criticism:
+            d = self.detector
+            self.timings[-1]["parts"] = dict(d.part_timings)
+            self.criticism_trace.append(d.criticism_value)
+            self.mmd_trace.append(d.mmd_value)
+            self.criticisms.append({str(k): v for k, v in d.criticisms.items()})
         value = self.detector.metric_value
         self.metric_trace.append(None if value is None else float(value))
         self.n_prototypes_trace.append(sum(len(p) for p in self.detector.prototypes[1].values()))
@@ -248,6 +259,8 @@ def _result(stream: str, ds, track: _Track, n_trees: int, wall_s: float, n_shari
         "metric_trace": track.metric_trace,
         "n_prototypes_trace": track.n_prototypes_trace,
         "block_timings": track.timings,
+        **({"criticism_trace": track.criticism_trace, "mmd_trace": track.mmd_trace, "criticisms": track.criticisms}
+           if s.criticism else {}),
     }
 
 

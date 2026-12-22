@@ -99,7 +99,8 @@ class ConfigRun:
 
     def setting(self) -> Setting:
         c = self.cfg
-        return Setting(c.explainer, c.kw_args, c.chunk_size, c.measure, c.strategy, c.grace_period, c.distance)
+        return Setting(c.explainer, c.kw_args, c.chunk_size, c.measure, c.strategy, c.grace_period, c.distance,
+                       criticism=c.role == "criticism")  # criticism configs run RaceCP (RACE-P + criticism)
 
     def store(self, stream: str, result: dict, command: list[str]) -> None:
         run_id = f"{self.cfg.name}__{stream}"

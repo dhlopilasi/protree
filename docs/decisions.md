@@ -95,6 +95,32 @@ paper's cell. One stream only: the choice of settings waits for all 12.
 **Fixed-5 arm.** `sweep_5pc_G_KM_tree` was added. SM_A with `n_prototypes=5` selects 5 prototypes in total, not per class
 (`SM_A.select_prototypes`), so G_KM is the one that matches the paper's "5 per class".
 
+## RACE-P + criticism: design and first Colab batch (2026-12-22)
+
+**Criticisms** follow MMD-critic (Kim, Khanna & Koyejo, NeurIPS 2016), with the kernel behind the baseline's tree
+distance: k(x, z) = share of ARF trees in which x and z reach the same leaf (= 1 − tree distance). Per class of a chunk,
+witness(x) = mean k(x, chunk) − mean k(x, prototypes). Criticisms are chosen greedily by |witness| + log det K (the
+paper's regulariser), one per prototype of the class (at least one). The count is our choice; the paper leaves it to
+the user. Means of k come from per-tree leaf counts (`protree/criticism.py`), about 0.03 s per class per chunk-3000
+block (synthetic leaves), next to about 1.5 s for PRI.
+
+**One Colab run per group** (`RaceCP`, `role: criticism`, configs `crit_*` = the baseline settings). It keeps RACE-P's
+PRI and alarms unchanged (`tests/test_racecp.py`: identical traces and alarms) and records per block:
+
+| Trace | Definition | Used by |
+|---|---|---|
+| `metric_trace` | PRI (as the baseline) | baseline, A, C |
+| `criticism_trace` | mean |witness| of the chunk's criticisms against the **previous** chunk's prototypes, class-weighted | A, B |
+| `mmd_trace` | MMD² between the chunk and the previous prototypes, class-weighted | ablation (B without criticism selection) |
+| `criticisms` | the chunk's criticisms against its own prototypes (block indices per class) | C |
+| `block_timings[].parts` | select_s, pri_s, leaves_s, criticism_s, mmd_s, explain_s | time of each variant |
+
+Variants, all derived offline from these traces with RACE-P's rule (μ + 3σ over the same reference window, same γ):
+**A** = PRI combined with the criticism measure (OR and AND of the two alarms); **B** = criticism measure instead
+of PRI; **C** = PRI alarms, criticisms only as explanation (its cost is leaves_s + explain_s). The baseline is rescored
+from the same run, so baseline and criticism share code version, seed and Colab session. Its PRI alarms must equal
+the river022_v2 runs (reproducibility check). Output: `MyDrive/racep_replication/crit_v1/s<SESSION>/`.
+
 ## TP/FN/FP by the paper's definition, not the script's (2026-12-22)
 
 **Finding.** The paper (Sec. 6.2.1, p. 8) counts a TP when an alarm falls at t ∈ [t_d − 1.5·C, t_d + D + 1.5·C].

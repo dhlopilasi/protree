@@ -29,11 +29,11 @@ class ColabRunnerNotebookTests(unittest.TestCase):
         ns = self._first_cell()
         streams = [s for part in ns["SESSIONS"].values() for s in part]
         self.assertEqual(sorted(streams), sorted(STREAMS))
-        self.assertEqual(ns["OUT"], f"/content/drive/MyDrive/racep_replication/river022_v2/s{ns['SESSION']}")
+        self.assertEqual(ns["OUT"], f"/content/drive/MyDrive/racep_replication/crit_v1/s{ns['SESSION']}")
 
-    def test_runs_every_sweep_config(self):
-        # gamma=40 and gamma=13 are derived from the PRI trace of the g20 run, so they are not run separately
-        expected = {p.stem for p in CONFIGS.glob("sweep_*.yaml") if not re.search("_g(40|13)_", p.stem)}
+    def test_runs_every_criticism_config(self):
+        # current batch: RACE-P + criticism; the river022_v2 sweep (sweep_*) is finished
+        expected = {p.stem for p in CONFIGS.glob("crit_*.yaml")}
         configs = self._first_cell()["CONFIGS"]
         self.assertEqual((len(configs), set(configs)), (len(expected), expected))
 
