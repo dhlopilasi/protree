@@ -1,0 +1,21 @@
+# Added by hand (2026-12-22): sweep_5pc_SM_A with grace_period=40, the chunk-1000 value that best matches
+# the paper (dynamic arm). Derived offline from the recorded PRI traces (derive_grace.py). Environment: Google Colab.
+name: sweep_5pc_g40_SM_A
+role: reproduced
+pairs_with: paper_racep_apete_1000_5pc
+algorithm: RACE-P
+prototype_sel: SM_A
+chunk_size: 1000
+n_prototypes: 5 per class
+explainer: SM_A
+kw_args: n_prototypes=5
+grace_period: 40
+distance: original
+n_trees: 100
+measure: prototype_reassignment_impact
+strategy: total
+streams: all
+deviations:
+- 'selector SM_A with n_prototypes=5: A-PETE has no fixed-count option (paper header
+  says A-PETE)'
+- grace_period=40 from Fig. 4 (code default is 20)

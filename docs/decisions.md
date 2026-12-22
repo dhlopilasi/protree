@@ -95,6 +95,54 @@ paper's cell. One stream only: the choice of settings waits for all 12.
 **Fixed-5 arm.** `sweep_5pc_G_KM_tree` was added. SM_A with `n_prototypes=5` selects 5 prototypes in total, not per class
 (`SM_A.select_prototypes`), so G_KM is the one that matches the paper's "5 per class".
 
+## Baseline on river 0.22.0: all 12 streams (2026-12-22)
+
+11 configs ran on Google Colab (`river022_v2/s1`, `s2`; commits `dac3d1d` and `e61b99a`, same `code_version`, river
+0.22.0, seed 42). The other 11 configs (γ 40 at chunk 1000, γ 13 at chunk 3000, γ 40 for fixed-5) were derived from the
+recorded PRI traces with `derive_grace.py`. For every run, the trace reproduces the recorded γ 20 alarms. Run JSONs:
+`results/runs/`; registry: `experiments/registry.csv` (132 Colab rows); rankings: `results/sweep_{1000,3000,5pc}/`.
+
+TP/FN/FP over 12 streams. Paper: 1000 dynamic 29/3/34, 3000 dynamic 30/2/2, 1000 fixed-5 30/2/8.
+
+| Group | Config | TP/FN/FP | Exact streams | Abs. error | Detect time |
+|---|---|---|---|---|---|
+| 1000 dynamic | **γ40 · tree · α0.05** | 29/3/47 | 4/12 | **23** | 31 min |
+| | γ40 · tree · α0.01 | 29/3/63 | 4/12 | 53 | 49 min |
+| | γ20 · tree · α0.05 | 28/4/38 | 1/12 | 30 | 31 min |
+| | γ20 · L2 · α0.05 (code default) | 25/7/76 | 0/12 | 62 | 15 min |
+| | γ40 · L2 · α0.05 | 22/10/80 | 3/12 | 80 | 15 min |
+| 3000 dynamic | **γ13 · tree · α0.05** | 31/1/8 | 6/12 | **12** | 32 min |
+| | γ13 · tree · α0.01 | 31/1/7 | 6/12 | 15 | 41 min |
+| | γ13 · L2 · α0.05 | 23/9/14 | 3/12 | 30 | 19 min |
+| | γ20 · L2 · α0.05 (code default) | 9/23/6 | 1/12 | 50 | 19 min |
+| | γ20 · tree · α0.05 | 9/23/1 | 0/12 | 45 | 32 min |
+| 1000 fixed-5 | **G_KM · tree · γ20** | 29/3/23 | 5/12 | **21** | 40 min |
+| | G_KM · tree · γ40 | 29/3/35 | 5/12 | 29 | 40 min |
+| | SM_A · L2 · γ40 | 30/2/30 | 4/12 | 26 | 15 min |
+| | G_KM · L2 · γ20 | 29/3/62 | 2/12 | 62 | 17 min |
+| | SM_A · L2 · γ20 | 30/2/112 | 1/12 | 104 | 15 min |
+
+The full 8 + 8 + 6 rankings are in the `ranking_*.md` files. Detection time is summed over 12 streams. ARF learning
+(318–325 min per group, shared by all configs) is added to it to give the per-stream `Time [s]` column.
+
+**Decision: baseline = tree distance, α = 0.05**, with γ 40 (chunk 1000), γ 13 (chunk 3000) and γ 20 with G_KM (fixed-5).
+Each is the top-ranked config of its group. Built as `results/table4/` (Table 4 layout, Time [s] column, "—" for the
+paper). This replaces the 2026-12-18 choice "keep L2 in RaceP" and the 2026-12-19 choice "γ = 20 for chunk 3000".
+
+- **Tree distance.** It ranks first in all three groups and is the only setting that recovers the paper's TP.
+  With L2, chunk 1000 finds 22–25 of 32 drifts. The paper script does not forward `--distance`, so the authors most
+  likely ran Table 4 with tree in another way. This is an inference, not a documented fact.
+- **γ 13 at chunk 3000, out of sample.** It was fixed on 3 streams (2026-12-22, below). On the 9 streams added later,
+  it scores 23/1/8 against the paper's 22/2/0 (SEA1 accounts for 1 TP and 3 FP of that).
+- **Fixed-5 keeps γ 20**, the top-ranked value: γ 40 has the same TP and exact streams but 12 more FP. All baseline rows
+  therefore share tree and α 0.05 but not γ. The criticism variant reuses each group's settings unchanged.
+- **Remaining gaps (open).** Chunk 1000 has 13 more FP than the paper: Plane5000 10 vs 6, RBF3000 16 vs 10, +1 or +2
+  on Plane1000, Random Tree20, RBF1 and Sine500, and 3 fewer on Sine1. Plane5000 has TP 0 vs 1, the only lost drift. SEA1 gets 1 TP at both chunk sizes although
+  the stream has no drift ("SEA1 contains no drift", below); it is a chance hit near a nominal position. The paper reports
+  no times, so Time [s] is compared only between our own configs.
+- **Limit.** Settings were chosen by closeness to the paper on these same 12 streams (see the 2026-12-21 note at the
+  end). The criticism comparison must use these settings unchanged and one seed per run until the multi-seed runs.
+
 ## γ = 13 for chunk 3000 (2026-12-22)
 
 **Problem.** With γ = 20 and chunk 3000, testing starts at sample 60 000. Drifts before that cannot be detected, and

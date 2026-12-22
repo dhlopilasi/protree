@@ -1,0 +1,359 @@
+{
+  "stream": "random_tree20",
+  "explainer": "APete",
+  "explainer_kwargs": {
+    "alpha": "0.05"
+  },
+  "block_size": 3000,
+  "n_trees": 100,
+  "racep_grace_period": 20,
+  "measure": "prototype_reassignment_impact",
+  "strategy": "total",
+  "distance_setting": "tree",
+  "distance_effective": "tree",
+  "random_seed": 42,
+  "n_samples": 100000,
+  "drift_positions": [
+    42100,
+    49800,
+    79500
+  ],
+  "drift_duration": 20,
+  "alarms": [],
+  "TP": 0,
+  "FN": 3,
+  "FP": 0,
+  "precision": null,
+  "recall": 0.0,
+  "mean_detection_delay_samples": null,
+  "n_blocks": 34,
+  "time_total_s": 1550.8109353339823,
+  "time_learn_s": 1370.454697203997,
+  "time_detect_s": 180.3562381299853,
+  "time_detect_per_block_s": 5.304595239117214,
+  "time_wall_s": 3063.602541024,
+  "n_settings_sharing_learning": 11,
+  "metric_trace": [
+    null,
+    0.00035497835497834364,
+    0.0001868686868686876,
+    0.0001396011396011432,
+    0.00010955710955711534,
+    4.7619047619050304e-05,
+    2.3809523809521188e-05,
+    4.7619047619050304e-05,
+    1.5151515151513483e-05,
+    7.196969696969597e-05,
+    1.666666666667038e-05,
+    0.00048809523809523983,
+    0.0004761904761904713,
+    3.0303030303032013e-05,
+    0.07228306878306878,
+    0.005034391534391537,
+    0.005623809523809533,
+    0.04955925925925926,
+    0.0006203703703703739,
+    0.00042658730158730816,
+    6.517094017093727e-05,
+    2.5641025641022817e-05,
+    0.00043055555555556905,
+    0.0005104166666666729,
+    3.896103896103467e-05,
+    6.628787878787843e-05,
+    0.0014004629629629723,
+    0.036976851851851844,
+    0.00022023809523808816,
+    0.00016269841269841328,
+    0.00013888888888889211,
+    4.861111111110576e-05,
+    2.0833333333337978e-05,
+    4.166666666666902e-05
+  ],
+  "n_prototypes_trace": [
+    14,
+    11,
+    9,
+    13,
+    11,
+    7,
+    7,
+    11,
+    8,
+    11,
+    10,
+    14,
+    11,
+    7,
+    9,
+    7,
+    10,
+    9,
+    14,
+    12,
+    13,
+    9,
+    16,
+    7,
+    11,
+    8,
+    9,
+    12,
+    7,
+    6,
+    6,
+    8,
+    8,
+    9
+  ],
+  "block_timings": [
+    {
+      "block": 0,
+      "learn_s": 34.08908036200228,
+      "detect_s": 2.229917568998644
+    },
+    {
+      "block": 1,
+      "learn_s": 34.756371151001076,
+      "detect_s": 5.447997376002604
+    },
+    {
+      "block": 2,
+      "learn_s": 37.22981288699884,
+      "detect_s": 5.268848824998713
+    },
+    {
+      "block": 3,
+      "learn_s": 39.12910753099641,
+      "detect_s": 6.18732812899907
+    },
+    {
+      "block": 4,
+      "learn_s": 40.033901654995134,
+      "detect_s": 5.871041062000586
+    },
+    {
+      "block": 5,
+      "learn_s": 40.51865432800332,
+      "detect_s": 5.72184759800075
+    },
+    {
+      "block": 6,
+      "learn_s": 41.0206383850018,
+      "detect_s": 4.979564244000358
+    },
+    {
+      "block": 7,
+      "learn_s": 42.48951788299746,
+      "detect_s": 5.717342537998775
+    },
+    {
+      "block": 8,
+      "learn_s": 43.03225349499917,
+      "detect_s": 5.200713651996921
+    },
+    {
+      "block": 9,
+      "learn_s": 45.08247480499995,
+      "detect_s": 6.154632272999152
+    },
+    {
+      "block": 10,
+      "learn_s": 48.204755799997656,
+      "detect_s": 6.2551311630013515
+    },
+    {
+      "block": 11,
+      "learn_s": 48.23260653200123,
+      "detect_s": 6.102926982999634
+    },
+    {
+      "block": 12,
+      "learn_s": 49.1656889779988,
+      "detect_s": 6.657182795999688
+    },
+    {
+      "block": 13,
+      "learn_s": 49.86421475699535,
+      "detect_s": 5.738419650999276
+    },
+    {
+      "block": 14,
+      "learn_s": 36.86621813000238,
+      "detect_s": 3.8937351889981073
+    },
+    {
+      "block": 15,
+      "learn_s": 34.61437959199975,
+      "detect_s": 4.239819474998512
+    },
+    {
+      "block": 16,
+      "learn_s": 34.32543040300152,
+      "detect_s": 3.052955856997869
+    },
+    {
+      "block": 17,
+      "learn_s": 33.11673093799982,
+      "detect_s": 4.340267913998105
+    },
+    {
+      "block": 18,
+      "learn_s": 36.25777001500319,
+      "detect_s": 5.048589491001621
+    },
+    {
+      "block": 19,
+      "learn_s": 36.938556474004145,
+      "detect_s": 6.177006665002409
+    },
+    {
+      "block": 20,
+      "learn_s": 38.6456945309983,
+      "detect_s": 6.0886547150003025
+    },
+    {
+      "block": 21,
+      "learn_s": 42.05747799799792,
+      "detect_s": 5.422575692999089
+    },
+    {
+      "block": 22,
+      "learn_s": 42.414729631997034,
+      "detect_s": 5.941872013998363
+    },
+    {
+      "block": 23,
+      "learn_s": 44.5947197089954,
+      "detect_s": 5.536128935000306
+    },
+    {
+      "block": 24,
+      "learn_s": 44.32293166600357,
+      "detect_s": 5.763137840996933
+    },
+    {
+      "block": 25,
+      "learn_s": 41.260306959000445,
+      "detect_s": 5.720975506999821
+    },
+    {
+      "block": 26,
+      "learn_s": 38.942557175996626,
+      "detect_s": 3.695795862000523
+    },
+    {
+      "block": 27,
+      "learn_s": 35.64315538200026,
+      "detect_s": 5.341651366001315
+    },
+    {
+      "block": 28,
+      "learn_s": 36.70810329300002,
+      "detect_s": 4.901573129998724
+    },
+    {
+      "block": 29,
+      "learn_s": 37.463522517002275,
+      "detect_s": 5.086376431001554
+    },
+    {
+      "block": 30,
+      "learn_s": 37.3788070849987,
+      "detect_s": 5.829569165001885
+    },
+    {
+      "block": 31,
+      "learn_s": 39.743784094003786,
+      "detect_s": 5.200404838997201
+    },
+    {
+      "block": 32,
+      "learn_s": 42.45599257700087,
+      "detect_s": 5.866557130997535
+    },
+    {
+      "block": 33,
+      "learn_s": 43.85475048400258,
+      "detect_s": 5.675697050999588
+    }
+  ],
+  "config": "sweep_3000_g20_tree_a0.05",
+  "config_hash": "60bda23b6e43",
+  "params_hash": "c8f2f37720ce",
+  "role": "reproduced",
+  "pairs_with": "paper_racep_apete_3000_dynamic",
+  "run_id": "sweep_3000_g20_tree_a0.05__random_tree20",
+  "config_fields": {
+    "name": "sweep_3000_g20_tree_a0.05",
+    "role": "reproduced",
+    "pairs_with": "paper_racep_apete_3000_dynamic",
+    "algorithm": "RACE-P",
+    "prototype_sel": "A-PETE",
+    "chunk_size": 3000,
+    "n_prototypes": "dynamic",
+    "explainer": "APete",
+    "kw_args": "alpha=0.05",
+    "grace_period": 20,
+    "distance": "tree",
+    "n_trees": 100,
+    "measure": "prototype_reassignment_impact",
+    "strategy": "total",
+    "streams": [
+      "mixed1",
+      "plane100",
+      "plane1000",
+      "plane5000",
+      "random_tree20",
+      "random_tree500",
+      "rbf1",
+      "rbf3000",
+      "sea1",
+      "sine1",
+      "sine500",
+      "stagger1"
+    ],
+    "deviations": [
+      "distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)"
+    ]
+  },
+  "provenance": {
+    "commit": "dac3d1d0e8ba154a5ba218dc75532e833feee248",
+    "uncommitted_changes_in_protree": false,
+    "code_version": "protree=aca0db04e15d;runner=5b33e08494a5",
+    "environment": "Google Colab",
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "library_versions": {
+      "numpy": "2.4.6",
+      "pandas": "2.2.3",
+      "river": "0.22.0",
+      "scikit-learn": "1.6.1"
+    },
+    "command": [
+      "experiments/run_all.py",
+      "--config",
+      "experiments/configs/sweep_1000_g20_original_a0.01.yaml",
+      "experiments/configs/sweep_1000_g20_original_a0.05.yaml",
+      "experiments/configs/sweep_1000_g20_tree_a0.01.yaml",
+      "experiments/configs/sweep_1000_g20_tree_a0.05.yaml",
+      "experiments/configs/sweep_3000_g20_original_a0.01.yaml",
+      "experiments/configs/sweep_3000_g20_original_a0.05.yaml",
+      "experiments/configs/sweep_3000_g20_tree_a0.01.yaml",
+      "experiments/configs/sweep_3000_g20_tree_a0.05.yaml",
+      "experiments/configs/sweep_5pc_G_KM_tree.yaml",
+      "experiments/configs/sweep_5pc_G_KM.yaml",
+      "experiments/configs/sweep_5pc_SM_A.yaml",
+      "--streams",
+      "plane100",
+      "mixed1",
+      "random_tree20",
+      "rbf1",
+      "sine1",
+      "stagger1",
+      "--out",
+      "/content/drive/MyDrive/racep_replication/river022_v2/s1",
+      "--deadline",
+      "1797885933"
+    ]
+  }
+}

@@ -1,0 +1,359 @@
+{
+  "stream": "plane1000",
+  "explainer": "APete",
+  "explainer_kwargs": {
+    "alpha": "0.01"
+  },
+  "block_size": 3000,
+  "n_trees": 100,
+  "racep_grace_period": 20,
+  "measure": "prototype_reassignment_impact",
+  "strategy": "total",
+  "distance_setting": "original",
+  "distance_effective": "l2",
+  "random_seed": 42,
+  "n_samples": 100000,
+  "drift_positions": [
+    48500,
+    72200,
+    88700
+  ],
+  "drift_duration": 1000,
+  "alarms": [],
+  "TP": 0,
+  "FN": 3,
+  "FP": 0,
+  "precision": null,
+  "recall": 0.0,
+  "mean_detection_delay_samples": null,
+  "n_blocks": 34,
+  "time_total_s": 1733.2537231779997,
+  "time_learn_s": 1608.5822574800009,
+  "time_detect_s": 124.671465697999,
+  "time_detect_per_block_s": 3.6668078146470293,
+  "time_wall_s": 3149.656900731,
+  "n_settings_sharing_learning": 11,
+  "metric_trace": [
+    null,
+    0.005193840579710137,
+    0.005488425925925931,
+    0.003422222222222219,
+    0.0050769230769230865,
+    0.003698005698005692,
+    0.0033950617283950426,
+    0.00365656565656566,
+    0.0036851851851851833,
+    0.0025879629629629586,
+    0.0028530701754385917,
+    0.0034478844169246606,
+    0.01768627450980392,
+    0.019094202898550718,
+    0.0023600543478260925,
+    0.0021319444444444597,
+    0.006376262626262619,
+    0.013988344988344998,
+    0.003342383107088998,
+    0.0053019607843137265,
+    0.02070833333333333,
+    0.02127314814814816,
+    0.0029351851851851895,
+    0.0027291666666666645,
+    0.010858455882352954,
+    0.0051903313049357636,
+    0.0023031609195402303,
+    0.005369708994708993,
+    0.003296296296296291,
+    0.007343750000000011,
+    0.02190833333333333,
+    0.0034518518518518596,
+    0.0023859259259259302,
+    0.009933333333333334
+  ],
+  "n_prototypes_trace": [
+    23,
+    8,
+    18,
+    10,
+    13,
+    27,
+    11,
+    9,
+    18,
+    12,
+    19,
+    17,
+    4,
+    23,
+    16,
+    24,
+    11,
+    13,
+    17,
+    10,
+    4,
+    18,
+    16,
+    16,
+    17,
+    29,
+    28,
+    9,
+    6,
+    16,
+    10,
+    18,
+    25,
+    5
+  ],
+  "block_timings": [
+    {
+      "block": 0,
+      "learn_s": 40.837490989,
+      "detect_s": 3.4600885240000707
+    },
+    {
+      "block": 1,
+      "learn_s": 41.85707145899994,
+      "detect_s": 2.763375341000028
+    },
+    {
+      "block": 2,
+      "learn_s": 44.22073468700012,
+      "detect_s": 3.0066542309998567
+    },
+    {
+      "block": 3,
+      "learn_s": 47.425127771999996,
+      "detect_s": 3.1687581480000517
+    },
+    {
+      "block": 4,
+      "learn_s": 48.57146165899985,
+      "detect_s": 2.9747932630000378
+    },
+    {
+      "block": 5,
+      "learn_s": 48.35212737799998,
+      "detect_s": 3.6988816040000074
+    },
+    {
+      "block": 6,
+      "learn_s": 49.369687267000245,
+      "detect_s": 3.2261717639999006
+    },
+    {
+      "block": 7,
+      "learn_s": 48.77866179600028,
+      "detect_s": 3.627134956999953
+    },
+    {
+      "block": 8,
+      "learn_s": 49.14814649799996,
+      "detect_s": 3.1505536790000406
+    },
+    {
+      "block": 9,
+      "learn_s": 49.91874368899994,
+      "detect_s": 4.559365114999991
+    },
+    {
+      "block": 10,
+      "learn_s": 49.989489667999806,
+      "detect_s": 3.280540023999947
+    },
+    {
+      "block": 11,
+      "learn_s": 52.61642760400014,
+      "detect_s": 3.8074396299998625
+    },
+    {
+      "block": 12,
+      "learn_s": 53.3567565689998,
+      "detect_s": 3.7680498380000245
+    },
+    {
+      "block": 13,
+      "learn_s": 52.75551349600073,
+      "detect_s": 3.219294856000033
+    },
+    {
+      "block": 14,
+      "learn_s": 56.08492040200008,
+      "detect_s": 4.457993975000136
+    },
+    {
+      "block": 15,
+      "learn_s": 57.239673134999975,
+      "detect_s": 5.174708129999999
+    },
+    {
+      "block": 16,
+      "learn_s": 47.57671067800038,
+      "detect_s": 4.441861746999621
+    },
+    {
+      "block": 17,
+      "learn_s": 43.59620778499993,
+      "detect_s": 2.9454337600000144
+    },
+    {
+      "block": 18,
+      "learn_s": 43.165593355000055,
+      "detect_s": 3.0088380390002385
+    },
+    {
+      "block": 19,
+      "learn_s": 45.711959339999794,
+      "detect_s": 2.830627070999981
+    },
+    {
+      "block": 20,
+      "learn_s": 45.61738351000031,
+      "detect_s": 2.5924121739999464
+    },
+    {
+      "block": 21,
+      "learn_s": 48.71404853900049,
+      "detect_s": 4.475744287999987
+    },
+    {
+      "block": 22,
+      "learn_s": 49.213110002999656,
+      "detect_s": 3.3194183420000627
+    },
+    {
+      "block": 23,
+      "learn_s": 51.11517880700012,
+      "detect_s": 4.396210567999788
+    },
+    {
+      "block": 24,
+      "learn_s": 44.81939392800041,
+      "detect_s": 4.824580322999736
+    },
+    {
+      "block": 25,
+      "learn_s": 41.63614149499972,
+      "detect_s": 4.540166235000015
+    },
+    {
+      "block": 26,
+      "learn_s": 43.06233174199997,
+      "detect_s": 4.644251492999956
+    },
+    {
+      "block": 27,
+      "learn_s": 46.08089366299964,
+      "detect_s": 4.225972873000046
+    },
+    {
+      "block": 28,
+      "learn_s": 43.867966542999966,
+      "detect_s": 2.685355293000157
+    },
+    {
+      "block": 29,
+      "learn_s": 45.13028418799968,
+      "detect_s": 2.7513499860001502
+    },
+    {
+      "block": 30,
+      "learn_s": 44.07794832299987,
+      "detect_s": 3.4267840789998445
+    },
+    {
+      "block": 31,
+      "learn_s": 41.51618601799919,
+      "detect_s": 4.550602278000042
+    },
+    {
+      "block": 32,
+      "learn_s": 46.31602773100076,
+      "detect_s": 4.84663531499973
+    },
+    {
+      "block": 33,
+      "learn_s": 46.8428577640002,
+      "detect_s": 2.8214187549997405
+    }
+  ],
+  "config": "sweep_3000_g20_original_a0.01",
+  "config_hash": "8bc0a47c9e73",
+  "params_hash": "8819209adff7",
+  "role": "reproduced",
+  "pairs_with": "paper_racep_apete_3000_dynamic",
+  "run_id": "sweep_3000_g20_original_a0.01__plane1000",
+  "config_fields": {
+    "name": "sweep_3000_g20_original_a0.01",
+    "role": "reproduced",
+    "pairs_with": "paper_racep_apete_3000_dynamic",
+    "algorithm": "RACE-P",
+    "prototype_sel": "A-PETE",
+    "chunk_size": 3000,
+    "n_prototypes": "dynamic",
+    "explainer": "APete",
+    "kw_args": "alpha=0.01",
+    "grace_period": 20,
+    "distance": "original",
+    "n_trees": 100,
+    "measure": "prototype_reassignment_impact",
+    "strategy": "total",
+    "streams": [
+      "mixed1",
+      "plane100",
+      "plane1000",
+      "plane5000",
+      "random_tree20",
+      "random_tree500",
+      "rbf1",
+      "rbf3000",
+      "sea1",
+      "sine1",
+      "sine500",
+      "stagger1"
+    ],
+    "deviations": [
+      "alpha=0.01 from the README example (code default is 0.05)"
+    ]
+  },
+  "provenance": {
+    "commit": "e61b99a1608e93535e35aa4daecda641f6cb0978",
+    "uncommitted_changes_in_protree": false,
+    "code_version": "protree=aca0db04e15d;runner=5b33e08494a5",
+    "environment": "Google Colab",
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "library_versions": {
+      "numpy": "2.4.6",
+      "pandas": "2.2.3",
+      "river": "0.22.0",
+      "scikit-learn": "1.6.1"
+    },
+    "command": [
+      "experiments/run_all.py",
+      "--config",
+      "experiments/configs/sweep_1000_g20_original_a0.05.yaml",
+      "experiments/configs/sweep_1000_g20_tree_a0.05.yaml",
+      "experiments/configs/sweep_1000_g20_original_a0.01.yaml",
+      "experiments/configs/sweep_1000_g20_tree_a0.01.yaml",
+      "experiments/configs/sweep_3000_g20_original_a0.05.yaml",
+      "experiments/configs/sweep_3000_g20_tree_a0.05.yaml",
+      "experiments/configs/sweep_3000_g20_original_a0.01.yaml",
+      "experiments/configs/sweep_3000_g20_tree_a0.01.yaml",
+      "experiments/configs/sweep_5pc_G_KM.yaml",
+      "experiments/configs/sweep_5pc_G_KM_tree.yaml",
+      "experiments/configs/sweep_5pc_SM_A.yaml",
+      "--streams",
+      "plane1000",
+      "random_tree500",
+      "sea1",
+      "sine500",
+      "plane5000",
+      "rbf3000",
+      "--out",
+      "/content/drive/MyDrive/racep_replication/river022_v2/s2",
+      "--deadline",
+      "1797925511.8324375"
+    ]
+  }
+}
