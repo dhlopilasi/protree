@@ -1,0 +1,55 @@
+\begin{tabular}{lrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr}
+\toprule
+Algorithm & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{5}{c}{ADWIN} & \multicolumn{7}{c}{Page–Hinkley} \\
+Prototype sel. & \multicolumn{4}{c}{A-PETE} & \multicolumn{4}{c}{A-PETE} & \multicolumn{4}{c}{A-PETE} & \multicolumn{4}{c}{G\_KM} & \multicolumn{4}{c}{G\_KM} & \multicolumn{4}{c}{G\_KM} & \multicolumn{4}{c}{G\_KM} & \multicolumn{4}{c}{G\_KM} & \multicolumn{4}{c}{G\_KM} & \multicolumn{5}{c}{n/a} & \multicolumn{7}{c}{n/a} \\
+Chunk size & \multicolumn{4}{c}{1000} & \multicolumn{4}{c}{3000} & \multicolumn{4}{c}{1000} & \multicolumn{4}{c}{1000} & \multicolumn{4}{c}{1000} & \multicolumn{4}{c}{1000} & \multicolumn{4}{c}{1000} & \multicolumn{4}{c}{1000} & \multicolumn{4}{c}{1000} & \multicolumn{5}{c}{1000} & \multicolumn{7}{c}{1000} \\
+No. prototypes & \multicolumn{4}{c}{dynamic} & \multicolumn{4}{c}{dynamic} & \multicolumn{4}{c}{5 per class} & \multicolumn{4}{c}{5 per class} & \multicolumn{4}{c}{5 per class} & \multicolumn{4}{c}{5 per class} & \multicolumn{4}{c}{5 per class} & \multicolumn{4}{c}{5 per class} & \multicolumn{4}{c}{5 per class} & \multicolumn{5}{c}{n/a} & \multicolumn{7}{c}{n/a} \\
+\cmidrule(lr){2-5} \cmidrule(lr){6-9} \cmidrule(lr){10-13} \cmidrule(lr){14-17} \cmidrule(lr){18-21} \cmidrule(lr){22-25} \cmidrule(lr){26-29} \cmidrule(lr){30-33} \cmidrule(lr){34-37} \cmidrule(lr){38-42} \cmidrule(lr){43-49}
+Data stream & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & $\delta$ & Time [s]$^\dagger$ & TP & FN & FP & $\delta$ & $\lambda$ & $\alpha$ & Time [s]$^\dagger$ \\
+\midrule
+Mixed$_1$ & 1 & 0 & 1 & — & 1 & 0 & 0 & — & 1 & 0 & 0 & — & 1 & 0 & 5 & 1803.4 & 1 & 0 & 5 & 1861.6 & 1 & 0 & 0 & 1861.6 & 1 & 0 & 0 & 1744.5 & 1 & 0 & 5 & 1861.6 & 1 & 0 & 0 & 1743.7 & 1 & 0 & 1 & .030 & — & 1 & 0 & 0 & .005 & 3.0 & .999 & — \\
+Plane$_{100}$ & 4 & 0 & 1 & — & 4 & 0 & 0 & — & 4 & 0 & 0 & — & 4 & 0 & 0 & 1910.4 & 4 & 0 & 1 & 1978.8 & 3 & 1 & 0 & 1978.8 & 3 & 1 & 1 & 1850.0 & 4 & 0 & 0 & 1978.9 & 4 & 0 & 0 & 1849.3 & 3 & 1 & 0 & .400 & — & 4 & 0 & 0 & .010 & .3 & .997 & — \\
+Plane$_{1000}$ & 3 & 0 & 2 & — & 3 & 0 & 0 & — & 3 & 0 & 0 & — & 3 & 0 & 0 & 1921.7 & 3 & 0 & 0 & 1990.4 & 1 & 2 & 0 & 1990.4 & 1 & 2 & 0 & 1857.0 & 3 & 0 & 0 & 1990.4 & 3 & 0 & 0 & 1856.2 & 3 & 1 & 0 & .400 & — & 4 & 0 & 0 & .010 & .3 & .997 & — \\
+Plane$_{5000}$ & 1 & 1 & 6 & — & 2 & 0 & 0 & — & 2 & 0 & 2 & — & 2 & 0 & 0 & 1940.2 & 2 & 0 & 0 & 2012.6 & 0 & 2 & 0 & 2012.6 & 0 & 2 & 0 & 1873.6 & 2 & 0 & 0 & 2012.5 & 1 & 1 & 0 & 1872.8 & 2 & 0 & 0 & .010 & — & 2 & 0 & 0 & .050 & 2.0 & .999 & — \\
+Random Tree$_{20}$ & 3 & 0 & 1 & — & 3 & 0 & 2 & — & 3 & 0 & 0 & — & 3 & 0 & 0 & 1943.8 & 3 & 0 & 6 & 2027.3 & 3 & 0 & 0 & 2027.3 & 3 & 0 & 6 & 1873.8 & 3 & 0 & 0 & 2027.5 & 3 & 0 & 2 & 1873.0 & 2 & 1 & 1 & .020 & — & 3 & 0 & 0 & .200 & .5 & .997 & — \\
+Random Tree$_{500}$ & 3 & 0 & 0 & — & 3 & 0 & 0 & — & 3 & 0 & 0 & — & 3 & 0 & 0 & 1439.7 & 3 & 0 & 0 & 1485.6 & 3 & 0 & 0 & 1485.6 & 3 & 0 & 0 & 1380.8 & 3 & 0 & 0 & 1485.6 & 3 & 0 & 0 & 1380.2 & 3 & 0 & 0 & .800 & — & 3 & 0 & 0 & .020 & 0.5 & .999 & — \\
+RBF$_1$ & 3 & 0 & 7 & — & 3 & 0 & 0 & — & 3 & 0 & 1 & — & 3 & 0 & 5 & 4172.7 & 3 & 0 & 6 & 4302.0 & 2 & 1 & 0 & 4302.0 & 2 & 1 & 1 & 3933.5 & 3 & 0 & 5 & 4302.0 & 3 & 0 & 1 & 3931.7 & 2 & 1 & 1 & .010 & — & 3 & 0 & 0 & .010 & 1.5 & .999 & — \\
+RBF$_{3000}$ & 2 & 0 & 10 & — & 2 & 0 & 0 & — & 2 & 0 & 2 & — & 2 & 0 & 4 & 3951.3 & 2 & 0 & 5 & 4070.7 & 2 & 0 & 0 & 4070.7 & 2 & 0 & 1 & 3716.0 & 2 & 0 & 4 & 4070.6 & 2 & 0 & 3 & 3714.2 & 2 & 0 & 2 & .010 & — & 2 & 0 & 0 & .020 & 4.0 & .999 & — \\
+SEA$_1$ & 0 & 2 & 2 & — & 0 & 2 & 0 & — & 0 & 2 & 1 & — & 0 & 2 & 2 & 1974.1 & 0 & 2 & 2 & 2041.5 & 0 & 2 & 0 & 2041.5 & 0 & 2 & 0 & 1912.3 & 0 & 2 & 2 & 2041.5 & 0 & 2 & 0 & 1911.7 & 1 & 1 & 1 & .002 & — & 1 & 1 & 0 & .002 & .1 & .995 & — \\
+Sine$_1$ & 4 & 0 & 4 & — & 4 & 0 & 0 & — & 4 & 0 & 2 & — & 4 & 0 & 6 & 1148.4 & 4 & 0 & 6 & 1196.3 & 1 & 3 & 0 & 1196.3 & 1 & 3 & 0 & 1098.9 & 4 & 0 & 6 & 1196.3 & 2 & 2 & 0 & 1098.3 & 2 & 2 & 0 & .300 & — & 4 & 0 & 0 & .002 & 0.2 & .999 & — \\
+Sine$_{500}$ & 3 & 0 & 0 & — & 3 & 0 & 0 & — & 3 & 0 & 0 & — & 3 & 0 & 0 & 1090.1 & 3 & 0 & 0 & 1128.8 & 2 & 1 & 0 & 1128.8 & 2 & 1 & 0 & 1050.2 & 3 & 0 & 0 & 1128.8 & 2 & 1 & 0 & 1049.7 & 3 & 0 & 0 & .300 & — & 3 & 0 & 0 & .100 & 0.5 & .999 & — \\
+STAGGER$_1$ & 2 & 0 & 0 & — & 2 & 0 & 0 & — & 2 & 0 & 0 & — & 2 & 0 & 0 & 1178.1 & 2 & 0 & 0 & 1210.7 & 2 & 0 & 0 & 1210.7 & 2 & 0 & 0 & 1126.3 & 2 & 0 & 0 & 1210.7 & 2 & 0 & 0 & 1126.0 & 1 & 1 & 0 & .800 & — & 2 & 0 & 0 & .100 & 0.5 & .999 & — \\
+\bottomrule
+\end{tabular}
+
+$^\dagger$ Time [s]: total wall-clock time per stream (ARF learning + prototype selection + detection); — = not reported in the paper.\\
+TP/FN/FP of our groups: the paper's definition (Sec. 6.2.1), an alarm at t detects the drift at t\_d if t ∈ [t\_d − 1.5·C, t\_d + D + 1.5·C].\\
+base\_5pc\_g40\_G\_KM\_tree: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 14f9aa5, 7e45038, grace 40, distance tree; np.in1d→np.isin compatibility fix.\\
+base\_5pc\_g40\_G\_KM\_tree deviation: selector G\_KM with n\_prototypes=5: A-PETE has no fixed-count option (paper header says A-PETE)\\
+base\_5pc\_g40\_G\_KM\_tree deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)\\
+base\_5pc\_g40\_G\_KM\_tree deviation: grace\_period=40 from Fig. 4 (code default is 20)\\
+critA\_or\_5pc\_g40\_G\_KM\_tree: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 14f9aa5, 7e45038, grace 40, distance tree; np.in1d→np.isin compatibility fix.\\
+critA\_or\_5pc\_g40\_G\_KM\_tree deviation: selector G\_KM with n\_prototypes=5: A-PETE has no fixed-count option (paper header says A-PETE)\\
+critA\_or\_5pc\_g40\_G\_KM\_tree deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)\\
+critA\_or\_5pc\_g40\_G\_KM\_tree deviation: grace\_period=40 from Fig. 4 (code default is 20)\\
+critA\_or\_5pc\_g40\_G\_KM\_tree deviation: variant A (thesis): alarm if PRI or the criticism witness exceeds its own mean + 3 std\\
+critA\_and\_5pc\_g40\_G\_KM\_tree: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 14f9aa5, 7e45038, grace 40, distance tree; np.in1d→np.isin compatibility fix.\\
+critA\_and\_5pc\_g40\_G\_KM\_tree deviation: selector G\_KM with n\_prototypes=5: A-PETE has no fixed-count option (paper header says A-PETE)\\
+critA\_and\_5pc\_g40\_G\_KM\_tree deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)\\
+critA\_and\_5pc\_g40\_G\_KM\_tree deviation: grace\_period=40 from Fig. 4 (code default is 20)\\
+critA\_and\_5pc\_g40\_G\_KM\_tree deviation: variant A (thesis): alarm if PRI and the criticism witness both exceed their mean + 3 std\\
+critB\_5pc\_g40\_G\_KM\_tree: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 14f9aa5, 7e45038, grace 40, distance tree; np.in1d→np.isin compatibility fix.\\
+critB\_5pc\_g40\_G\_KM\_tree deviation: selector G\_KM with n\_prototypes=5: A-PETE has no fixed-count option (paper header says A-PETE)\\
+critB\_5pc\_g40\_G\_KM\_tree deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)\\
+critB\_5pc\_g40\_G\_KM\_tree deviation: grace\_period=40 from Fig. 4 (code default is 20)\\
+critB\_5pc\_g40\_G\_KM\_tree deviation: variant B (thesis): criticism witness instead of PRI\\
+critC\_5pc\_g40\_G\_KM\_tree: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 14f9aa5, 7e45038, grace 40, distance tree; np.in1d→np.isin compatibility fix.\\
+critC\_5pc\_g40\_G\_KM\_tree deviation: selector G\_KM with n\_prototypes=5: A-PETE has no fixed-count option (paper header says A-PETE)\\
+critC\_5pc\_g40\_G\_KM\_tree deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)\\
+critC\_5pc\_g40\_G\_KM\_tree deviation: grace\_period=40 from Fig. 4 (code default is 20)\\
+critC\_5pc\_g40\_G\_KM\_tree deviation: variant C (thesis): PRI alarms; criticisms only explain the chunk\\
+critMMD\_5pc\_g40\_G\_KM\_tree: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 14f9aa5, 7e45038, grace 40, distance tree; np.in1d→np.isin compatibility fix.\\
+critMMD\_5pc\_g40\_G\_KM\_tree deviation: selector G\_KM with n\_prototypes=5: A-PETE has no fixed-count option (paper header says A-PETE)\\
+critMMD\_5pc\_g40\_G\_KM\_tree deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)\\
+critMMD\_5pc\_g40\_G\_KM\_tree deviation: grace\_period=40 from Fig. 4 (code default is 20)\\
+critMMD\_5pc\_g40\_G\_KM\_tree deviation: ablation of B (thesis): MMD between the chunk and the previous prototypes instead of PRI\\

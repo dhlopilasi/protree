@@ -121,6 +121,53 @@ of PRI; **C** = PRI alarms, criticisms only as explanation (its cost is leaves_s
 from the same run, so baseline and criticism share code version, seed and Colab session. Its PRI alarms must equal
 the river022_v2 runs (reproducibility check). Output: `MyDrive/racep_replication/crit_v1/s<SESSION>/`.
 
+## RACE-P + criticism: results on all 12 streams (2026-12-23)
+
+**Runs.** `crit_v1` ran on Google Colab in two sessions. s1 used commit `14f9aa5`, s2 used `7e45038`, and both have
+`code_version` protree=d261a70589d2;runner=c453e7521081. Config hashes are c65d868e9b95, 890c4d8e8123 and f27b87ae9820.
+The 36 run JSONs are in `results/runs/crit_*`, and the 18 derived groups (`derive_criticism.py`) are in
+`results/runs/{base,critA_or,critA_and,critB,critC,critMMD}_*`. The tables in `results/crit_v1/<group>/` hold one Table 4
+per setting: paper, base and the five variants, with per-stream comparisons against base.
+
+**Reproducibility check passed.** The base PRI traces and alarms are identical to `river022_v2` for 36/36 runs. Base
+totals equal the committed baseline.
+
+**Incidents.**
+- `next.py` was meant to chain session 2 after session 1, but it exited after 7 s without running it. Session 2 was then
+  started by hand.
+- In session 2 the runtime was disconnected after about 8 h, during RBF3000. RBF3000 was lost and redone after a new
+  Run all (Drive access was granted by the user).
+- Resume skipped the 3 finished streams. The config hashes were unchanged.
+
+TP/FN/FP use the paper's definition. Detection time is the sum over 12 streams of the parts each variant needs. ARF
+learning, shared by all variants, takes 21 689 s for chunk 1000 and 22 152 s for chunk 3000.
+
+| Variant | Chunk 1000, γ 40 | Chunk 3000, γ 13 | 5 per class, G_KM, γ 40 |
+|---|---|---|---|
+| paper | 29/3/34 | 30/2/2 | 30/2/8 |
+| base (PRI) | 31/1/38 · 2 145 s | 31/1/7 · 2 275 s | 30/2/22 · 2 785 s |
+| A-OR (PRI or criticism) | 31/1/57 · 2 972 s | 31/1/13 · 3 102 s | 30/2/31 · 3 617 s |
+| A-AND (PRI and criticism) | 9/23/4 · 2 972 s | 11/21/1 · 3 102 s | 20/12/0 · 3 617 s |
+| B (criticism instead of PRI) | 13/19/23 · 1 746 s | 11/21/7 · 2 119 s | 20/12/9 · 1 728 s |
+| C (PRI, criticisms explain) | 31/1/38 · 2 973 s | 31/1/7 · 3 103 s | 30/2/22 · 3 617 s |
+| MMD (ablation of B) | 18/14/24 · 1 741 s | 19/13/8 · 2 114 s | 26/6/6 · 1 718 s |
+
+**Reading.**
+- **No variant beats base on every count.**
+- **A-OR** only adds false positives.
+- **A-AND** removes almost all false positives, but misses most drifts.
+- **C** has the same detections as base, by construction. Its explanations cost 30–39 % more detection time.
+- **MMD with 5 prototypes per class** is the clearest trade-off. Compared with base, FP falls from 22 to 6 and detection
+  time falls by 38 %, at the cost of 4 more missed drifts (TP 26 vs 30). Most of the removed FP are on Mixed1, RBF1 and
+  Sine1; the misses are on Plane5000, Sine1 and Sine500. With dynamic A-PETE, MMD loses 12–13 TP.
+- **B** detects fewer drifts than MMD in every group (TP 13, 11 and 20 against 18, 19 and 26). A likely cause is that the witness magnitude depends on the number of prototypes,
+  which dynamic A-PETE changes from chunk to chunk. This has not been tested.
+- **Detection is 7–14 % of total time.** Within a group, variants therefore differ by at most 8 % in total wall-clock
+  time (5 per class: MMD 23 407 s against A-OR 25 306 s).
+
+**Not done.** A variant that normalises the witness by the number of prototypes was designed after seeing these data
+(post-hoc), so it waits for the user's decision. These results come from one seed; more ARF seeds are a later step.
+
 ## TP/FN/FP by the paper's definition, not the script's (2026-12-22)
 
 **Finding.** The paper (Sec. 6.2.1, p. 8) counts a TP when an alarm falls at t ∈ [t_d − 1.5·C, t_d + D + 1.5·C].
