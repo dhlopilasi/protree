@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT / "experiments"))
 import replicate_racep as rr  # noqa: E402
 
 SAME = ("alarms", "TP", "FN", "FP", "metric_trace", "n_prototypes_trace", "n_blocks")
-PARTS = {"select_s", "pri_s", "leaves_s", "criticism_s", "mmd_s", "explain_s"}
+PARTS = {"select_s", "pri_s", "leaves_s", "criticism_s", "criticism5_s", "mmd_s", "explain_s"}
 
 
 @unittest.skipUnless(importlib.metadata.version("river") == "0.22.0", "needs river 0.22.0")
@@ -35,12 +35,14 @@ class RaceCPTests(unittest.TestCase):
 
     def test_traces_per_block(self):
         n = self.crit["n_blocks"]
-        for f in ("criticism_trace", "mmd_trace", "criticisms"):
+        for f in ("criticism_trace", "criticism5_trace", "mmd_trace", "criticisms"):
             self.assertEqual(len(self.crit[f]), n, f)
         # block 0 has no previous prototypes, like PRI
         self.assertIsNone(self.crit["criticism_trace"][0])
         self.assertIsNone(self.crit["mmd_trace"][0])
-        self.assertTrue(all(isinstance(v, float) and v >= 0 for v in self.crit["criticism_trace"][1:]))
+        self.assertIsNone(self.crit["criticism5_trace"][0])
+        for f in ("criticism_trace", "criticism5_trace"):
+            self.assertTrue(all(isinstance(v, float) and v >= 0 for v in self.crit[f][1:]), f)
 
     def test_criticisms_are_block_indices_of_their_class(self):
         for block in self.crit["criticisms"]:
@@ -52,10 +54,15 @@ class RaceCPTests(unittest.TestCase):
     def test_part_timings(self):
         t = self.crit["block_timings"]
         self.assertEqual(set(t[5]["parts"]), PARTS)
-        self.assertEqual(set(t[0]["parts"]), PARTS - {"pri_s", "criticism_s", "mmd_s"})
+        self.assertEqual(set(t[0]["parts"]), PARTS - {"pri_s", "criticism_s", "criticism5_s", "mmd_s"})
         for b in t:
             self.assertLessEqual(sum(b["parts"].values()), b["detect_s"] + 1e-6)
         self.assertNotIn("parts", self.plain["block_timings"][5])
+
+    def test_fixed_count_equals_b_when_every_class_had_five_prototypes(self):
+        from protree.detectors import RaceCP
+        self.assertEqual(RaceCP.FIXED_CRITICISMS, 5)
+        self.assertTrue(any(a != b for a, b in zip(self.crit["criticism_trace"][1:], self.crit["criticism5_trace"][1:])))
 
     def test_needs_tree_distance(self):
         from protree.detectors import RaceCP

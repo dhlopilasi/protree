@@ -165,8 +165,61 @@ learning, shared by all variants, takes 21 689 s for chunk 1000 and 22 152 s for
 - **Detection is 7–14 % of total time.** Within a group, variants therefore differ by at most 8 % in total wall-clock
   time (5 per class: MMD 23 407 s against A-OR 25 306 s).
 
-**Not done.** A variant that normalises the witness by the number of prototypes was designed after seeing these data
-(post-hoc), so it waits for the user's decision. These results come from one seed; more ARF seeds are a later step.
+These results come from one seed. More ARF seeds are a later step.
+
+## Variant Bn: criticism measure adjusted for the prototype count (post-hoc, 2026-12-24)
+
+**Why.** B's trace at block t is strongly negatively correlated with the number of prototypes of block t−1: r between
+−0.58 and −0.92 on 11 of 12 streams in chunk 1000, and −0.28 on Random Tree500. With the count of block t itself,
+r is close to 0. The criticism count per class equals the previous prototype count, and the trace is the mean |witness|
+over those criticisms. Under dynamic A-PETE the count ranges from 2 to 22, so B partly measures that count rather than
+drift. The user asked for a normalised variant after seeing crit_v1, which makes it **post-hoc**.
+
+**Definition, fixed before computing it.** Bn takes B's trace minus its least-squares line in the previous block's
+prototype count. The line is fitted only on the reference window (blocks γ/2..γ−1), where RACE-P also sets its
+threshold. The alarm rule is RACE-P's μ + 3σ applied to the residuals. Bn equals B when the count is constant in the
+window, as in the 5-per-class group. Detection time equals B's. A cleaner version, with a fixed number of criticisms
+per class, needs the per-point witness values, which were not recorded, so it would need a new Colab run.
+
+| Group | base | B | Bn | MMD |
+|---|---|---|---|---|
+| Chunk 1000, γ 40 | 31/1/38 | 13/19/23 | 18/14/38 | 18/14/24 |
+| Chunk 3000, γ 13 | 31/1/7 | 11/21/7 | 18/14/12 | 19/13/8 |
+| 5 per class (constant count) | 30/2/22 | 20/12/9 | 20/12/9 | 26/6/6 |
+
+**Reading.**
+- **The adjustment removes most of the confound.** On Plane the correlation goes from about −0.9 to about 0. Bn
+  recovers 5 to 7 TP over B.
+- **It also adds FP.** Fitted on 20 points (γ 40) or 7 points (γ 13), the line extrapolates poorly on some streams:
+  Mixed1 ends up at +0.86 and RBF3000 at +0.39, with 8 and 7 alarms.
+- **The count is not the main reason B is weak.** Where the count is constant (5 per class), B is still 20/12/9,
+  against base 30/2/22 and MMD 26/6/6. Bn is never better than MMD.
+- **Conclusion.** On these streams, the criticism witness is a weaker drift signal than PRI. Criticisms are best used
+  for explanation (variant C).
+
+Files: `results/runs/critBn_*`, `experiments/configs/critBn_*.yaml`, and the tables in `results/crit_v1/` (now with
+Bn). Test: `tests/test_derive_criticism.py` (Bn removes a count-driven alarm, keeps a real jump, and equals B when the
+count is constant).
+
+## Variant Bf: a fixed 5 criticisms per class, new Colab batch crit_v2 (post-hoc, 2026-12-24)
+
+**Why.** Bn removes the count effect only approximately: its linear fit is estimated on 7 to 20 blocks. The clean fix
+is to stop tying the number of criticisms to the previous prototype count. The user asked for this run.
+
+**Definition, fixed before the run.** `RaceCP` also records `criticism5_trace`: B's measure, but over a fixed
+`FIXED_CRITICISMS = 5` criticisms per class. That is the paper's fixed-count setting, 5 prototypes per class.
+- The extra measure is timed on its own as `criticism5_s`. Bf's detection time is select + leaves + criticism5.
+- Every other trace, timing part and alarm stays as before. `tests/test_racecp.py` covers this.
+- Only the two dynamic A-PETE configs are run. With 5 prototypes per class, Bf is identical to B.
+
+**Run.** Output goes to `MyDrive/racep_replication/crit_v2/s<SESSION>/`.
+- Configs `crit_1000_g40_tree_a0.05` and `crit_3000_g13_tree_a0.05`: same config hashes, new `code_version`.
+- `SESSION_HOURS = 3`, chosen by the user. A session stops cleanly and Run all resumes it later.
+- Session 1 holds the six quickest streams. Session 2 holds the other six.
+
+**Checks before Bf is used.**
+- Base PRI traces and alarms must equal those of crit_v1 and river022_v2.
+- `criticism_trace` must equal crit_v1, which also checks that B and Bn are unchanged.
 
 ## TP/FN/FP by the paper's definition, not the script's (2026-12-22)
 

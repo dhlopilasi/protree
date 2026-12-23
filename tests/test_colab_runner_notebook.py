@@ -29,11 +29,11 @@ class ColabRunnerNotebookTests(unittest.TestCase):
         ns = self._first_cell()
         streams = [s for part in ns["SESSIONS"].values() for s in part]
         self.assertEqual(sorted(streams), sorted(STREAMS))
-        self.assertEqual(ns["OUT"], f"/content/drive/MyDrive/racep_replication/crit_v1/s{ns['SESSION']}")
+        self.assertEqual(ns["OUT"], f"/content/drive/MyDrive/racep_replication/crit_v2/s{ns['SESSION']}")
 
     def test_runs_every_criticism_config(self):
-        # current batch: RACE-P + criticism; the river022_v2 sweep (sweep_*) is finished
-        expected = {p.stem for p in CONFIGS.glob("crit_*.yaml")}
+        # current batch crit_v2: the dynamic A-PETE crit_* configs (with 5 per class, Bf equals B)
+        expected = {p.stem for p in CONFIGS.glob("crit_*.yaml")} - {"crit_5pc_g40_G_KM_tree"}
         configs = self._first_cell()["CONFIGS"]
         self.assertEqual((len(configs), set(configs)), (len(expected), expected))
 

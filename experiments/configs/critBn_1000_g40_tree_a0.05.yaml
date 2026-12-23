@@ -1,0 +1,22 @@
+# variant Bn (thesis, post-hoc): criticism witness adjusted for the previous block's prototype count.
+# Derived offline from crit_1000_g40_tree_a0.05 (derive_criticism.py); environment: Google Colab.
+name: critBn_1000_g40_tree_a0.05
+role: criticism
+pairs_with: paper_racep_apete_1000_dynamic
+algorithm: RACE-P
+prototype_sel: A-PETE
+chunk_size: 1000
+n_prototypes: dynamic
+explainer: APete
+kw_args: alpha=0.05
+grace_period: 40
+distance: tree
+n_trees: 100
+measure: criticism_witness_count_adjusted
+strategy: total
+streams: all
+deviations:
+- grace_period=40 from Fig. 4 (code default is 20)
+- distance=tree passed to RaceP (the paper script accepts --distance but does not
+  forward it)
+- 'variant Bn (thesis, post-hoc, designed after seeing crit_v1): criticism witness minus its linear fit on the previous block''s prototype count (fit on the reference window only)'

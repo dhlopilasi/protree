@@ -46,7 +46,38 @@ class DeriveCriticismTests(unittest.TestCase):
         return json.loads(next(out.glob("*.json")).read_text(encoding="utf-8"))
 
     def test_variants(self):
-        self.assertEqual(set(VARIANTS), {"base", "critA_or", "critA_and", "critB", "critC", "critMMD"})
+        self.assertEqual(set(VARIANTS), {"base", "critA_or", "critA_and", "critB", "critBn", "critBf", "critC", "critMMD"})
+
+    def test_bf_uses_the_fixed_count_trace_and_its_own_time(self):
+        self.run["criticism5_trace"] = trace({60: 1.0})
+        for b in self.run["block_timings"][1:]:
+            b["parts"] = dict(b["parts"], criticism5_s=0.375)
+        next(self.src.glob("*.json")).write_text(json.dumps(self.run), encoding="utf-8")
+        r = self.derive("critBf")
+        self.assertEqual(r["alarms"], [60000])
+        self.assertEqual(r["time_detect_s"], 1.5 + 99 * 1.875)  # select + leaves + criticism5
+
+    def counts_driven_run(self):
+        """Criticism trace = linear in the previous block's prototype count + tiny noise, one real jump at block 83.
+        Counts alternate 10/8 in the reference window and drop to 2 for block 60 only."""
+        n = [10 if i % 4 < 2 else 8 for i in range(100)]
+        n[60] = 2
+        crit = [None] + [0.9 - 0.05 * n[i - 1] + 0.002 * (i % 3) for i in range(1, 100)]
+        crit[83] += 0.3
+        self.run.update(n_prototypes_trace=n, criticism_trace=crit)
+        next(self.src.glob("*.json")).write_text(json.dumps(self.run), encoding="utf-8")
+
+    def test_bn_adjusts_for_the_previous_prototype_count(self):
+        self.counts_driven_run()
+        self.assertIn(61000, self.derive("critB")["alarms"])  # the count drop alone fires plain B
+        r = self.derive("critBn")
+        self.assertEqual(r["alarms"], [83000])
+        self.assertEqual(r["time_detect_s"], self.derive("critB")["time_detect_s"])
+
+    def test_bn_equals_b_when_counts_are_constant_in_the_window(self):
+        self.run["n_prototypes_trace"] = [10] * 100
+        next(self.src.glob("*.json")).write_text(json.dumps(self.run), encoding="utf-8")
+        self.assertEqual(self.derive("critBn")["alarms"], self.derive("critB")["alarms"])
 
     def test_baseline_is_pri_with_pri_time(self):
         r = self.derive("base")

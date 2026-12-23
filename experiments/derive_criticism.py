@@ -10,8 +10,13 @@ reference window, same grace period) to its trace(s) and is timed by the parts i
 | critA_or  | criticism  | pri_or_criticism_witness   | PRI or criticism witness  | select + pri + leaves + criticism |
 | critA_and | criticism  | pri_and_criticism_witness  | PRI and criticism witness | select + pri + leaves + criticism |
 | critB     | criticism  | criticism_witness          | criticism witness         | select + leaves + criticism |
+| critBn    | criticism  | criticism_witness_count_adjusted | B's trace minus its linear fit on the previous block's prototype count | select + leaves + criticism |
+| critBf    | criticism  | criticism_witness_fixed5   | witness over 5 criticisms per class (crit_v2 runs) | select + leaves + criticism5 |
 | critC     | criticism  | prototype_reassignment_impact | PRI (criticisms explain) | select + pri + leaves + explain |
 | critMMD   | criticism  | prototype_mmd              | MMD (ablation of B)       | select + leaves + mmd     |
+
+critBn is post-hoc (designed after seeing crit_v1): the fit uses only the reference window, the blocks RACE-P
+already uses for its threshold, so no block after the grace period informs it.
 
 Recorded TP/FN/FP use the script's matching rule, like every run JSON; tables rescore from the alarms.
 
@@ -29,6 +34,8 @@ import sys
 from pathlib import Path
 
 from config import config_hash, load_config, params_hash
+import numpy as np
+
 from derive_grace import alarms_from_trace
 from matching import score
 
@@ -40,9 +47,24 @@ VARIANTS = {
     "critA_and": ("criticism", "pri_and_criticism_witness", ("metric_trace", "criticism_trace"), "and",
                   ("select_s", "pri_s", "leaves_s", "criticism_s")),
     "critB": ("criticism", "criticism_witness", ("criticism_trace",), "single", ("select_s", "leaves_s", "criticism_s")),
+    "critBn": ("criticism", "criticism_witness_count_adjusted", ("criticism_trace",), "count_adjusted",
+               ("select_s", "leaves_s", "criticism_s")),
+    "critBf": ("criticism", "criticism_witness_fixed5", ("criticism5_trace",), "single",
+               ("select_s", "leaves_s", "criticism5_s")),
     "critC": ("criticism", PRI, ("metric_trace",), "single", ("select_s", "pri_s", "leaves_s", "explain_s")),
     "critMMD": ("criticism", "prototype_mmd", ("mmd_trace",), "single", ("select_s", "leaves_s", "mmd_s")),
 }
+
+
+def count_adjusted(trace: list, counts: list, grace: int) -> list:
+    """trace[i] minus a + b * counts[i - 1], with a, b fitted by least squares on the reference window
+    (blocks grace // 2 .. grace - 1); b = 0 when the counts are constant there."""
+    window = range(grace // 2, grace)
+    x = np.array([counts[i - 1] for i in window], dtype=float)
+    y = np.array([trace[i] for i in window], dtype=float)
+    b = float(np.cov(x, y, bias=True)[0, 1] / x.var()) if x.var() > 0 else 0.0
+    a = float(y.mean() - b * x.mean())
+    return [None if v is None or i == 0 else v - (a + b * counts[i - 1]) for i, v in enumerate(trace)]
 
 
 def variant_of(name: str) -> str:
@@ -70,7 +92,11 @@ def derive_variant(src_dir: Path, src_config: Path, dst_config: Path, out_dir: P
             raise ValueError(f"{path.name}: not a run of {src.name}")
         if alarms_from_trace(run["metric_trace"], src.grace_period, src.chunk_size) != run["alarms"]:
             raise ValueError(f"{path.name}: the PRI trace does not reproduce the recorded alarms")
-        sets = [set(alarms_from_trace(run[t], dst.grace_period, dst.chunk_size)) for t in traces]
+        if combine == "count_adjusted":
+            adjusted = count_adjusted(run[traces[0]], run["n_prototypes_trace"], dst.grace_period)
+            sets = [set(alarms_from_trace(adjusted, dst.grace_period, dst.chunk_size))]
+        else:
+            sets = [set(alarms_from_trace(run[t], dst.grace_period, dst.chunk_size)) for t in traces]
         alarms = sorted(set.union(*sets) if combine == "or" else set.intersection(*sets))
         tp, fn, fp = score(alarms, run["drift_positions"], run["drift_duration"], dst.chunk_size)
         detect = sum(b.get("parts", {}).get(p, 0.0) for b in run["block_timings"] for p in parts)

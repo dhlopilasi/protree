@@ -1,0 +1,23 @@
+# variant Bf (thesis, post-hoc): criticism witness with a fixed 5 criticisms per class.
+# Derived offline from crit_3000_g13_tree_a0.05 (crit_v2 runs) (derive_criticism.py); environment: Google Colab.
+name: critBf_3000_g13_tree_a0.05
+role: criticism
+pairs_with: paper_racep_apete_3000_dynamic
+algorithm: RACE-P
+prototype_sel: A-PETE
+chunk_size: 3000
+n_prototypes: dynamic
+explainer: APete
+kw_args: alpha=0.05
+grace_period: 13
+distance: tree
+n_trees: 100
+measure: criticism_witness_fixed5
+strategy: total
+streams: all
+deviations:
+- 'grace_period=13: about 40 000 samples of chunk 3000, like Fig. 4''s 40 chunks of
+  1000 (the paper does not state the chunk-3000 value; code default is 20)'
+- distance=tree passed to RaceP (the paper script accepts --distance but does not
+  forward it)
+- 'variant Bf (thesis, post-hoc, designed after seeing crit_v1): criticism witness over a fixed 5 criticisms per class instead of one per previous prototype (crit_v2 runs, 5 streams)'

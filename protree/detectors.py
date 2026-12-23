@@ -193,6 +193,8 @@ class RaceCP(RaceP):
 
     - ``criticism_value``: weighted over classes, mean |witness| of the current chunk's criticisms against the
       previous chunk's prototypes (how badly the last explanation fits the new data at its worst points);
+    - ``criticism5_value``: as ``criticism_value`` but over a fixed FIXED_CRITICISMS criticisms per class, so it does not
+      follow the previous prototype count (variant Bf, post-hoc after crit_v1);
     - ``mmd_value``: weighted over classes, MMD^2 between the current chunk and the previous prototypes;
     - ``criticisms``: the current chunk's criticisms against its own prototypes (the explanation shown with the
       prototypes), as indices into the chunk, per class. One criticism per prototype of the class (at least one);
@@ -200,11 +202,14 @@ class RaceCP(RaceP):
 
     Thresholds for the side measures are applied offline from the recorded traces (same rule as RACE-P)."""
 
+    FIXED_CRITICISMS = 5
+
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
         if self.distance != "tree":
             raise ValueError("RaceCP uses the tree kernel for criticisms; pass distance='tree'")
         self.criticism_value: float | None = None
+        self.criticism5_value: float | None = None
         self.mmd_value: float | None = None
         self.criticisms: dict[int | str, list[int]] = {}
         self.part_timings: dict[str, float] = {}
@@ -234,7 +239,7 @@ class RaceCP(RaceP):
         from protree.criticism import mmd2, select_criticisms, witness
 
         self.part_timings = {}
-        self.criticism_value = self.mmd_value = None
+        self.criticism_value = self.criticism5_value = self.mmd_value = None
         super().update(x, y)
         timings = self.part_timings
 
@@ -245,21 +250,29 @@ class RaceCP(RaceP):
         n_trees = leaves.shape[1]
         timings["leaves_s"] = perf_counter() - t0
 
-        def criticise(protos: dict, cls) -> tuple[np.ndarray, list[int]]:
+        def criticise(protos: dict, cls, m: int | None = None) -> tuple[np.ndarray, list[int]]:
             idx = classes[cls]
             p = protos.get(cls, np.empty((0, n_trees), dtype=np.int64))
             w = witness(leaves[idx], leaves[idx], p)
-            return w, select_criticisms(leaves[idx], w, max(1, len(p)))
+            return w, select_criticisms(leaves[idx], w, max(1, len(p)) if m is None else m)
+
+        def criticism_measure(protos: dict, m: int | None = None) -> float:
+            value = 0.0
+            for cls, idx in classes.items():
+                w, chosen = criticise(protos, cls, m)
+                value += len(idx) / len(labels) * (float(np.mean(np.abs(w[chosen]))) if chosen else 0.0)
+            return value
 
         if self._iter_counter >= 2:  # a previous chunk, hence previous prototypes, exists (as for PRI)
             t0 = perf_counter()
             previous = self._prototype_leaves(self.prototypes[0], n_trees)
-            value = 0.0
-            for cls, idx in classes.items():
-                w, chosen = criticise(previous, cls)
-                value += len(idx) / len(labels) * (float(np.mean(np.abs(w[chosen]))) if chosen else 0.0)
-            self.criticism_value = value
+            self.criticism_value = criticism_measure(previous)
             timings["criticism_s"] = perf_counter() - t0
+
+            t0 = perf_counter()
+            self.criticism5_value = criticism_measure(self._prototype_leaves(self.prototypes[0], n_trees),
+                                                      self.FIXED_CRITICISMS)
+            timings["criticism5_s"] = perf_counter() - t0
 
             t0 = perf_counter()
             self.mmd_value = float(sum(

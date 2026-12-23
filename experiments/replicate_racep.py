@@ -143,6 +143,7 @@ class _Track:
         self.metric_trace: list[float | None] = []  # PRI per block: thresholds (grace_period, const) can be re-applied
         self.n_prototypes_trace: list[int] = []
         self.criticism_trace: list[float | None] = []  # RaceCP only: side measures and explanations per block
+        self.criticism5_trace: list[float | None] = []
         self.mmd_trace: list[float | None] = []
         self.criticisms: list[dict[str, list[int]]] = []
 
@@ -165,6 +166,7 @@ class _Track:
             d = self.detector
             self.timings[-1]["parts"] = dict(d.part_timings)
             self.criticism_trace.append(d.criticism_value)
+            self.criticism5_trace.append(d.criticism5_value)
             self.mmd_trace.append(d.mmd_value)
             self.criticisms.append({str(k): v for k, v in d.criticisms.items()})
         value = self.detector.metric_value
@@ -259,7 +261,7 @@ def _result(stream: str, ds, track: _Track, n_trees: int, wall_s: float, n_shari
         "metric_trace": track.metric_trace,
         "n_prototypes_trace": track.n_prototypes_trace,
         "block_timings": track.timings,
-        **({"criticism_trace": track.criticism_trace, "mmd_trace": track.mmd_trace, "criticisms": track.criticisms}
+        **({"criticism_trace": track.criticism_trace, "criticism5_trace": track.criticism5_trace, "mmd_trace": track.mmd_trace, "criticisms": track.criticisms}
            if s.criticism else {}),
     }
 
