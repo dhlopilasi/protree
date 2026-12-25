@@ -14,8 +14,8 @@ Plane$_{5000}$ & 1 & 1 & 6 & — & 2 & 0 & 5 & 1396.0 & 0 & 2 & 0 & 1384.2 & 0 &
 Random Tree$_{20}$ & 3 & 0 & 1 & — & 3 & 0 & 3 & 1468.5 & 2 & 1 & 0 & 1428.7 & 2 & 1 & 0 & 1428.7 & 3 & 0 & 1 & 1428.6 & 3 & 0 & 0 & 1427.9 & 3 & 0 & 2 & — & 3 & 0 & 0 & — & 2 & 1 & 1 & .020 & — & 3 & 0 & 0 & .200 & .5 & .997 & — \\
 Random Tree$_{500}$ & 3 & 0 & 0 & — & 3 & 0 & 0 & 1034.9 & 3 & 0 & 0 & 1017.9 & 3 & 0 & 1 & 1017.9 & 3 & 0 & 1 & 1017.8 & 2 & 1 & 0 & 1017.2 & 3 & 0 & 0 & — & 3 & 0 & 0 & — & 3 & 0 & 0 & .800 & — & 3 & 0 & 0 & .020 & 0.5 & .999 & — \\
 RBF$_1$ & 3 & 0 & 7 & — & 3 & 0 & 8 & 3182.8 & 2 & 1 & 2 & 3139.3 & 3 & 0 & 3 & 3139.3 & 1 & 2 & 2 & 3139.6 & 1 & 2 & 2 & 3138.6 & 3 & 0 & 0 & — & 3 & 0 & 1 & — & 2 & 1 & 1 & .010 & — & 3 & 0 & 0 & .010 & 1.5 & .999 & — \\
-RBF$_{3000}$ & 2 & 0 & 10 & — &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & 2 & 0 & 0 & — & 2 & 0 & 2 & — & 2 & 0 & 2 & .010 & — & 2 & 0 & 0 & .020 & 4.0 & .999 & — \\
-SEA$_1$ & 0 & 2 & 2 & — &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & 0 & 2 & 0 & — & 0 & 2 & 1 & — & 1 & 1 & 1 & .002 & — & 1 & 1 & 0 & .002 & .1 & .995 & — \\
+RBF$_{3000}$ & 2 & 0 & 10 & — & 2 & 0 & 13 & 3688.9 & 0 & 2 & 1 & 3635.3 & 2 & 0 & 4 & 3635.3 & 1 & 1 & 1 & 3635.5 & 2 & 0 & 1 & 3634.5 & 2 & 0 & 0 & — & 2 & 0 & 2 & — & 2 & 0 & 2 & .010 & — & 2 & 0 & 0 & .020 & 4.0 & .999 & — \\
+SEA$_1$ & 0 & 2 & 2 & — & 1 & 1 & 2 & 1956.1 & 0 & 2 & 0 & 1933.5 & 0 & 2 & 0 & 1933.5 & 0 & 2 & 0 & 1933.9 & 0 & 2 & 0 & 1933.6 & 0 & 2 & 0 & — & 0 & 2 & 1 & — & 1 & 1 & 1 & .002 & — & 1 & 1 & 0 & .002 & .1 & .995 & — \\
 Sine$_1$ & 4 & 0 & 4 & — & 4 & 0 & 1 & 919.6 & 3 & 1 & 6 & 895.6 & 4 & 0 & 6 & 895.6 & 4 & 0 & 7 & 895.5 & 4 & 0 & 6 & 895.1 & 4 & 0 & 0 & — & 4 & 0 & 2 & — & 2 & 2 & 0 & .300 & — & 4 & 0 & 0 & .002 & 0.2 & .999 & — \\
 Sine$_{500}$ & 3 & 0 & 0 & — & 3 & 0 & 2 & 827.0 & 2 & 1 & 14 & 810.0 & 2 & 1 & 15 & 810.0 & 2 & 1 & 12 & 810.0 & 2 & 1 & 15 & 809.6 & 3 & 0 & 0 & — & 3 & 0 & 0 & — & 3 & 0 & 0 & .300 & — & 3 & 0 & 0 & .100 & 0.5 & .999 & — \\
 STAGGER$_1$ & 2 & 0 & 0 & — & 2 & 0 & 0 & 841.1 & 1 & 1 & 0 & 814.4 & 2 & 0 & 0 & 814.4 & 2 & 0 & 0 & 814.3 & 2 & 0 & 0 & 814.0 & 2 & 0 & 0 & — & 2 & 0 & 0 & — & 1 & 1 & 0 & .800 & — & 2 & 0 & 0 & .100 & 0.5 & .999 & — \\
@@ -24,22 +24,22 @@ STAGGER$_1$ & 2 & 0 & 0 & — & 2 & 0 & 0 & 841.1 & 1 & 1 & 0 & 814.4 & 2 & 0 & 
 
 $^\dagger$ Time [s]: total wall-clock time per stream (ARF learning + prototype selection + detection); — = not reported in the paper.\\
 TP/FN/FP of our groups: the paper's definition (Sec. 6.2.1), an alarm at t detects the drift at t\_d if t ∈ [t\_d − 1.5·C, t\_d + D + 1.5·C].\\
-base\_1000\_g40\_tree\_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit efc3ce3, grace 40, distance tree; np.in1d→np.isin compatibility fix.\\
+base\_1000\_g40\_tree\_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 5a65867, efc3ce3, grace 40, distance tree; np.in1d→np.isin compatibility fix.\\
 base\_1000\_g40\_tree\_a0.05 deviation: grace\_period=40 from Fig. 4 (code default is 20)\\
 base\_1000\_g40\_tree\_a0.05 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)\\
-critB\_1000\_g40\_tree\_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit efc3ce3, grace 40, distance tree; np.in1d→np.isin compatibility fix.\\
+critB\_1000\_g40\_tree\_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 5a65867, efc3ce3, grace 40, distance tree; np.in1d→np.isin compatibility fix.\\
 critB\_1000\_g40\_tree\_a0.05 deviation: grace\_period=40 from Fig. 4 (code default is 20)\\
 critB\_1000\_g40\_tree\_a0.05 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)\\
 critB\_1000\_g40\_tree\_a0.05 deviation: variant B (thesis): criticism witness instead of PRI\\
-critBn\_1000\_g40\_tree\_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit efc3ce3, grace 40, distance tree; np.in1d→np.isin compatibility fix.\\
+critBn\_1000\_g40\_tree\_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 5a65867, efc3ce3, grace 40, distance tree; np.in1d→np.isin compatibility fix.\\
 critBn\_1000\_g40\_tree\_a0.05 deviation: grace\_period=40 from Fig. 4 (code default is 20)\\
 critBn\_1000\_g40\_tree\_a0.05 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)\\
 critBn\_1000\_g40\_tree\_a0.05 deviation: variant Bn (thesis, post-hoc, designed after seeing crit\_v1): criticism witness minus its linear fit on the previous block's prototype count (fit on the reference window only)\\
-critBf\_1000\_g40\_tree\_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit efc3ce3, grace 40, distance tree; np.in1d→np.isin compatibility fix.\\
+critBf\_1000\_g40\_tree\_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 5a65867, efc3ce3, grace 40, distance tree; np.in1d→np.isin compatibility fix.\\
 critBf\_1000\_g40\_tree\_a0.05 deviation: grace\_period=40 from Fig. 4 (code default is 20)\\
 critBf\_1000\_g40\_tree\_a0.05 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)\\
 critBf\_1000\_g40\_tree\_a0.05 deviation: variant Bf (thesis, post-hoc, designed after seeing crit\_v1): criticism witness over a fixed 5 criticisms per class instead of one per previous prototype (crit\_v2 runs, 5 streams)\\
-critMMD\_1000\_g40\_tree\_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit efc3ce3, grace 40, distance tree; np.in1d→np.isin compatibility fix.\\
+critMMD\_1000\_g40\_tree\_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 5a65867, efc3ce3, grace 40, distance tree; np.in1d→np.isin compatibility fix.\\
 critMMD\_1000\_g40\_tree\_a0.05 deviation: grace\_period=40 from Fig. 4 (code default is 20)\\
 critMMD\_1000\_g40\_tree\_a0.05 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)\\
 critMMD\_1000\_g40\_tree\_a0.05 deviation: ablation of B (thesis): MMD between the chunk and the previous prototypes instead of PRI\\

@@ -10,30 +10,30 @@ Plane5000,1,1,6,—,2,0,0,—,2,0,0,1431.7,0,2,0,1429.3,0,2,2,1429.3,1,1,0,1429.
 Random Tree20,3,0,1,—,3,0,2,—,3,0,0,1498.1,3,0,0,1482.1,3,0,0,1482.1,3,0,1,1481.9,3,0,1,1481.5,3,0,0,—,2,1,1,.020,—,3,0,0,.200,.5,.997,—
 Random Tree500,3,0,0,—,3,0,0,—,3,0,0,1069.1,2,1,0,1061.4,3,0,0,1061.4,3,0,0,1061.2,3,0,0,1060.9,3,0,0,—,3,0,0,.800,—,3,0,0,.020,0.5,.999,—
 RBF1,3,0,7,—,3,0,0,—,3,0,0,3235.4,0,3,0,3214.2,1,2,0,3214.2,0,3,0,3214.2,0,3,0,3213.7,3,0,1,—,2,1,1,.010,—,3,0,0,.010,1.5,.999,—
-RBF3000,2,0,10,—,2,0,0,—,,,,,,,,,,,,,,,,,,,,,2,0,2,—,2,0,2,.010,—,2,0,0,.020,4.0,.999,—
-SEA1,0,2,2,—,0,2,0,—,,,,,,,,,,,,,,,,,,,,,0,2,1,—,1,1,1,.002,—,1,1,0,.002,.1,.995,—
+RBF3000,2,0,10,—,2,0,0,—,2,0,2,3767.7,0,2,0,3750.3,1,1,0,3750.3,1,1,0,3750.5,2,0,0,3749.9,2,0,2,—,2,0,2,.010,—,2,0,0,.020,4.0,.999,—
+SEA1,0,2,2,—,0,2,0,—,1,1,3,2005.9,0,2,0,1994.9,0,2,1,1994.9,0,2,0,1995.1,0,2,0,1994.7,0,2,1,—,1,1,1,.002,—,1,1,0,.002,.1,.995,—
 Sine1,4,0,4,—,4,0,0,—,4,0,0,938.1,2,2,1,926.3,4,0,1,926.3,4,0,1,926.3,3,1,1,926.0,4,0,2,—,2,2,0,.300,—,4,0,0,.002,0.2,.999,—
 Sine500,3,0,0,—,3,0,0,—,3,0,1,845.1,2,1,6,837.8,2,1,6,837.8,2,1,6,837.8,2,1,6,837.6,3,0,0,—,3,0,0,.300,—,3,0,0,.100,0.5,.999,—
 STAGGER1,2,0,0,—,2,0,0,—,2,0,0,853.3,2,0,0,842.6,2,0,0,842.6,2,0,0,842.5,2,0,0,842.3,2,0,0,—,1,1,0,.800,—,2,0,0,.100,0.5,.999,—
 
 † Time [s]: total wall-clock time per stream (ARF learning + prototype selection + detection); — = not reported in the paper.
 "TP/FN/FP of our groups: the paper's definition (Sec. 6.2.1), an alarm at t detects the drift at t_d if t ∈ [t_d − 1.5·C, t_d + D + 1.5·C]."
-"base_3000_g13_tree_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit efc3ce3, grace 13, distance tree; np.in1d→np.isin compatibility fix."
+"base_3000_g13_tree_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 5a65867, efc3ce3, grace 13, distance tree; np.in1d→np.isin compatibility fix."
 "base_3000_g13_tree_a0.05 deviation: grace_period=13: about 40 000 samples of chunk 3000, like Fig. 4's 40 chunks of 1000 (the paper does not state the chunk-3000 value; code default is 20)"
 base_3000_g13_tree_a0.05 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)
-"critB_3000_g13_tree_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit efc3ce3, grace 13, distance tree; np.in1d→np.isin compatibility fix."
+"critB_3000_g13_tree_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 5a65867, efc3ce3, grace 13, distance tree; np.in1d→np.isin compatibility fix."
 "critB_3000_g13_tree_a0.05 deviation: grace_period=13: about 40 000 samples of chunk 3000, like Fig. 4's 40 chunks of 1000 (the paper does not state the chunk-3000 value; code default is 20)"
 critB_3000_g13_tree_a0.05 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)
 critB_3000_g13_tree_a0.05 deviation: variant B (thesis): criticism witness instead of PRI
-"critBn_3000_g13_tree_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit efc3ce3, grace 13, distance tree; np.in1d→np.isin compatibility fix."
+"critBn_3000_g13_tree_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 5a65867, efc3ce3, grace 13, distance tree; np.in1d→np.isin compatibility fix."
 "critBn_3000_g13_tree_a0.05 deviation: grace_period=13: about 40 000 samples of chunk 3000, like Fig. 4's 40 chunks of 1000 (the paper does not state the chunk-3000 value; code default is 20)"
 critBn_3000_g13_tree_a0.05 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)
 "critBn_3000_g13_tree_a0.05 deviation: variant Bn (thesis, post-hoc, designed after seeing crit_v1): criticism witness minus its linear fit on the previous block's prototype count (fit on the reference window only)"
-"critBf_3000_g13_tree_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit efc3ce3, grace 13, distance tree; np.in1d→np.isin compatibility fix."
+"critBf_3000_g13_tree_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 5a65867, efc3ce3, grace 13, distance tree; np.in1d→np.isin compatibility fix."
 "critBf_3000_g13_tree_a0.05 deviation: grace_period=13: about 40 000 samples of chunk 3000, like Fig. 4's 40 chunks of 1000 (the paper does not state the chunk-3000 value; code default is 20)"
 critBf_3000_g13_tree_a0.05 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)
 "critBf_3000_g13_tree_a0.05 deviation: variant Bf (thesis, post-hoc, designed after seeing crit_v1): criticism witness over a fixed 5 criticisms per class instead of one per previous prototype (crit_v2 runs, 5 streams)"
-"critMMD_3000_g13_tree_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit efc3ce3, grace 13, distance tree; np.in1d→np.isin compatibility fix."
+"critMMD_3000_g13_tree_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 5a65867, efc3ce3, grace 13, distance tree; np.in1d→np.isin compatibility fix."
 "critMMD_3000_g13_tree_a0.05 deviation: grace_period=13: about 40 000 samples of chunk 3000, like Fig. 4's 40 chunks of 1000 (the paper does not state the chunk-3000 value; code default is 20)"
 critMMD_3000_g13_tree_a0.05 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)
 critMMD_3000_g13_tree_a0.05 deviation: ablation of B (thesis): MMD between the chunk and the previous prototypes instead of PRI

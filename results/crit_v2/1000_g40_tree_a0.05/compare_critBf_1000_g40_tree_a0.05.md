@@ -1,6 +1,6 @@
 # critBf_1000_g40_tree_a0.05 vs base_1000_g40_tree_a0.05
 
-Cells: ours (reference); `*` = differs. Exact streams: 1/10 (same TP/FN/FP and, where both groups record them, the same alarm positions).
+Cells: ours (reference); `*` = differs. Exact streams: 1/12 (same TP/FN/FP and, where both groups record them, the same alarm positions).
 
 | Data stream | TP | FN | FP | Note |
 |---|---|---|---|---|
@@ -11,14 +11,16 @@ Cells: ours (reference); `*` = differs. Exact streams: 1/10 (same TP/FN/FP and, 
 | Random Tree20 | 3 (3) | 0 (0) | 1 (3)* | alarms differ: [42000, 49000, 50000, 79000, 95000] vs [42000, 43000, 49000, 50000, 61000, 74000, 75000, 79000, 80000] |
 | Random Tree500 | 3 (3) | 0 (0) | 1 (0)* | alarms differ: [50000, 51000, 60000, 70000, 71000, 90000] vs [51000, 70000, 71000, 91000] |
 | RBF1 | 1 (3)* | 2 (0)* | 2 (8)* | alarms differ: [64000, 93000, 96000] vs [47000, 54000, 55000, 56000, 57000, 63000, 64000, 89000, 90000, 92000, 93000, 95000, 96000] |
+| RBF3000 | 1 (2)* | 1 (0)* | 1 (13)* | alarms differ: [45000, 96000] vs [45000, 46000, 50000, 51000, 54000, 55000, 56000, 57000, 72000, 73000, 74000, 81000, 82000, 88000, 89000, 95000, 96000, 99000] |
+| SEA1 | 0 (1)* | 2 (1)* | 0 (2)* | alarms differ: [] vs [56000, 57000, 88000] |
 | Sine1 | 4 (4) | 0 (0) | 7 (1)* | alarms differ: [44000, 45000, 47000, 49000, 56000, 67000, 70000, 71000, 73000, 75000, 80000] vs [42000, 43000, 51000, 55000, 56000, 67000, 68000, 81000, 82000] |
 | Sine500 | 2 (3)* | 1 (0)* | 12 (2)* | alarms differ: [55000, 60000, 73000, 74000, 75000, 83000, 84000, 85000, 86000, 87000, 88000, 90000, 92000, 95000, 96000, 97000] vs [41000, 42000, 60000, 61000, 73000, 82000, 84000] |
 | STAGGER1 | 2 (2) | 0 (0) | 0 (0) |  |
-| Total | 16 (28)* | 12 (0)* | 23 (23) |  |
+| Total | 17 (31)* | 15 (1)* | 24 (38)* |  |
 
 † Time [s]: total wall-clock time per stream (ARF learning + prototype selection + detection); — = not reported in the paper.
 TP/FN/FP of our groups: the paper's definition (Sec. 6.2.1), an alarm at t detects the drift at t_d if t ∈ [t_d − 1.5·C, t_d + D + 1.5·C].
-critBf_1000_g40_tree_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit efc3ce3, grace 40, distance tree; np.in1d→np.isin compatibility fix.
+critBf_1000_g40_tree_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 5a65867, efc3ce3, grace 40, distance tree; np.in1d→np.isin compatibility fix.
 critBf_1000_g40_tree_a0.05 deviation: grace_period=40 from Fig. 4 (code default is 20)
 critBf_1000_g40_tree_a0.05 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)
 critBf_1000_g40_tree_a0.05 deviation: variant Bf (thesis, post-hoc, designed after seeing crit_v1): criticism witness over a fixed 5 criticisms per class instead of one per previous prototype (crit_v2 runs, 5 streams)

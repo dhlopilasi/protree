@@ -221,33 +221,38 @@ is to stop tying the number of criticisms to the previous prototype count. The u
 - Base PRI traces and alarms must equal those of crit_v1 and river022_v2.
 - `criticism_trace` must equal crit_v1, which also checks that B and Bn are unchanged.
 
-**Results on 10 of 12 streams (2026-12-24).** RBF3000 and SEA1 are still to run (session 2 hit its 3 h limit).
-The other 10 streams are complete for both configs. Provenance: commit `efc3ce3`, `code_version`
-`protree=bfdb3976b4bf;runner=9695dd6bc43c`, Google Colab, river 0.22.0.
-- Checks passed on all 20 runs. `metric_trace`, `criticism_trace`, `mmd_trace` and the alarms are identical to crit_v1.
+**Results on all 12 streams (2026-12-25).** Session 2 hit its 3 h limit after 4 streams. RBF3000 and SEA1 were
+run in a resumed session with `SESSION_HOURS = 6`, chosen by the user.
+- Provenance: commit `efc3ce3`; the resumed session used commit `5a65867`, which changes only results and docs.
+  `code_version` is `protree=bfdb3976b4bf;runner=9695dd6bc43c` on all 24 runs. Google Colab, river 0.22.0.
+- Checks passed on all 24 runs. `metric_trace`, `criticism_trace`, `mmd_trace` and the alarms are identical to crit_v1.
   The pipeline is deterministic for a fixed seed.
-- The Colab machine was faster this time: every timing part is 20–40 % below crit_v1, including ARF learning.
-  For that reason base, B, Bn, Bf and MMD were all derived again from the crit_v2 runs, so their times come from
-  one run. Their alarms equal the crit_v1 derivations (80/80 runs).
+- Colab machines differed between runs:
+  - the first 20 runs: every timing part is 20–40 % below crit_v1, including ARF learning;
+  - RBF3000 and SEA1: as fast as crit_v1.
+- For that reason base, B, Bn, Bf and MMD were all derived again from the crit_v2 runs. Within each stream, all
+  variants share one run and one machine. Their alarms equal the crit_v1 derivations, so TP/FN/FP of base, B, Bn and
+  MMD match the crit_v1 tables.
 - Files: raw runs in `results/runs/crit_v2/crit_*`, derived groups in `results/runs/crit_v2/<variant>_*`, tables in
-  `results/crit_v2/<group>/` (`make_table --streams` with the 10 streams).
+  `results/crit_v2/<group>/`.
 - The raw crit_v2 runs are not added to `experiments/registry.csv`. Their `run_id` (`<config>__<stream>`) is the
   registry key and is already taken by crit_v1, which has the same config hash and the same traces.
 
-TP/FN/FP by the paper's rule over the 10 streams, and detection time summed over them:
+TP/FN/FP by the paper's rule over the 12 streams, and detection time summed over them:
 
 | Group | Paper | base | B | Bn | Bf | MMD |
 |---|---|---|---|---|---|---|
-| Chunk 1000 | 27/1/22 | 28/0/23 · 1246 s | 13/15/22 · 1041 s | 16/12/34 | 16/12/23 · 1042 s | 16/12/23 · 1037 s |
-| Chunk 3000 | 28/0/2 | 28/0/2 · 1291 s | 11/17/7 · 1204 s | 17/11/11 | 18/10/8 · 1204 s | 17/11/8 · 1201 s |
+| Chunk 1000 | 29/3/34 | 31/1/38 · 1690 s | 13/19/23 · 1408 s | 18/14/38 | 17/15/24 · 1409 s | 18/14/24 · 1404 s |
+| Chunk 3000 | 30/2/2 | 31/1/7 · 1730 s | 11/21/7 · 1615 s | 18/14/12 | 19/13/8 · 1615 s | 19/13/8 · 1611 s |
 
 Bn has the same detection time as B.
 
 **Reading.**
-- Bf recovers what B loses to MMD: +3 TP (chunk 1000) and +7 TP (chunk 3000), without Bn's extra FP. It reaches
-  the level of MMD and does not go beyond it. Bf and MMD give identical alarms on 4/10 streams (chunk 1000) and 6/10
-  (chunk 3000).
-- Bf is still far below base: 16 vs 28 TP and 18 vs 28 TP.
+- Bf recovers what B loses to MMD: +4 TP (chunk 1000) and +8 TP (chunk 3000), with at most 1 more FP. Bn adds 15 and
+  5 FP for a similar gain.
+- Bf reaches the level of MMD and does not go beyond it: 1 TP less at chunk 1000, equal at chunk 3000. Bf and MMD give
+  identical alarms on 5/12 streams (chunk 1000) and 7/12 (chunk 3000).
+- Bf is still far below base: 17 vs 31 TP and 19 vs 31 TP.
 - The dependence on the previous prototype count does not come from the number of criticisms. The correlation of
   each trace with the previous block's prototype count, chunk 1000, Plane100/1000/5000, Mixed1 and RBF1, is:
   - B: −0.76 to −0.90;
@@ -256,8 +261,8 @@ Bn has the same detection time as B.
   - PRI: −0.09 to −0.31.
 - So the effect belongs to any kernel comparison between a chunk and a small prototype set: fewer prototypes give a
   larger discrepancy. PRI does not have it.
-- Conclusion for the thesis, pending RBF3000 and SEA1: criticism used as the drift signal does not beat RACE-P's
-  PRI in accuracy, even with a fixed count. Its saving is 7–16 % of detection time. Criticism stays useful as
+- Conclusion for the thesis (one seed): criticism used as the drift signal does not beat RACE-P's PRI in accuracy,
+  even with a fixed count. It saves 7–17 % of detection time (1690 → 1409 s, 1730 → 1615 s). Criticism stays useful as
   explanation (variant C), where alarms equal base.
 
 ## TP/FN/FP by the paper's definition, not the script's (2026-12-22)
