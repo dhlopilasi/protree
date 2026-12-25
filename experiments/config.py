@@ -18,7 +18,8 @@ import yaml
 from streams import STREAMS
 
 ROLES = ("reproduced", "criticism")
-DISTANCES = ("original", "l2", "tree")  # original = paper script: --distance not forwarded to RaceP
+DISTANCES = ("original", "l2", "tree")
+DEFAULT_SEED = 42  # protree.meta.RANDOM_SEED, the paper's seed  # original = paper script: --distance not forwarded to RaceP
 
 
 @dataclass(frozen=True)
@@ -39,6 +40,7 @@ class RunConfig:
     strategy: str
     streams: tuple[str, ...]
     deviations: tuple[str, ...]
+    seed: int = DEFAULT_SEED  # stream generator and ARF; other values only for the robustness check over seeds
 
 
 _FIELDS = [f.name for f in dataclasses.fields(RunConfig)]
@@ -50,7 +52,7 @@ def load_config(path: str | Path) -> RunConfig:
     unknown = sorted(set(raw) - set(_FIELDS))
     if unknown:
         raise ValueError(f"{path.name}: unknown keys {unknown}")
-    missing = sorted(set(_FIELDS) - set(raw) - {"streams", "deviations"})
+    missing = sorted(set(_FIELDS) - set(raw) - {"streams", "deviations", "seed"})
     if missing:
         raise ValueError(f"{path.name}: missing keys {missing}")
 
@@ -81,6 +83,7 @@ def load_config(path: str | Path) -> RunConfig:
         strategy=str(raw["strategy"]),
         streams=streams,
         deviations=tuple(str(d) for d in (raw.get("deviations") or ())),
+        seed=int(raw.get("seed", DEFAULT_SEED)),
     )
 
 
@@ -90,8 +93,12 @@ def parse_kw_args(kw_args: str) -> dict[str, str]:
 
 
 def config_hash(cfg: RunConfig) -> str:
-    """First 12 hex chars of sha256 over every field except name and deviations."""
+    """First 12 hex chars of sha256 over every field except name and deviations.
+
+    The default seed is left out, so configs written before the seed field keep their hash."""
     payload = {k: v for k, v in dataclasses.asdict(cfg).items() if k not in ("name", "deviations")}
+    if payload["seed"] == DEFAULT_SEED:
+        del payload["seed"]
     payload["streams"] = list(payload["streams"])
     canon = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     return hashlib.sha256(canon.encode("utf-8")).hexdigest()[:12]

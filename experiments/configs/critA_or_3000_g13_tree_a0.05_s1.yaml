@@ -1,0 +1,27 @@
+# Seed 1: repeat of critA_or_3000_g13_tree_a0.05 for the robustness check over seeds (2026-12-25); stream generator and ARF use seed 1.
+# variant A (thesis): alarm if PRI or the criticism witness exceeds its own mean + 3 std.
+# Derived offline from crit_3000_g13_tree_a0.05 (derive_criticism.py); environment: Google Colab.
+name: critA_or_3000_g13_tree_a0.05_s1
+role: criticism
+pairs_with: paper_racep_apete_3000_dynamic
+algorithm: RACE-P
+prototype_sel: A-PETE
+chunk_size: 3000
+n_prototypes: dynamic
+explainer: APete
+kw_args: alpha=0.05
+grace_period: 13
+distance: tree
+n_trees: 100
+measure: pri_or_criticism_witness
+strategy: total
+streams: all
+deviations:
+- 'grace_period=13: about 40 000 samples of chunk 3000, like Fig. 4''s 40 chunks of
+  1000 (the paper does not state the chunk-3000 value; code default is 20)'
+- distance=tree passed to RaceP (the paper script accepts --distance but does not
+  forward it)
+- 'variant A (thesis): alarm if PRI or the criticism witness exceeds its own mean
+  + 3 std'
+- 'seed=1 for the stream generator and the ARF (paper and code: 42); thesis robustness check over seeds'
+seed: 1

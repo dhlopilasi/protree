@@ -265,6 +265,40 @@ Bn has the same detection time as B.
   even with a fixed count. It saves 7–17 % of detection time (1690 → 1409 s, 1730 → 1615 s). Criticism stays useful as
   explanation (variant C), where alarms equal base.
 
+## Robustness over seeds: seeds 1 and 2, batch seeds_v1 (2026-12-25)
+
+**Why.** Every result so far uses one seed, 42, the value fixed in the paper's code (`protree.meta.RANDOM_SEED`).
+The conclusion "criticism as a drift signal does not beat PRI" has to hold for other seeds before it goes into the
+thesis. The user approved this step.
+
+**What a seed changes.** One `seed` per config drives both:
+- the stream generator, so the data are a new realisation with the same drift positions and durations;
+- the ARF.
+
+This is a full repeat of the experiment, not only a different model.
+
+**Implementation.**
+- `RunConfig.seed` defaults to 42. `config_hash` leaves the default out, so every existing config and run keeps its
+  hash.
+- `NamedStreamGeneratorFactory.create(name, seed)` and `run_many(..., seed)` take the seed. `run_all.py` refuses configs
+  with different seeds in one call, because they share the stream and the ARF.
+- Run JSONs record the seed in `random_seed`. Tests: `tests/test_seed.py`.
+- With seed 42 the code produces the same streams as before.
+- `code_version` changes, because `protree/data/named_stream.py` and the runner changed.
+
+**Configs.** Every `base_*` and `crit*_*` config is copied with the suffix `_s1` or `_s2`. Each copy adds `seed: 1` or
+`seed: 2` and a deviation line. This gives 3 RaceCP configs per seed, and the variant configs to derive base, A, B, Bn,
+Bf, C and MMD from them offline, exactly as for seed 42.
+
+**Run.** `notebooks/colab_runner.ipynb`, batch seeds_v1. Each notebook run covers one `SEED` and one `SESSION`, with
+`SESSION_HOURS = 6` (chosen by the user).
+- Output goes to `MyDrive/racep_replication/seeds_v1/seed<SEED>/s<SESSION>/`.
+- The streams are split again into two sessions of about equal length, using the crit_v1 wall times: session 1 has RBF1,
+  RBF3000, Sine1, Sine500 and STAGGER1; session 2 has the other seven.
+
+**Not a deviation from the paper's parameters.** Seed 42 stays the reported baseline. Seeds 1 and 2 are only used to
+check whether the comparison between variants is stable.
+
 ## TP/FN/FP by the paper's definition, not the script's (2026-12-22)
 
 **Finding.** The paper (Sec. 6.2.1, p. 8) counts a TP when an alarm falls at t ∈ [t_d − 1.5·C, t_d + D + 1.5·C].

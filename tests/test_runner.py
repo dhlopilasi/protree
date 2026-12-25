@@ -64,7 +64,7 @@ class RunnerTests(unittest.TestCase):
         self.calls = []
         self._orig = run_all.run_many
 
-        def fake(stream, settings, n_trees):
+        def fake(stream, settings, n_trees, seed=42):
             self.calls.append((stream, [(s.block_size, s.grace_period, s.distance) for s in settings]))
             return [{"stream": stream, "TP": 1, "FN": 0, "FP": 0, "time_total_s": 1.0, "time_wall_s": 2.0,
                      "alarms": [5000], "distance_setting": s.distance} for s in settings]

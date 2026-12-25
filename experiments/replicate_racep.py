@@ -177,15 +177,15 @@ class _Track:
         self.block, self.block_learn_s = [], 0.0
 
 
-def run_many(stream: str, settings: list[Setting], n_trees: int) -> list[dict]:
+def run_many(stream: str, settings: list[Setting], n_trees: int, seed: int = RANDOM_SEED) -> list[dict]:
     """Run every setting on one stream with a single ARF learning pass.
 
     The detectors only read the model (RaceP leaves it unchanged), so each one gets exactly what it would get
     alone; tests/test_shared_learning.py checks this. Learning time is measured once and counted in full for
     every setting; detection time is measured per setting."""
-    ds = NamedStreamGeneratorFactory.create(name=stream)
-    # Identical configuration to scripts/experiment-detect-drift.py
-    model = forest.ARFClassifier(seed=RANDOM_SEED, n_models=n_trees, leaf_prediction="nba",
+    ds = NamedStreamGeneratorFactory.create(name=stream, seed=seed)
+    # Identical configuration to scripts/experiment-detect-drift.py (seed: the paper's 42 unless a config sets it)
+    model = forest.ARFClassifier(seed=seed, n_models=n_trees, leaf_prediction="nba",
                                  grace_period=20, delta=0.1)
     tracks = [_Track(s, model) for s in settings]
     step = math.gcd(*(s.block_size for s in settings))
@@ -201,10 +201,10 @@ def run_many(stream: str, settings: list[Setting], n_trees: int) -> list[dict]:
             track.feed(samples, learn_s)
         gc.collect()
     wall_s = time.perf_counter() - t_wall
-    return [_result(stream, ds, t, n_trees, wall_s, len(settings)) for t in tracks]
+    return [_result(stream, ds, t, n_trees, wall_s, len(settings), seed) for t in tracks]
 
 
-def _result(stream: str, ds, track: _Track, n_trees: int, wall_s: float, n_sharing: int) -> dict:
+def _result(stream: str, ds, track: _Track, n_trees: int, wall_s: float, n_sharing: int, seed: int) -> dict:
     s, drift_alarms = track.s, track.alarms
     # Matching rule copied from scripts/experiment-detect-drift.py:
     # alarm d_hat matches drift dp if (d_hat - 1.5*C) <= dp <= (d_hat + D + 1.5*C)
@@ -240,7 +240,7 @@ def _result(stream: str, ds, track: _Track, n_trees: int, wall_s: float, n_shari
         "strategy": s.strategy,
         "distance_setting": s.distance,
         "distance_effective": track.detector.distance,
-        "random_seed": RANDOM_SEED,
+        "random_seed": seed,
         "n_samples": N_SAMPLES,
         "drift_positions": drift_positions,
         "drift_duration": D,

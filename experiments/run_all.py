@@ -139,6 +139,8 @@ def main(argv: list[str] | None = None) -> int:
     configs = [ConfigRun(path, Path(args.out), args.streams) for path in args.config]
     if len({c.cfg.n_trees for c in configs}) != 1:
         p.error("configs that run together must have the same n_trees (they share the ARF)")
+    if len({c.cfg.seed for c in configs}) != 1:
+        p.error("configs that run together must have the same seed (they share the stream and the ARF)")
     command = sys.argv if argv is None else ["run_all.py", *argv]
     started = time.monotonic()
     for c in configs:
@@ -166,7 +168,7 @@ def main(argv: list[str] | None = None) -> int:
         for c in pending:
             c.write_status(stream)
         print(f"running: {stream} with {len(pending)} config(s) ...", flush=True)
-        results = run_many(stream, [c.setting() for c in pending], pending[0].cfg.n_trees)
+        results = run_many(stream, [c.setting() for c in pending], pending[0].cfg.n_trees, pending[0].cfg.seed)
         for c, result in zip(pending, results):
             c.store(stream, result, command)
 

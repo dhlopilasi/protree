@@ -29,13 +29,18 @@ class ColabRunnerNotebookTests(unittest.TestCase):
         ns = self._first_cell()
         streams = [s for part in ns["SESSIONS"].values() for s in part]
         self.assertEqual(sorted(streams), sorted(STREAMS))
-        self.assertEqual(ns["OUT"], f"/content/drive/MyDrive/racep_replication/crit_v2/s{ns['SESSION']}")
+        self.assertEqual(ns["OUT"],
+                         f"/content/drive/MyDrive/racep_replication/seeds_v1/seed{ns['SEED']}/s{ns['SESSION']}")
 
-    def test_runs_every_criticism_config(self):
-        # current batch crit_v2: the dynamic A-PETE crit_* configs (with 5 per class, Bf equals B)
-        expected = {p.stem for p in CONFIGS.glob("crit_*.yaml")} - {"crit_5pc_g40_G_KM_tree"}
-        configs = self._first_cell()["CONFIGS"]
-        self.assertEqual((len(configs), set(configs)), (len(expected), expected))
+    def test_runs_the_three_criticism_configs_of_the_chosen_seed(self):
+        # current batch seeds_v1: crit_* repeated with seed 1 and 2 (seed 42 = crit_v1/crit_v2)
+        ns = self._first_cell()
+        self.assertIn(ns["SEED"], (1, 2))
+        expected = {f"crit_{s}_s{ns['SEED']}" for s in ("1000_g40_tree_a0.05", "3000_g13_tree_a0.05",
+                                                         "5pc_g40_G_KM_tree")}
+        self.assertEqual((len(ns["CONFIGS"]), set(ns["CONFIGS"])), (3, expected))
+        for c in ns["CONFIGS"]:
+            self.assertTrue((CONFIGS / f"{c}.yaml").exists(), c)
 
     def test_cell_order_mount_clone_install_run(self):
         cells = code_cells()

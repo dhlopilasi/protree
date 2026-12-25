@@ -1,0 +1,26 @@
+# Seed 2: repeat of base_5pc_g40_G_KM_tree for the robustness check over seeds (2026-12-25); stream generator and ARF use seed 2.
+# baseline rescored from the RaceCP run (same code version and session as the criticism variants).
+# Derived offline from crit_5pc_g40_G_KM_tree (derive_criticism.py); environment: Google Colab.
+name: base_5pc_g40_G_KM_tree_s2
+role: reproduced
+pairs_with: paper_racep_apete_1000_5pc
+algorithm: RACE-P
+prototype_sel: G_KM
+chunk_size: 1000
+n_prototypes: 5 per class
+explainer: G_KM
+kw_args: n_prototypes=5
+grace_period: 40
+distance: tree
+n_trees: 100
+measure: prototype_reassignment_impact
+strategy: total
+streams: all
+deviations:
+- 'selector G_KM with n_prototypes=5: A-PETE has no fixed-count option (paper header
+  says A-PETE)'
+- distance=tree passed to RaceP (the paper script accepts --distance but does not
+  forward it)
+- grace_period=40 from Fig. 4 (code default is 20)
+- 'seed=2 for the stream generator and the ARF (paper and code: 42); thesis robustness check over seeds'
+seed: 2
