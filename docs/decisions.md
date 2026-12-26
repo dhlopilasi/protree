@@ -299,6 +299,85 @@ Bf, C and MMD from them offline, exactly as for seed 42.
 **Not a deviation from the paper's parameters.** Seed 42 stays the reported baseline. Seeds 1 and 2 are only used to
 check whether the comparison between variants is stable.
 
+### Results of seeds_v1 (2026-12-26)
+
+**Runs.** 72 run JSONs: 2 seeds × 3 RaceCP configs × 12 streams.
+- All ran on Google Colab, river 0.22.0, at commit `10d14ae`.
+- `code_version` is `protree=0cebe2e22f84;runner=64c58906a4ec` on every run.
+- The four notebook runs (SEED, SESSION) ran one after another, because Colab free allows one runtime.
+
+**Checks passed on all 72 runs.**
+- The config hash equals the local config, and `random_seed` equals the config's seed.
+- Every trace the variants need is present, including `criticism5_trace`.
+- No PRI trace is identical between seeds 1, 2 and 42, so each seed is a new realisation of the streams.
+- The derivation reproduced the recorded alarms from the PRI trace on every run.
+
+**Incidents.** None changed a result: a lost stream was rerun from the start, and resume skipped finished streams.
+- (1, 1) stopped at its deadline before STAGGER1 and was resumed.
+- (1, 2) was interrupted by hand while Plane100 was running, because the user had to shut the machine down. Plane100
+  was rerun.
+- (2, 1): the runtime disconnected during STAGGER1 while the laptop slept. The next Run all timed out waiting for Drive
+  access at night. STAGGER1 was rerun after the user granted access.
+
+**Results.** TP/FN/FP use the paper's rule and are summed over the 12 streams. The time column is detection time as a
+percentage of base in the same runs (seed 42 / 1 / 2).
+- Seed 42 numbers are the crit_v1 derivations; Bf comes from crit_v2, whose alarms for every other variant are
+  identical to crit_v1.
+- Base detection time is 2 130–2 785 s per group. ARF learning takes 20 958–22 547 s per group and seed.
+
+| Group | Variant | seed 42 | seed 1 | seed 2 | Time vs base |
+|---|---|---|---|---|---|
+| Chunk 1000, γ 40 (paper 29/3/34) | base | 31/1/38 | 29/3/30 | 30/2/19 | 100 % |
+| | A-OR | 31/1/57 | 29/3/64 | 30/2/50 | 137–139 % |
+| | A-AND | 9/23/4 | 11/21/5 | 11/21/0 | 137–139 % |
+| | B | 13/19/23 | 13/19/39 | 12/20/31 | 79–81 % |
+| | Bn | 18/14/38 | 20/12/60 | 17/15/74 | 79–81 % |
+| | Bf | 17/15/24 | 15/17/26 | 15/17/10 | 79–83 % |
+| | C | 31/1/38 | 29/3/30 | 30/2/19 | 137–139 % |
+| | MMD | 18/14/24 | 17/15/33 | 18/14/26 | 79–81 % |
+| Chunk 3000, γ 13 (paper 30/2/2) | base | 31/1/7 | 30/2/9 | 29/3/0 | 100 % |
+| | A-OR | 31/1/13 | 30/2/17 | 29/3/6 | 136–139 % |
+| | A-AND | 11/21/1 | 11/21/1 | 11/21/0 | 136–139 % |
+| | B | 11/21/7 | 11/21/9 | 12/20/6 | 93–94 % |
+| | Bn | 18/14/12 | 17/15/15 | 17/15/17 | 93–94 % |
+| | Bf | 19/13/8 | 19/13/15 | 18/14/2 | 93–94 % |
+| | C | 31/1/7 | 30/2/9 | 29/3/0 | 136–139 % |
+| | MMD | 19/13/8 | 18/14/9 | 18/14/4 | 92–94 % |
+| 5 per class, G_KM, γ 40 (paper 30/2/8) | base | 30/2/22 | 30/2/16 | 30/2/16 | 100 % |
+| | A-OR | 30/2/31 | 30/2/23 | 30/2/23 | 130 % |
+| | A-AND | 20/12/0 | 19/13/0 | 18/14/0 | 130 % |
+| | B (= Bn) | 20/12/9 | 19/13/7 | 20/12/7 | 62 % |
+| | C | 30/2/22 | 30/2/16 | 30/2/16 | 130 % |
+| | MMD | 26/6/6 | 27/5/4 | 25/7/0 | 61–62 % |
+
+**Reading.**
+- **The seed-42 conclusion holds for seeds 1 and 2.** In every seed and group, no criticism variant detects more drifts
+  than base.
+- **Base is stable in TP, less so in FP.** TP is 29–31 of 32 in every seed and group. FP varies with the seed: 38, 30 and
+  19 in chunk 1000; 7, 9 and 0 in chunk 3000. A single-seed FP count against the paper should be read with that spread.
+- **A-OR** only adds FP. **A-AND** keeps few FP but misses about two thirds of the drifts.
+- **C** has base's alarms by construction. Its explanations cost 30–39 % more detection time.
+- **B** has the fewest TP in every seed: 12–13 (chunk 1000), 11–12 (chunk 3000) and 19–20 (5 per class).
+- **Bn** recovers TP over B, but adds many FP in chunk 1000 (60 and 74 for seeds 1 and 2).
+- **Bf** is close to MMD:
+  - chunk 3000, summed over seeds: Bf 56/40/25, MMD 55/41/21;
+  - chunk 1000: Bf 47/49/60, MMD 53/43/83 (Bf has fewer FP, but also fewer TP).
+- **MMD with 5 prototypes per class is the trade-off seen with seed 42, in every seed.** FP is 6, 4 and 0 against
+  22, 16 and 16 for base, and detection time is 62 % of base. It misses 3–5 more drifts (TP 25–27 against 30).
+- **Detection time ratios are stable across seeds**, within 2 percentage points per variant.
+- **Caveat.** Three seeds give a spread, not a significance test.
+
+**Conclusion.** On these streams the criticism witness is a weaker drift signal than PRI for all three seeds.
+Criticisms are best used to explain detected drifts (variant C). With a fixed number of prototypes per class, MMD offers
+fewer false alarms and lower detection cost in exchange for a few missed drifts.
+
+**Files.**
+- Raw runs: `results/runs/seeds_v1/crit_*_s{1,2}/`.
+- Derived groups: `results/runs/seeds_v1/<variant>_*_s{1,2}/`, made with `derive_criticism.py`.
+- Tables (paper rule): `results/seeds_v1/seed{1,2}/<group>/`.
+- The 72 raw runs are added to `experiments/registry.csv`. Their run_ids end in `_s1` or `_s2`, so they do not collide
+  with crit_v1.
+
 ## TP/FN/FP by the paper's definition, not the script's (2026-12-22)
 
 **Finding.** The paper (Sec. 6.2.1, p. 8) counts a TP when an alarm falls at t ∈ [t_d − 1.5·C, t_d + D + 1.5·C].

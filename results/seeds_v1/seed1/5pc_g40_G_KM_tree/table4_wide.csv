@@ -1,0 +1,61 @@
+﻿Algorithm,RACE-P,,,,RACE-P,,,,RACE-P,,,,RACE-P,,,,RACE-P,,,,RACE-P,,,,RACE-P,,,,RACE-P,,,,RACE-P,,,,RACE-P,,,,ADWIN,,,,,Page–Hinkley,,,,,,
+Prototype sel.,A-PETE,,,,A-PETE,,,,A-PETE,,,,G_KM,,,,G_KM,,,,G_KM,,,,G_KM,,,,G_KM,,,,G_KM,,,,G_KM,,,,n/a,,,,,n/a,,,,,,
+Chunk size,1000,,,,3000,,,,1000,,,,1000,,,,1000,,,,1000,,,,1000,,,,1000,,,,1000,,,,1000,,,,1000,,,,,1000,,,,,,
+No. prototypes,dynamic,,,,dynamic,,,,5 per class,,,,5 per class,,,,5 per class,,,,5 per class,,,,5 per class,,,,5 per class,,,,5 per class,,,,5 per class,,,,n/a,,,,,n/a,,,,,,
+Data stream,TP,FN,FP,Time [s]†,TP,FN,FP,Time [s]†,TP,FN,FP,Time [s]†,TP,FN,FP,Time [s]†,TP,FN,FP,Time [s]†,TP,FN,FP,Time [s]†,TP,FN,FP,Time [s]†,TP,FN,FP,Time [s]†,TP,FN,FP,Time [s]†,TP,FN,FP,Time [s]†,TP,FN,FP,δ,Time [s]†,TP,FN,FP,δ,λ,α,Time [s]†
+Mixed1,1,0,1,—,1,0,0,—,1,0,0,—,1,0,1,1961.5,1,0,2,2020.9,1,0,0,2020.9,1,0,1,1903.4,1,0,1,1903.4,1,0,1,2021.1,1,0,0,1902.8,1,0,1,.030,—,1,0,0,.005,3.0,.999,—
+Plane100,4,0,1,—,4,0,0,—,4,0,0,—,4,0,0,1716.7,4,0,0,1780.9,4,0,0,1780.9,4,0,0,1661.3,4,0,0,1661.3,4,0,0,1780.8,4,0,0,1660.6,3,1,0,.400,—,4,0,0,.010,.3,.997,—
+Plane1000,3,0,2,—,3,0,0,—,3,0,0,—,3,0,0,1722.1,3,0,0,1787.9,2,1,0,1787.9,2,1,0,1665.0,2,1,0,1665.0,3,0,0,1787.9,3,0,1,1664.4,3,1,0,.400,—,4,0,0,.010,.3,.997,—
+Plane5000,1,1,6,—,2,0,0,—,2,0,2,—,2,0,0,1697.1,2,0,0,1761.1,0,2,0,1761.1,0,2,0,1636.5,0,2,0,1636.5,2,0,0,1761.1,1,1,0,1635.8,2,0,0,.010,—,2,0,0,.050,2.0,.999,—
+Random Tree20,3,0,1,—,3,0,2,—,3,0,0,—,3,0,0,1723.5,3,0,4,1793.1,3,0,0,1793.1,3,0,4,1661.9,3,0,4,1661.9,3,0,0,1793.1,3,0,0,1661.2,2,1,1,.020,—,3,0,0,.200,.5,.997,—
+Random Tree500,3,0,0,—,3,0,0,—,3,0,0,—,3,0,8,1222.2,3,0,9,1266.2,3,0,0,1266.2,3,0,1,1178.8,3,0,1,1178.8,3,0,8,1266.2,3,0,0,1178.3,3,0,0,.800,—,3,0,0,.020,0.5,.999,—
+RBF1,3,0,7,—,3,0,0,—,3,0,1,—,3,0,0,4453.6,3,0,0,4588.0,1,2,0,4588.0,1,2,0,4201.6,1,2,0,4201.6,3,0,0,4588.2,3,0,2,4199.8,2,1,1,.010,—,3,0,0,.010,1.5,.999,—
+RBF3000,2,0,10,—,2,0,0,—,2,0,2,—,2,0,0,4814.3,2,0,1,4953.4,0,2,0,4953.4,0,2,1,4563.1,0,2,1,4563.1,2,0,0,4953.5,2,0,0,4561.2,2,0,2,.010,—,2,0,0,.020,4.0,.999,—
+SEA1,0,2,2,—,0,2,0,—,0,2,1,—,0,2,0,1892.5,0,2,0,1954.9,0,2,0,1954.9,0,2,0,1836.5,0,2,0,1836.5,0,2,0,1954.7,0,2,1,1835.7,1,1,1,.002,—,1,1,0,.002,.1,.995,—
+Sine1,4,0,4,—,4,0,0,—,4,0,2,—,4,0,7,1188.8,4,0,7,1234.2,2,2,0,1234.2,2,2,0,1141.4,2,2,0,1141.4,4,0,7,1234.1,4,0,0,1140.8,2,2,0,.300,—,4,0,0,.002,0.2,.999,—
+Sine500,3,0,0,—,3,0,0,—,3,0,0,—,3,0,0,1239.3,3,0,0,1287.1,1,2,0,1287.1,1,2,0,1188.8,1,2,0,1188.8,3,0,0,1287.1,1,2,0,1188.0,3,0,0,.300,—,3,0,0,.100,0.5,.999,—
+STAGGER1,2,0,0,—,2,0,0,—,2,0,0,—,2,0,0,1182.3,2,0,0,1212.8,2,0,0,1212.8,2,0,0,1130.1,2,0,0,1130.1,2,0,0,1212.9,2,0,0,1129.7,1,1,0,.800,—,2,0,0,.100,0.5,.999,—
+
+† Time [s]: total wall-clock time per stream (ARF learning + prototype selection + detection); — = not reported in the paper.
+"TP/FN/FP of our groups: the paper's definition (Sec. 6.2.1), an alarm at t detects the drift at t_d if t ∈ [t_d − 1.5·C, t_d + D + 1.5·C]."
+"base_5pc_g40_G_KM_tree_s1: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 10d14ae, grace 40, distance tree; np.in1d→np.isin compatibility fix."
+base_5pc_g40_G_KM_tree_s1 deviation: selector G_KM with n_prototypes=5: A-PETE has no fixed-count option (paper header says A-PETE)
+base_5pc_g40_G_KM_tree_s1 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)
+base_5pc_g40_G_KM_tree_s1 deviation: grace_period=40 from Fig. 4 (code default is 20)
+base_5pc_g40_G_KM_tree_s1 deviation: seed=1 for the stream generator and the ARF (paper and code: 42); thesis robustness check over seeds
+"critA_or_5pc_g40_G_KM_tree_s1: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 10d14ae, grace 40, distance tree; np.in1d→np.isin compatibility fix."
+critA_or_5pc_g40_G_KM_tree_s1 deviation: selector G_KM with n_prototypes=5: A-PETE has no fixed-count option (paper header says A-PETE)
+critA_or_5pc_g40_G_KM_tree_s1 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)
+critA_or_5pc_g40_G_KM_tree_s1 deviation: grace_period=40 from Fig. 4 (code default is 20)
+critA_or_5pc_g40_G_KM_tree_s1 deviation: variant A (thesis): alarm if PRI or the criticism witness exceeds its own mean + 3 std
+critA_or_5pc_g40_G_KM_tree_s1 deviation: seed=1 for the stream generator and the ARF (paper and code: 42); thesis robustness check over seeds
+"critA_and_5pc_g40_G_KM_tree_s1: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 10d14ae, grace 40, distance tree; np.in1d→np.isin compatibility fix."
+critA_and_5pc_g40_G_KM_tree_s1 deviation: selector G_KM with n_prototypes=5: A-PETE has no fixed-count option (paper header says A-PETE)
+critA_and_5pc_g40_G_KM_tree_s1 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)
+critA_and_5pc_g40_G_KM_tree_s1 deviation: grace_period=40 from Fig. 4 (code default is 20)
+critA_and_5pc_g40_G_KM_tree_s1 deviation: variant A (thesis): alarm if PRI and the criticism witness both exceed their mean + 3 std
+critA_and_5pc_g40_G_KM_tree_s1 deviation: seed=1 for the stream generator and the ARF (paper and code: 42); thesis robustness check over seeds
+"critB_5pc_g40_G_KM_tree_s1: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 10d14ae, grace 40, distance tree; np.in1d→np.isin compatibility fix."
+critB_5pc_g40_G_KM_tree_s1 deviation: selector G_KM with n_prototypes=5: A-PETE has no fixed-count option (paper header says A-PETE)
+critB_5pc_g40_G_KM_tree_s1 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)
+critB_5pc_g40_G_KM_tree_s1 deviation: grace_period=40 from Fig. 4 (code default is 20)
+critB_5pc_g40_G_KM_tree_s1 deviation: variant B (thesis): criticism witness instead of PRI
+critB_5pc_g40_G_KM_tree_s1 deviation: seed=1 for the stream generator and the ARF (paper and code: 42); thesis robustness check over seeds
+"critBn_5pc_g40_G_KM_tree_s1: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 10d14ae, grace 40, distance tree; np.in1d→np.isin compatibility fix."
+critBn_5pc_g40_G_KM_tree_s1 deviation: selector G_KM with n_prototypes=5: A-PETE has no fixed-count option (paper header says A-PETE)
+critBn_5pc_g40_G_KM_tree_s1 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)
+critBn_5pc_g40_G_KM_tree_s1 deviation: grace_period=40 from Fig. 4 (code default is 20)
+"critBn_5pc_g40_G_KM_tree_s1 deviation: variant Bn (thesis, post-hoc, designed after seeing crit_v1): criticism witness minus its linear fit on the previous block's prototype count (fit on the reference window only)"
+critBn_5pc_g40_G_KM_tree_s1 deviation: seed=1 for the stream generator and the ARF (paper and code: 42); thesis robustness check over seeds
+"critC_5pc_g40_G_KM_tree_s1: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 10d14ae, grace 40, distance tree; np.in1d→np.isin compatibility fix."
+critC_5pc_g40_G_KM_tree_s1 deviation: selector G_KM with n_prototypes=5: A-PETE has no fixed-count option (paper header says A-PETE)
+critC_5pc_g40_G_KM_tree_s1 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)
+critC_5pc_g40_G_KM_tree_s1 deviation: grace_period=40 from Fig. 4 (code default is 20)
+critC_5pc_g40_G_KM_tree_s1 deviation: variant C (thesis): PRI alarms; criticisms only explain the chunk
+critC_5pc_g40_G_KM_tree_s1 deviation: seed=1 for the stream generator and the ARF (paper and code: 42); thesis robustness check over seeds
+"critMMD_5pc_g40_G_KM_tree_s1: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 10d14ae, grace 40, distance tree; np.in1d→np.isin compatibility fix."
+critMMD_5pc_g40_G_KM_tree_s1 deviation: selector G_KM with n_prototypes=5: A-PETE has no fixed-count option (paper header says A-PETE)
+critMMD_5pc_g40_G_KM_tree_s1 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)
+critMMD_5pc_g40_G_KM_tree_s1 deviation: grace_period=40 from Fig. 4 (code default is 20)
+critMMD_5pc_g40_G_KM_tree_s1 deviation: ablation of B (thesis): MMD between the chunk and the previous prototypes instead of PRI
+critMMD_5pc_g40_G_KM_tree_s1 deviation: seed=1 for the stream generator and the ARF (paper and code: 42); thesis robustness check over seeds
