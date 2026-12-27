@@ -198,6 +198,9 @@ class RaceCP(RaceP):
     - ``mmd_value``: weighted over classes, MMD^2 between the current chunk and the previous prototypes;
     - ``criticisms``: the current chunk's criticisms against its own prototypes (the explanation shown with the
       prototypes), as indices into the chunk, per class. One criticism per prototype of the class (at least one);
+    - ``change_criticisms``: the criticisms behind ``criticism_value`` (the current chunk against the previous
+      prototypes), as indices into the chunk, per class; empty on the first chunk. Recorded so that an explanation
+      aimed at the change can be evaluated (added after the explanation-quality check of variant C, 2026-12-27);
     - ``part_timings``: seconds spent in each part, so each way of using criticisms can be timed on its own.
 
     Thresholds for the side measures are applied offline from the recorded traces (same rule as RACE-P)."""
@@ -212,6 +215,7 @@ class RaceCP(RaceP):
         self.criticism5_value: float | None = None
         self.mmd_value: float | None = None
         self.criticisms: dict[int | str, list[int]] = {}
+        self.change_criticisms: dict[int | str, list[int]] = {}
         self.part_timings: dict[str, float] = {}
 
     def _find_prototypes(self) -> None:
@@ -240,6 +244,7 @@ class RaceCP(RaceP):
 
         self.part_timings = {}
         self.criticism_value = self.criticism5_value = self.mmd_value = None
+        self.change_criticisms = {}
         super().update(x, y)
         timings = self.part_timings
 
@@ -256,17 +261,19 @@ class RaceCP(RaceP):
             w = witness(leaves[idx], leaves[idx], p)
             return w, select_criticisms(leaves[idx], w, max(1, len(p)) if m is None else m)
 
-        def criticism_measure(protos: dict, m: int | None = None) -> float:
+        def criticism_measure(protos: dict, m: int | None = None, keep: dict | None = None) -> float:
             value = 0.0
             for cls, idx in classes.items():
                 w, chosen = criticise(protos, cls, m)
                 value += len(idx) / len(labels) * (float(np.mean(np.abs(w[chosen]))) if chosen else 0.0)
+                if keep is not None:
+                    keep[cls] = [int(idx[i]) for i in chosen]
             return value
 
         if self._iter_counter >= 2:  # a previous chunk, hence previous prototypes, exists (as for PRI)
             t0 = perf_counter()
             previous = self._prototype_leaves(self.prototypes[0], n_trees)
-            self.criticism_value = criticism_measure(previous)
+            self.criticism_value = criticism_measure(previous, keep=self.change_criticisms)
             timings["criticism_s"] = perf_counter() - t0
 
             t0 = perf_counter()

@@ -51,6 +51,18 @@ class RaceCPTests(unittest.TestCase):
                 self.assertTrue(all(0 <= i < 100 for i in idx))
                 self.assertEqual(len(set(idx)), len(idx))
 
+    def test_change_criticisms_against_previous_prototypes(self):
+        cc = self.crit["change_criticisms"]
+        self.assertEqual(len(cc), self.crit["n_blocks"])
+        self.assertEqual(cc[0], {})  # no previous prototypes yet
+        for block, own in zip(cc[1:], self.crit["criticisms"][1:]):
+            self.assertEqual(set(block), set(own))  # one entry per class of the block
+            for idx in block.values():
+                self.assertTrue(idx)
+                self.assertTrue(all(0 <= i < 100 for i in idx))
+                self.assertEqual(len(set(idx)), len(idx))
+        self.assertNotIn("change_criticisms", self.plain)
+
     def test_part_timings(self):
         t = self.crit["block_timings"]
         self.assertEqual(set(t[5]["parts"]), PARTS)

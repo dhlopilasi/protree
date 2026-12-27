@@ -1,0 +1,25 @@
+# Batch configs_v1 (2026-12-27): RACE-P + criticism on settings outside the paper, to see how results change with the
+# setting (thesis, supplementary; requested by the user). Seed 42. RaceCP also records change_criticisms (criticisms of the
+# chunk against the previous prototypes) for the explanation-quality check. Environment: Google Colab.
+# Chunk size 2000 with gamma 20: the reference window (blocks gamma/2..gamma-1) covers samples 20000-40000, as gamma 40 does
+# for chunk 1000, so only the chunk size changes.
+name: crit_2000_g20_tree_a0.05
+role: criticism
+pairs_with: paper_racep_apete_1000_dynamic
+algorithm: RACE-P
+prototype_sel: A-PETE
+chunk_size: 2000
+n_prototypes: dynamic
+explainer: APete
+kw_args: alpha=0.05
+grace_period: 20
+distance: tree
+n_trees: 100
+measure: prototype_reassignment_impact
+strategy: total
+streams: all
+deviations:
+- 'chunk_size=2000: not in the paper (1000 and 3000); supplementary setting, compared with the paper only as a reference'
+- 'grace_period=20: same reference samples (20000-40000) as gamma 40 at chunk 1000'
+- distance=tree passed to RaceP (the paper script accepts --distance but does not
+  forward it)

@@ -1,0 +1,25 @@
+# Batch configs_v1 (2026-12-27): RACE-P + criticism on settings outside the paper, to see how results change with the
+# setting (thesis, supplementary; requested by the user). Seed 42. RaceCP also records change_criticisms (criticisms of the
+# chunk against the previous prototypes) for the explanation-quality check. Environment: Google Colab.
+# Fixed 10 prototypes per class (G_KM), otherwise as crit_5pc_g40_G_KM_tree: does a larger fixed explanation change
+# detection and the criticism signals (prototype-count question, 2026-12-27)?
+name: crit_10pc_g40_G_KM_tree
+role: criticism
+pairs_with: paper_racep_apete_1000_5pc
+algorithm: RACE-P
+prototype_sel: G_KM
+chunk_size: 1000
+n_prototypes: 10 per class
+explainer: G_KM
+kw_args: n_prototypes=10
+grace_period: 40
+distance: tree
+n_trees: 100
+measure: prototype_reassignment_impact
+strategy: total
+streams: all
+deviations:
+- 'selector G_KM with n_prototypes=10: not in the paper (its fixed setting is 5 per class); supplementary setting'
+- distance=tree passed to RaceP (the paper script accepts --distance but does not
+  forward it)
+- grace_period=40 from Fig. 4 (code default is 20)

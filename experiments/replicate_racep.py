@@ -146,6 +146,7 @@ class _Track:
         self.criticism5_trace: list[float | None] = []
         self.mmd_trace: list[float | None] = []
         self.criticisms: list[dict[str, list[int]]] = []
+        self.change_criticisms: list[dict[str, list[int]]] = []
 
     @property
     def done(self) -> bool:
@@ -169,6 +170,7 @@ class _Track:
             self.criticism5_trace.append(d.criticism5_value)
             self.mmd_trace.append(d.mmd_value)
             self.criticisms.append({str(k): v for k, v in d.criticisms.items()})
+            self.change_criticisms.append({str(k): v for k, v in d.change_criticisms.items()})
         value = self.detector.metric_value
         self.metric_trace.append(None if value is None else float(value))
         self.n_prototypes_trace.append(sum(len(p) for p in self.detector.prototypes[1].values()))
@@ -261,7 +263,8 @@ def _result(stream: str, ds, track: _Track, n_trees: int, wall_s: float, n_shari
         "metric_trace": track.metric_trace,
         "n_prototypes_trace": track.n_prototypes_trace,
         "block_timings": track.timings,
-        **({"criticism_trace": track.criticism_trace, "criticism5_trace": track.criticism5_trace, "mmd_trace": track.mmd_trace, "criticisms": track.criticisms}
+        **({"criticism_trace": track.criticism_trace, "criticism5_trace": track.criticism5_trace, "mmd_trace": track.mmd_trace, "criticisms": track.criticisms,
+            "change_criticisms": track.change_criticisms}
            if s.criticism else {}),
     }
 

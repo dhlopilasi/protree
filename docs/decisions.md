@@ -378,6 +378,125 @@ fewer false alarms and lower detection cost in exchange for a few missed drifts.
 - The 72 raw runs are added to `experiments/registry.csv`. Their run_ids end in `_s1` or `_s2`, so they do not collide
   with crit_v1.
 
+> **Update (2026-12-27).** "Criticisms are best used to explain detected drifts" above is about cost and alarms only.
+> The explanation-quality check below finds that C's criticisms do not point at what changed.
+
+## Explanation quality of variant C (2026-12-27)
+
+**Question.** At an alarm, C shows the chunk's prototypes and criticisms. Do those criticisms point at what changed?
+
+**Method** (`experiments/explain_quality.py`, offline, no ARF):
+- **Regenerated streams.** The streams are regenerated from their seed. The generators use the global numpy RNG and
+  river's own RNGs, and the detector never touches the global numpy RNG (G_KM fixes `random_state`).
+- **Regeneration check.** Every recorded criticism index (block, class) must have the regenerated label of its class:
+  72 969 criticisms over 108 runs (3 settings × 3 seeds × 12 streams), **0 mismatches**.
+- **Targets.** Two "what changed" targets per sample:
+  - **region:** after the drift start, and the old and new concepts give different labels. It is computed for Sine,
+    Plane and Stagger from the generator's concept before and after each drift. On the label-flip streams (RandomTree,
+    Rbf, Mixed) every post-drift point changed. SEA has no drift (see "SEA1 contains no drift"), so it has no region.
+  - **surprise:** the label differs from the majority of the 10 nearest neighbours in the previous chunk. This target
+    is model-free.
+- **Baseline.** Each criticism set is compared with a random draw of the same number of points per class from the
+  same chunk. We report lift = observed / expected hits and z = (observed − expected) / sd.
+- **Blocks scored.**
+  - **tp:** chunks whose alarm matches a drift (paper rule). These are where C shows an explanation.
+  - **ctrl:** stable chunks 2–5 chunks before each drift, scored against that drift's region.
+
+**Results** (all criticisms, pooled over seeds 42, 1 and 2; files in `results/explain_quality/`):
+
+| Setting | tp region | tp surprise | ctrl region | ctrl surprise |
+|---|---|---|---|---|
+| Chunk 1000, γ 40 | 0.99 (z −0.5, 163 blocks) | 1.04 (z +1.5) | 1.00 (z +0.1) | 1.34 (z +5.6) |
+| Chunk 3000, γ 13 | 0.99 (z −0.7, 150 blocks) | 1.04 (z +1.2) | 1.01 (z +1.3) | 1.00 (z −0.0) |
+| 5 per class, G_KM | 1.06 (z +4.9, 194 blocks) | 1.12 (z +5.5) | 1.01 (z +1.0) | 1.32 (z +9.1) |
+
+- **Per seed.** No seed differs. tp lift is 0.94–1.08 for chunks 1000 and 3000 and 1.03–1.21 for 5 per class.
+- **Per stream.** The only clear tp effects for region are with 5 per class: Plane1000 1.24 (z +3.0), Plane5000 1.28
+  (z +3.5) and Sine500 1.23 (z +4.3). For Sine500 the control has the same lift (1.17, z +4.0), so the criticisms are
+  drawn to that region whether or not it changed.
+- **Stable chunks.** On Sine1 and Sine500, criticisms pick surprising points 6–8 times more often than chance. After a
+  drift this falls to 1.0–1.8 because most points become surprising.
+- **First criticism per class.** In stable chunks the first criticism is less surprising than chance (lift 0.32–0.87).
+  The largest |witness| lies in a dense region that the prototypes under-cover, not at an odd point.
+
+**Reading.**
+- **C's criticisms describe the current chunk, not the change.** By construction they are criticisms against the
+  chunk's own prototypes. In alarm chunks they hit changed points no more often than a random draw (A-PETE settings),
+  or only slightly more often (5 per class, about +6 %).
+- **What they do pick up** is atypical points (boundary or noise), mainly in stable chunks.
+- So C is a description of the new data that comes with PRI's alarm. It is not evidence about what drifted.
+
+**Follow-up (post-hoc, designed after seeing these results).** RaceCP now also records `change_criticisms`: the
+criticisms of the chunk against the **previous** chunk's prototypes, i.e. the points behind B's measure. They cost
+nothing extra: B already selects them, and the indices were discarded before. Batch configs_v1 records them, so this
+change-oriented explanation can be scored the same way (`explain_quality.py --field change_criticisms`).
+
+## Offline sweep of γ and k over the recorded traces (2026-12-27)
+
+**Question.** How do base and the criticism signals change with the grace period γ and the threshold k (mean + k·std)?
+The paper fixes γ (Fig. 4) and the code fixes k = 3.
+
+**Method.** `experiments/sweep_offline.py` re-applies RaceP's rule to the recorded traces. Neither γ nor k changes the
+traced values. It covers 9 raw RaceCP sets (3 settings × seeds 42, 1, 2), with:
+- γ ∈ {10, 20, 30, 40, 50, 60} for chunk 1000 and 5 per class, {4, 7, 10, 13, 17, 20} for chunk 3000;
+- k ∈ {2, 2.5, 3, 3.5, 4, 5, 6, 8};
+- the paper's matching rule.
+
+At γ 40 / 13 and k 3 it reproduces every TP/FN/FP of the seeds_v1 table. Output: `results/sweep_offline/sweep.csv`.
+
+**Trends** (TP/FP summed over 3 seeds, 96 drifts):
+- **γ.** FP falls as γ grows (chunk 1000 base, k 3: 297, 138, 122, 87 FP at γ 10, 20, 30, 40). TP collapses once
+  testing starts after the first drifts: γ 50 at chunk 1000 starts at sample 50 000, which gives TP 58, and γ 60 gives
+  TP 31. γ 17 at chunk 3000 likewise gives TP 45. So the paper's γ 40 (and γ 13 for chunk 3000) is close to the largest
+  γ that still sees every drift.
+- **k.** Base's TP hardly moves with k (γ 40, chunk 1000: 91 at k 2, 85 at k 5, 73 at k 8), while FP falls
+  167 → 36 → 20. The criticism signals lose TP quickly as k grows (B 46 → 24 → 13). So PRI's drift peaks stand far
+  above its noise, while the criticism peaks do not.
+- **Best TP per FP budget**, each signal at its own best (γ, k) over the grid (oracle: chosen on these streams, so an
+  upper bound):
+
+| Setting | Signal | FP ≤ 0 | FP ≤ 5 | FP ≤ 10 | FP ≤ 20 |
+|---|---|---|---|---|---|
+| Chunk 1000 | base | 37 | 43 | 43 | 74 |
+| | A-AND / Bf / MMD | 18 / 22 / – | 25 / 32 / – | 31 / 36 / – | 34 / 39 / 12 |
+| Chunk 3000 | base | 22 | 84 | 87 | 90 |
+| | A-AND / Bf / MMD | 20 / 7 / – | 42 / 9 / 5 | 45 / 38 / 27 | 47 / 52 / 48 |
+| 5 per class | base | 41 | 90 | 90 | 90 |
+| | A-AND / B / MMD | **65** / 43 / 53 | 70 / 54 / 71 | 74 / 56 / 78 | 74 / 56 / 78 |
+
+**Reading.**
+- Once base's threshold is also tuned, base reaches more TP than every criticism signal at every FP budget.
+- The single exception is FP = 0 with 5 per class, where A-AND (PRI and criticism must both fire) keeps 65 TP against
+  41 for base.
+- MMD's lead over base with 5 per class at k 3 (seeds_v1) comes from base's k 3 being loose there. With γ 40 and k 6,
+  base gets 87/9.
+- **Caveat.** These are in-sample choices of γ and k on the evaluation streams. They show trends, not deployable
+  settings.
+
+## Batch configs_v1: settings outside the paper (2026-12-27, Colab)
+
+**Why.** The user asked how the results change with the setting. These settings are supplementary: none is in the
+paper. They are compared with the paper only as a reference.
+
+**Configs.** Five configs, seed 42, all RaceCP, so every variant is derived offline:
+
+| Config | Change | Purpose |
+|---|---|---|
+| `crit_1000_g40_tree_a0.05_cc` | none (same config_hash as `crit_1000_g40_tree_a0.05`) | records `change_criticisms` for the main setting; repeatability check (PRI and alarms must equal crit_v1/v2) |
+| `crit_500_g80_tree_a0.05` | chunk 500, γ 80 | smaller chunk, same reference samples (20 000–40 000) |
+| `crit_2000_g20_tree_a0.05` | chunk 2000, γ 20 | larger chunk, same reference samples |
+| `crit_10pc_g40_G_KM_tree` | G_KM 10 per class | prototype-count question |
+| `crit_20pc_g40_G_KM_tree` | G_KM 20 per class | prototype-count question |
+
+**Feasibility checks.**
+- **Class sizes.** The smallest class in any chunk of 1000 is 38 points (RandomTree500, seed 42), so 20 per class is
+  feasible. G_KM fails when a class has fewer points than prototypes, as seen with block 100 in a unit test.
+- **Cost.** PRI cost grows with the prototype count: unit-size timing gives 0.43 s, 1.0 s and 3.2 s for 5, 10 and 20
+  per class. The batch is estimated at about 14 h, split over 3 sessions of about 5 h each in
+  `notebooks/colab_runner.ipynb`.
+
+**Results.** Pending.
+
 ## TP/FN/FP by the paper's definition, not the script's (2026-12-22)
 
 **Finding.** The paper (Sec. 6.2.1, p. 8) counts a TP when an alarm falls at t ∈ [t_d − 1.5·C, t_d + D + 1.5·C].
