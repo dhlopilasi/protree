@@ -15,7 +15,7 @@ from pathlib import Path
 
 import yaml
 
-from streams import STREAMS
+from streams import ALL_STREAMS, STREAMS
 
 ROLES = ("reproduced", "criticism")
 DISTANCES = ("original", "l2", "tree")
@@ -58,9 +58,9 @@ def load_config(path: str | Path) -> RunConfig:
 
     streams = raw.get("streams", "all")
     streams = tuple(STREAMS) if streams in (None, "all") else tuple(str(s) for s in streams)
-    bad = [s for s in streams if s not in STREAMS]
+    bad = [s for s in streams if s not in ALL_STREAMS]
     if bad:
-        raise ValueError(f"{path.name}: unknown stream(s) {bad}; allowed: {STREAMS}")
+        raise ValueError(f"{path.name}: unknown stream(s) {bad}; allowed: {ALL_STREAMS}")
     if raw["role"] not in ROLES:
         raise ValueError(f"{path.name}: role must be one of {ROLES}, got {raw['role']!r}")
     if raw["distance"] not in DISTANCES:

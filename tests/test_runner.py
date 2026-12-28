@@ -61,11 +61,14 @@ class TraceTests(unittest.TestCase):
 class RunnerTests(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
-        self.calls = []
+        self.calls, self.kwargs, self.stop_mid_stream = [], [], False
         self._orig = run_all.run_many
 
-        def fake(stream, settings, n_trees, seed=42):
+        def fake(stream, settings, n_trees, seed=42, **kw):
             self.calls.append((stream, [(s.block_size, s.grace_period, s.distance) for s in settings]))
+            self.kwargs.append(kw)
+            if self.stop_mid_stream:
+                return None
             return [{"stream": stream, "TP": 1, "FN": 0, "FP": 0, "time_total_s": 1.0, "time_wall_s": 2.0,
                      "alarms": [5000], "distance_setting": s.distance} for s in settings]
 
@@ -163,6 +166,22 @@ class RunnerTests(unittest.TestCase):
         # mixed1 took 1 s, so plane100 fits in 10 minutes even though the default estimate would not
         self.assertEqual(self._main_deadline(10), 0)
         self.assertEqual([c[0] for c in self.calls], ["plane100"])
+
+    def test_streams_run_with_a_checkpoint_per_stream_and_config_set(self):
+        self._main()
+        ckpts = [kw["checkpoint"] for kw in self.kwargs]
+        self.assertEqual([c.parent for c in ckpts], [self.tmp / "_checkpoints"] * 2)
+        self.assertTrue(ckpts[0].name.startswith("mixed1__") and ckpts[1].name.startswith("plane100__"))
+        self.assertFalse(self.kwargs[0]["should_stop"]())  # no deadline: never stops mid-stream
+
+    def test_stop_mid_stream_at_deadline_returns_exit_3_and_stores_nothing(self):
+        self.stop_mid_stream = True
+        self.assertEqual(self._main_deadline(run_all.DEFAULT_STREAM_MINUTES + 5), run_all.EXIT_TIME_UP)
+        self.assertEqual([c[0] for c in self.calls], ["mixed1"])
+        self.assertFalse(self.kwargs[0]["should_stop"]())  # deadline still ahead
+        base = self.tmp / "probe_tree_distance_1000_g40"
+        s = json.loads((base / "status.json").read_text(encoding="utf-8"))
+        self.assertEqual((s["done"], s["remaining"]), ([], ["mixed1", "plane100"]))
 
     def test_max_minutes_budget_returns_exit_3(self):
         rc = run_all.main(["--config", str(PROBE), "--out", str(self.tmp), "--max_minutes", "1e-9"])

@@ -179,7 +179,9 @@ class G_KM(IExplainer):
 
     def _find_single_class_prototypes(self, matrix: np.ndarray) -> list[int]:
         prototypes = []
-        for _ in range(self.n_prototypes):
+        # A class with fewer points than n_prototypes (rare classes of real streams) gets all its points; the
+        # original loop failed there (argmin of an empty sequence). Classes with >= n_prototypes points: unchanged.
+        for _ in range(min(self.n_prototypes, matrix.shape[0])):
             prototypes.append(
                 self._find_classwise_prototype(matrix, prototypes)
             )

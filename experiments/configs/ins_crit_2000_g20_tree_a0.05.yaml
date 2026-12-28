@@ -1,0 +1,27 @@
+# Batch insects_v1 (2026-12-29): the configs_v1 setting of crit_2000_g20_tree_a0.05 on INSECTS abrupt (imbalanced), to check
+# the configs_v1 trends on real data with known drifts (requested by the user). Seed 42. Environment: Google Colab.
+name: ins_crit_2000_g20_tree_a0.05
+role: criticism
+pairs_with: paper_racep_apete_1000_dynamic
+algorithm: RACE-P
+prototype_sel: A-PETE
+chunk_size: 2000
+n_prototypes: dynamic
+explainer: APete
+kw_args: alpha=0.05
+grace_period: 20
+distance: tree
+n_trees: 100
+measure: prototype_reassignment_impact
+strategy: total
+streams:
+- insects_abrupt_imbalanced
+deviations:
+- 'stream INSECTS abrupt (imbalanced) (Souza et al. 2020): real data outside the paper,
+  355,275 rows, 33 features, 6 classes, 5 abrupt drifts; features and labels used
+  as in the file'
+- 'chunk_size=2000: not in the paper (1000 and 3000); supplementary setting, compared
+  with the paper only as a reference'
+- 'grace_period=20: same reference samples (20000-40000) as gamma 40 at chunk 1000'
+- distance=tree passed to RaceP (the paper script accepts --distance but does not
+  forward it)

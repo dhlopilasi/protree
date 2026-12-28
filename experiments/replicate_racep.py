@@ -21,17 +21,22 @@ Run the original script on the same stream to check equivalence:
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import gc
 import importlib.metadata
 import json
 import math
+import os
+import pickle
 import platform
+import random
 import subprocess
 import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
 
+import numpy as np
 from river import forest
 
 from config import parse_kw_args
@@ -41,6 +46,22 @@ from protree.explainers import Explainer
 from protree.meta import RANDOM_SEED
 
 N_SAMPLES = 100_000  # same as the original script: while i * block_size < 100000
+
+
+def make_stream(stream: str, seed: int, insects_path: Path | None = None):
+    """A paper stream from its generator, or a real stream outside the paper (INSECTS, read from its CSV)."""
+    import insects
+    if stream == insects.NAME:
+        return insects.InsectsStream(insects_path)
+    return NamedStreamGeneratorFactory.create(name=stream, seed=seed)
+
+
+def track_samples(stream_len: int | None, block_size: int) -> int:
+    """Samples a detector reads: N_SAMPLES for the endless generators (the last block may run past it, as in
+    the original loop); for a finite stream, its whole blocks only, so a partial last block is never awaited."""
+    if stream_len is None:
+        return N_SAMPLES
+    return (stream_len // block_size) * block_size
 
 
 _parse_kw = parse_kw_args  # same parsing as scripts/experiment-detect-drift.py
@@ -132,8 +153,9 @@ class Setting:
 class _Track:
     """One detector fed from the shared stream: its current block, outputs and own timings."""
 
-    def __init__(self, setting: Setting, model) -> None:
+    def __init__(self, setting: Setting, model, n_samples: int = N_SAMPLES) -> None:
         self.s = setting
+        self.n_samples = n_samples
         self.detector = build_detector(model, setting.explainer, _parse_kw(setting.kw_args), setting.measure,
                                        setting.strategy, setting.grace_period, setting.distance, setting.criticism)
         self.block: list = []
@@ -150,7 +172,7 @@ class _Track:
 
     @property
     def done(self) -> bool:
-        return len(self.timings) * self.s.block_size >= N_SAMPLES  # original loop: while i * block_size < 100000
+        return len(self.timings) * self.s.block_size >= self.n_samples  # original loop: while i * block_size < 100000
 
     def feed(self, samples: list, learn_s: float) -> None:
         self.block.extend(samples)
@@ -179,22 +201,66 @@ class _Track:
         self.block, self.block_learn_s = [], 0.0
 
 
-def run_many(stream: str, settings: list[Setting], n_trees: int, seed: int = RANDOM_SEED) -> list[dict]:
+def _save_checkpoint(path: Path, state: dict) -> None:
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    with open(tmp, "wb") as fh:
+        pickle.dump(state, fh, protocol=pickle.HIGHEST_PROTOCOL)
+    os.replace(tmp, path)  # atomic: a disconnect mid-write leaves the previous checkpoint
+
+
+def _load_checkpoint(path: Path | None, key: dict) -> dict | None:
+    if path is None or not path.exists():
+        return None
+    try:
+        with open(path, "rb") as fh:
+            state = pickle.load(fh)
+    except Exception:  # noqa: BLE001 - unreadable checkpoint: start the stream again
+        return None
+    return state if state.get("key") == key else None
+
+
+def run_many(stream: str, settings: list[Setting], n_trees: int, seed: int = RANDOM_SEED,
+             insects_path: Path | None = None, checkpoint: Path | None = None,
+             checkpoint_every_s: float = 1800.0, should_stop=None) -> list[dict] | None:
     """Run every setting on one stream with a single ARF learning pass.
 
     The detectors only read the model (RaceP leaves it unchanged), so each one gets exactly what it would get
     alone; tests/test_shared_learning.py checks this. Learning time is measured once and counted in full for
-    every setting; detection time is measured per setting."""
-    ds = NamedStreamGeneratorFactory.create(name=stream, seed=seed)
-    # Identical configuration to scripts/experiment-detect-drift.py (seed: the paper's 42 unless a config sets it)
-    model = forest.ARFClassifier(seed=seed, n_models=n_trees, leaf_prediction="nba",
-                                 grace_period=20, delta=0.1)
-    tracks = [_Track(s, model) for s in settings]
+    every setting; detection time is measured per setting.
+
+    checkpoint: a file where the state (ARF, detectors, stream position, RNG states) is saved every
+    checkpoint_every_s seconds, so a stream longer than a Colab session (INSECTS) resumes where it stopped; a
+    resumed run equals an uninterrupted one (tests/test_stream_checkpoint.py). should_stop() is asked after each
+    step; when it returns True the state is saved and None is returned (rerun to resume)."""
+    key = {"stream": stream, "settings": [dataclasses.asdict(s) for s in settings], "n_trees": n_trees, "seed": seed}
+    ds = make_stream(stream, seed, insects_path)
+    stream_len = len(ds) if hasattr(ds, "__len__") else None
+    state = _load_checkpoint(checkpoint, key)
+    if state is None:
+        # Identical configuration to scripts/experiment-detect-drift.py (seed: the paper's 42 unless a config sets it)
+        model = forest.ARFClassifier(seed=seed, n_models=n_trees, leaf_prediction="nba",
+                                     grace_period=20, delta=0.1)
+        state = {"key": key, "model": model, "consumed": 0, "wall_s": 0.0, "resumed": 0,
+                 "tracks": [_Track(s, model, track_samples(stream_len, s.block_size)) for s in settings]}
+    else:
+        ds.take(state["consumed"])  # same samples again (generators are deterministic); then the saved RNG states
+        np.random.set_state(state["np_random"])
+        random.setstate(state["py_random"])
+        state["resumed"] += 1
+    model, tracks = state["model"], state["tracks"]
     step = math.gcd(*(s.block_size for s in settings))
 
-    t_wall = time.perf_counter()
+    t_wall = last_save = time.perf_counter()
+    wall_before = state["wall_s"]
+
+    def save() -> None:
+        state.update(wall_s=wall_before + time.perf_counter() - t_wall, np_random=np.random.get_state(),
+                     py_random=random.getstate())
+        _save_checkpoint(checkpoint, state)
+
     while active := [t for t in tracks if not t.done]:
         samples = ds.take(step)
+        state["consumed"] += len(samples)
         t0 = time.perf_counter()
         for x, y in samples:
             model.learn_one(x, y)
@@ -202,8 +268,19 @@ def run_many(stream: str, settings: list[Setting], n_trees: int, seed: int = RAN
         for track in active:
             track.feed(samples, learn_s)
         gc.collect()
-    wall_s = time.perf_counter() - t_wall
-    return [_result(stream, ds, t, n_trees, wall_s, len(settings), seed) for t in tracks]
+        if checkpoint is not None and should_stop is not None and should_stop():
+            save()
+            return None
+        if checkpoint is not None and time.perf_counter() - last_save >= checkpoint_every_s:
+            save()
+            last_save = time.perf_counter()
+    wall_s = wall_before + time.perf_counter() - t_wall
+    if checkpoint is not None and checkpoint.exists():
+        checkpoint.unlink()
+    results = [_result(stream, ds, t, n_trees, wall_s, len(settings), seed) for t in tracks]
+    for r in results:
+        r["resumed_from_checkpoint"] = state["resumed"]
+    return results
 
 
 def _result(stream: str, ds, track: _Track, n_trees: int, wall_s: float, n_sharing: int, seed: int) -> dict:
@@ -243,7 +320,7 @@ def _result(stream: str, ds, track: _Track, n_trees: int, wall_s: float, n_shari
         "distance_setting": s.distance,
         "distance_effective": track.detector.distance,
         "random_seed": seed,
-        "n_samples": N_SAMPLES,
+        "n_samples": track.n_samples,
         "drift_positions": drift_positions,
         "drift_duration": D,
         "alarms": drift_alarms,

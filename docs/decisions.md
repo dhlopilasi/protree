@@ -576,6 +576,44 @@ Chunk 1000, 3000 and 5 per class are the earlier seed-42 runs (crit_v1/crit_v2):
 - `results/configs_v1/sweep_offline/`.
 - `results/configs_v1/explain_quality/{criticisms,change_criticisms}/`.
 
+## Batch insects_v1: the configs_v1 settings on INSECTS abrupt (2026-12-29, Colab)
+
+**Question.** Do the configs_v1 trends hold on real data with known drifts? On the 12 synthetic streams, criticism signals beat
+the reproduced baseline on both F1 and time only with G_KM 10–20 prototypes per class (B, Bf, MMD), and A-AND had the best F1
+but no time gain. The user asked to rerun the existing settings on another dataset and chose INSECTS.
+
+**Dataset.** INSECTS abrupt (imbalanced) (Souza, dos Reis, Maletzke, Batista 2020, *Data Min. Knowl. Discov.*, Table 2; USP
+Data Stream Repository, CC BY 4.0). Real optical-sensor data. 355,275 rows, 33 numeric features, 6 classes (labels 2, 3, 4, 5,
+11, 12), five abrupt drifts at 83859, 128651, 182320, 242883, 268380 (air temperature changes). Checked on the downloaded file:
+row count, columns and class shares per segment (the shares change at every change point). This is the only INSECTS variant
+whose drifts all lie after γ·C = 40,000 samples, the reference window of every setting. The balanced variants put their
+drifts before 40,000 or are shorter than 25,000 rows, and the incremental ones have no change points to score.
+The file is not committed. On Colab, `experiments/insects.py` downloads it from the repository's public Drive file and checks
+its sha256.
+
+**Settings.** The five configs_v1 settings, unchanged: chunk 1000 γ40, chunk 500 γ80 and chunk 2000 γ20 (A-PETE α 0.05,
+tree distance), and G_KM 10 and 20 per class (chunk 1000, γ40). They run as RaceCP; the variants are derived offline as for
+configs_v1. Configs: `experiments/configs/ins_crit_*.yaml`. Rows are read in file order. Features and labels are used as they
+are, like the original code's real streams. Only whole chunks are read (355 chunks of 1000).
+
+**Code changes** (both tested; earlier results are unaffected):
+- *G_KM on rare classes.* With 20 per class, a class with fewer than 20 points in a chunk made the original code fail (argmin of
+  an empty sequence). Class 4 has 0.5 % of one segment, about 5 points per chunk. Such a class now gets all its points as
+  prototypes. Classes with at least n points get the same prototypes as before (`tests/test_gkm_small_class.py`). No earlier
+  run had such a class, or it would have failed.
+- *Mid-stream checkpoint.* The stream is estimated at about 17 h on Colab, more than a free session. `run_many` now saves the
+  ARF, the detectors, the stream position and the RNG states every 30 min and at the session deadline
+  (`<out>/_checkpoints/`). Run all again to resume. A run stopped twice and resumed equals an uninterrupted one
+  (`tests/test_stream_checkpoint.py`). Runs record `resumed_from_checkpoint`.
+
+**Cost estimate.** A probe of four chunks on this machine (river 0.22.0) compared INSECTS with RBF1. Per chunk, INSECTS took
+about 2× the learning time and 2.2–2.5× the PRI time at 20 per class. Colab is about 2× slower than this machine, and the RBF1
+times on Colab come from configs_v1 (learning 3042 s; PRI at 20 per class 3183 s). From these: learning ≈ 6 h,
+PRI at 20 per class ≈ 7.5 h, at 10 per class ≈ 2 h, A-PETE settings < 1 h each. That is about 17 h in one session group with
+a shared ARF. This is a rough extrapolation from early chunks.
+
+**Results.** Pending.
+
 ## TP/FN/FP by the paper's definition, not the script's (2026-12-22)
 
 **Finding.** The paper (Sec. 6.2.1, p. 8) counts a TP when an alarm falls at t ∈ [t_d − 1.5·C, t_d + D + 1.5·C].

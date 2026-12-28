@@ -7,7 +7,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "experiments"))
 
-from streams import STREAMS  # noqa: E402
+from config import load_config  # noqa: E402
+from streams import ALL_STREAMS  # noqa: E402
 
 NB = ROOT / "notebooks" / "colab_runner.ipynb"
 CONFIGS = ROOT / "experiments" / "configs"
@@ -28,20 +29,35 @@ class ColabRunnerNotebookTests(unittest.TestCase):
         """Parallel sessions must never share a stream or an output folder."""
         ns = self._first_cell()
         streams = [s for part in ns["SESSIONS"].values() for s in part]
-        self.assertEqual(sorted(streams), sorted(STREAMS))
+        self.assertEqual(len(streams), len(set(streams)))
+        self.assertTrue(set(streams) <= set(ALL_STREAMS))
         self.assertEqual(ns["OUT"],
-                         f"/content/drive/MyDrive/racep_replication/configs_v1/s{ns['SESSION']}")
+                         f"/content/drive/MyDrive/racep_replication/{ns['BATCH']}/s{ns['SESSION']}")
 
-    def test_runs_the_configs_v1_batch(self):
-        # current batch configs_v1: RaceCP on settings outside the paper, seed 42 (2026-12-27)
+    def test_runs_the_insects_v1_batch(self):
+        # current batch insects_v1: the configs_v1 settings on INSECTS abrupt (imbalanced), seed 42 (2026-12-29)
         ns = self._first_cell()
-        self.assertEqual(ns["SEED"], 42)
-        expected = {"crit_1000_g40_tree_a0.05_cc", "crit_500_g80_tree_a0.05", "crit_2000_g20_tree_a0.05",
-                    "crit_10pc_g40_G_KM_tree", "crit_20pc_g40_G_KM_tree"}
+        self.assertEqual((ns["SEED"], ns["BATCH"]), (42, "insects_v1"))
+        self.assertEqual(ns["SESSIONS"], {1: ["insects_abrupt_imbalanced"]})
+        expected = {"ins_crit_1000_g40_tree_a0.05", "ins_crit_500_g80_tree_a0.05", "ins_crit_2000_g20_tree_a0.05",
+                    "ins_crit_10pc_g40_G_KM_tree", "ins_crit_20pc_g40_G_KM_tree"}
         self.assertEqual((len(ns["CONFIGS"]), set(ns["CONFIGS"])), (5, expected))
         for c in ns["CONFIGS"]:
-            self.assertTrue((CONFIGS / f"{c}.yaml").exists(), c)
-        self.assertEqual(set(ns["SESSIONS"]), {1, 2, 3})
+            cfg = load_config(CONFIGS / f"{c}.yaml")
+            self.assertEqual((cfg.streams, cfg.seed, cfg.role), (("insects_abrupt_imbalanced",), 42, "criticism"))
+            twin = load_config(CONFIGS / f"{c.removeprefix('ins_')}.yaml" if (CONFIGS / f"{c.removeprefix('ins_')}.yaml").exists()
+                               else CONFIGS / f"{c.removeprefix('ins_')}_cc.yaml")
+            for f in ("explainer", "kw_args", "chunk_size", "grace_period", "distance", "n_trees", "measure", "strategy"):
+                self.assertEqual(getattr(cfg, f), getattr(twin, f), (c, f))  # same settings as configs_v1
+
+    def test_insects_csv_fetched_on_colab_before_the_run(self):
+        cells = code_cells()
+        fetch = next(i for i, c in enumerate(cells) if "insects.fetch()" in c)
+        install = next(i for i, c in enumerate(cells) if "pip install" in c)
+        run = next(i for i, c in enumerate(cells) if "experiments/run_all.py" in c)
+        self.assertLess(install, fetch)
+        self.assertLess(fetch, run)
+        self.assertIn('os.environ["INSECTS_CSV"]', cells[fetch])
 
     def test_cell_order_mount_clone_install_run(self):
         cells = code_cells()

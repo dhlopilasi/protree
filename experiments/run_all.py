@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import hashlib
 import json
 import os
 import sys
@@ -28,7 +29,7 @@ from pathlib import Path
 from config import config_hash, load_config, params_hash
 from registry import append_run
 from replicate_racep import Setting, provenance, run_many
-from streams import STREAMS
+from streams import ALL_STREAMS
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -62,6 +63,14 @@ def write_summary(base: Path, runs: list[dict]) -> None:
     tmp = base / "summary.json.tmp"
     tmp.write_text(json.dumps(summary, indent=1, ensure_ascii=False), encoding="utf-8")
     os.replace(tmp, base / "summary.json")
+
+
+def checkpoint_file(out: Path, stream: str, configs: list[ConfigRun]) -> Path:
+    """One mid-stream checkpoint per stream and set of configs run together (parallel sessions never share one)."""
+    tag = hashlib.sha256(",".join(sorted(c.c_hash for c in configs)).encode()).hexdigest()[:12]
+    path = out / "_checkpoints" / f"{stream}__{tag}.pkl"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return path
 
 
 EXIT_TIME_UP = 3  # stopped for time: rerun (in a new session) to resume; queues should stop, not fail
@@ -133,8 +142,8 @@ def main(argv: list[str] | None = None) -> int:
                    help="Unix time by which to stop: a stream is not started unless the longest finished "
                         "stream (default %.0f min) still fits." % DEFAULT_STREAM_MINUTES)
     args = p.parse_args(argv)
-    if unknown := sorted(set(args.streams or ()) - set(STREAMS)):
-        p.error(f"unknown stream(s) {unknown}; allowed: {list(STREAMS)}")
+    if unknown := sorted(set(args.streams or ()) - set(ALL_STREAMS)):
+        p.error(f"unknown stream(s) {unknown}; allowed: {ALL_STREAMS}")
 
     configs = [ConfigRun(path, Path(args.out), args.streams) for path in args.config]
     if len({c.cfg.n_trees for c in configs}) != 1:
@@ -168,7 +177,13 @@ def main(argv: list[str] | None = None) -> int:
         for c in pending:
             c.write_status(stream)
         print(f"running: {stream} with {len(pending)} config(s) ...", flush=True)
-        results = run_many(stream, [c.setting() for c in pending], pending[0].cfg.n_trees, pending[0].cfg.seed)
+        results = run_many(stream, [c.setting() for c in pending], pending[0].cfg.n_trees, pending[0].cfg.seed,
+                           checkpoint=checkpoint_file(Path(args.out), stream, pending),
+                           should_stop=lambda: args.deadline is not None and time.time() > args.deadline)
+        if results is None:  # stopped mid-stream at the deadline; the checkpoint resumes it next session
+            print(f"deadline: {stream} saved to its checkpoint; rerun in a new session to resume", flush=True)
+            time_up = True
+            break
         for c, result in zip(pending, results):
             c.store(stream, result, command)
 

@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "experiments"))
 
-from streams import DISPLAY_LATEX, DISPLAY_PLAIN, N_DRIFTS, STREAMS  # noqa: E402
+from streams import ALL_STREAMS, DISPLAY_LATEX, DISPLAY_PLAIN, N_DRIFTS, STREAMS  # noqa: E402
 
 REF = ROOT / "docs" / "reference" / "paper_table4.csv"
 
@@ -31,8 +31,8 @@ class StreamCatalogTests(unittest.TestCase):
         self.assertEqual(DISPLAY_LATEX["stagger1"], "STAGGER$_1$")
         self.assertEqual(DISPLAY_PLAIN["plane100"], "Plane100")
         self.assertEqual(DISPLAY_PLAIN["random_tree20"], "Random Tree20")
-        self.assertEqual(set(DISPLAY_LATEX), set(STREAMS))
-        self.assertEqual(set(DISPLAY_PLAIN), set(STREAMS))
+        self.assertEqual(set(DISPLAY_LATEX), set(ALL_STREAMS))
+        self.assertEqual(set(DISPLAY_PLAIN), set(ALL_STREAMS))
 
     def test_n_drifts_match_generators(self):
         from protree.data.named_stream import NamedStreamGeneratorFactory

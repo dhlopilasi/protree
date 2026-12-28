@@ -14,7 +14,7 @@ from pathlib import Path
 
 from config import load_config, params_hash
 from matching import RULES, score
-from streams import N_DRIFTS, STREAMS
+from streams import ALL_STREAMS, N_DRIFTS, STREAMS
 
 PARAM_COLUMNS = ["delta", "lambda", "alpha"]
 REQUIRED_PROVENANCE = ("commit", "environment")
@@ -164,7 +164,7 @@ def load_run_group(runs_dir: Path, config_path: Path, match_rule: str = "code") 
             tp, fn, fp = score(d["alarms"], d["drift_positions"], d["drift_duration"], cfg.chunk_size, match_rule)
         cells[d["stream"]] = Cell(tp, fn, fp, d.get("time_total_s"), {},
                                   tuple(alarms) if alarms is not None else None)
-    cells = {s: cells[s] for s in STREAMS if s in cells}
+    cells = {s: cells[s] for s in ALL_STREAMS if s in cells}
 
     return Group(group_id=cfg.name, role=cfg.role, algorithm=cfg.algorithm, prototype_sel=cfg.prototype_sel,
                  chunk_size=str(cfg.chunk_size), n_prototypes=cfg.n_prototypes, param_names=[],
