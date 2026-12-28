@@ -1,0 +1,56 @@
+setting,label,variant,source,n_runs,TP,FN,FP,time_detect_s
+500_g80_tree_a0.05,"chunk 500, γ80",base,results/runs/configs_v1/base_500_g80_tree_a0.05,12,28,4,79,2299.2
+500_g80_tree_a0.05,"chunk 500, γ80",critA_or,results/runs/configs_v1/critA_or_500_g80_tree_a0.05,12,28,4,122,3078.8
+500_g80_tree_a0.05,"chunk 500, γ80",critA_and,results/runs/configs_v1/critA_and_500_g80_tree_a0.05,12,9,23,9,3078.8
+500_g80_tree_a0.05,"chunk 500, γ80",critB,results/runs/configs_v1/critB_500_g80_tree_a0.05,12,13,19,52,1546.7
+500_g80_tree_a0.05,"chunk 500, γ80",critBn,results/runs/configs_v1/critBn_500_g80_tree_a0.05,12,15,17,70,1546.7
+500_g80_tree_a0.05,"chunk 500, γ80",critBf,results/runs/configs_v1/critBf_500_g80_tree_a0.05,12,14,18,49,1549.7
+500_g80_tree_a0.05,"chunk 500, γ80",critC,results/runs/configs_v1/critC_500_g80_tree_a0.05,12,28,4,79,3079.2
+500_g80_tree_a0.05,"chunk 500, γ80",critMMD,results/runs/configs_v1/critMMD_500_g80_tree_a0.05,12,16,16,50,1542.1
+1000_g40_tree_a0.05,"chunk 1000, γ40",base,results/runs/base_1000_g40_tree_a0.05,12,31,1,38,2145.3
+1000_g40_tree_a0.05,"chunk 1000, γ40",critA_or,results/runs/critA_or_1000_g40_tree_a0.05,12,31,1,57,2972.1
+1000_g40_tree_a0.05,"chunk 1000, γ40",critA_and,results/runs/critA_and_1000_g40_tree_a0.05,12,9,23,4,2972.1
+1000_g40_tree_a0.05,"chunk 1000, γ40",critB,results/runs/critB_1000_g40_tree_a0.05,12,13,19,23,1745.5
+1000_g40_tree_a0.05,"chunk 1000, γ40",critBn,results/runs/critBn_1000_g40_tree_a0.05,12,18,14,38,1745.5
+1000_g40_tree_a0.05,"chunk 1000, γ40",critBf,results/runs/crit_v2/critBf_1000_g40_tree_a0.05,12,17,15,24,1409.3
+1000_g40_tree_a0.05,"chunk 1000, γ40",critC,results/runs/critC_1000_g40_tree_a0.05,12,31,1,38,2972.5
+1000_g40_tree_a0.05,"chunk 1000, γ40",critMMD,results/runs/critMMD_1000_g40_tree_a0.05,12,18,14,24,1741.1
+2000_g20_tree_a0.05,"chunk 2000, γ20",base,results/runs/configs_v1/base_2000_g20_tree_a0.05,12,29,3,20,1883.2
+2000_g20_tree_a0.05,"chunk 2000, γ20",critA_or,results/runs/configs_v1/critA_or_2000_g20_tree_a0.05,12,29,3,33,2615.0
+2000_g20_tree_a0.05,"chunk 2000, γ20",critA_and,results/runs/configs_v1/critA_and_2000_g20_tree_a0.05,12,10,22,2,2615.0
+2000_g20_tree_a0.05,"chunk 2000, γ20",critB,results/runs/configs_v1/critB_2000_g20_tree_a0.05,12,12,20,15,1695.2
+2000_g20_tree_a0.05,"chunk 2000, γ20",critBn,results/runs/configs_v1/critBn_2000_g20_tree_a0.05,12,19,13,21,1695.2
+2000_g20_tree_a0.05,"chunk 2000, γ20",critBf,results/runs/configs_v1/critBf_2000_g20_tree_a0.05,12,18,14,15,1696.3
+2000_g20_tree_a0.05,"chunk 2000, γ20",critC,results/runs/configs_v1/critC_2000_g20_tree_a0.05,12,29,3,20,2615.5
+2000_g20_tree_a0.05,"chunk 2000, γ20",critMMD,results/runs/configs_v1/critMMD_2000_g20_tree_a0.05,12,18,14,13,1691.3
+3000_g13_tree_a0.05,"chunk 3000, γ13",base,results/runs/base_3000_g13_tree_a0.05,12,31,1,7,2274.7
+3000_g13_tree_a0.05,"chunk 3000, γ13",critA_or,results/runs/critA_or_3000_g13_tree_a0.05,12,31,1,13,3102.5
+3000_g13_tree_a0.05,"chunk 3000, γ13",critA_and,results/runs/critA_and_3000_g13_tree_a0.05,12,11,21,1,3102.5
+3000_g13_tree_a0.05,"chunk 3000, γ13",critB,results/runs/critB_3000_g13_tree_a0.05,12,11,21,7,2119.3
+3000_g13_tree_a0.05,"chunk 3000, γ13",critBn,results/runs/critBn_3000_g13_tree_a0.05,12,18,14,12,2119.3
+3000_g13_tree_a0.05,"chunk 3000, γ13",critBf,results/runs/crit_v2/critBf_3000_g13_tree_a0.05,12,19,13,8,1615.2
+3000_g13_tree_a0.05,"chunk 3000, γ13",critC,results/runs/critC_3000_g13_tree_a0.05,12,31,1,7,3103.1
+3000_g13_tree_a0.05,"chunk 3000, γ13",critMMD,results/runs/critMMD_3000_g13_tree_a0.05,12,19,13,8,2113.9
+5pc_g40_G_KM_tree,G_KM 5/lớp,base,results/runs/base_5pc_g40_G_KM_tree,12,30,2,22,2784.9
+5pc_g40_G_KM_tree,G_KM 5/lớp,critA_or,results/runs/critA_or_5pc_g40_G_KM_tree,12,30,2,31,3617.2
+5pc_g40_G_KM_tree,G_KM 5/lớp,critA_and,results/runs/critA_and_5pc_g40_G_KM_tree,12,20,12,0,3617.2
+5pc_g40_G_KM_tree,G_KM 5/lớp,critB,results/runs/critB_5pc_g40_G_KM_tree,12,20,12,9,1727.9
+5pc_g40_G_KM_tree,G_KM 5/lớp,critBn,results/runs/critBn_5pc_g40_G_KM_tree,12,20,12,9,1727.9
+5pc_g40_G_KM_tree,G_KM 5/lớp,critC,results/runs/critC_5pc_g40_G_KM_tree,12,30,2,22,3617.3
+5pc_g40_G_KM_tree,G_KM 5/lớp,critMMD,results/runs/critMMD_5pc_g40_G_KM_tree,12,26,6,6,1717.8
+10pc_g40_G_KM_tree,G_KM 10/lớp,base,results/runs/configs_v1/base_10pc_g40_G_KM_tree,12,30,2,24,5316.2
+10pc_g40_G_KM_tree,G_KM 10/lớp,critA_or,results/runs/configs_v1/critA_or_10pc_g40_G_KM_tree,12,30,2,38,6079.6
+10pc_g40_G_KM_tree,G_KM 10/lớp,critA_and,results/runs/configs_v1/critA_and_10pc_g40_G_KM_tree,12,28,4,2,6079.6
+10pc_g40_G_KM_tree,G_KM 10/lớp,critB,results/runs/configs_v1/critB_10pc_g40_G_KM_tree,12,28,4,16,1600.5
+10pc_g40_G_KM_tree,G_KM 10/lớp,critBn,results/runs/configs_v1/critBn_10pc_g40_G_KM_tree,12,28,4,16,1600.5
+10pc_g40_G_KM_tree,G_KM 10/lớp,critBf,results/runs/configs_v1/critBf_10pc_g40_G_KM_tree,12,26,6,12,1585.8
+10pc_g40_G_KM_tree,G_KM 10/lớp,critC,results/runs/configs_v1/critC_10pc_g40_G_KM_tree,12,30,2,24,6080.1
+10pc_g40_G_KM_tree,G_KM 10/lớp,critMMD,results/runs/configs_v1/critMMD_10pc_g40_G_KM_tree,12,29,3,15,1569.8
+20pc_g40_G_KM_tree,G_KM 20/lớp,base,results/runs/configs_v1/base_20pc_g40_G_KM_tree,12,30,2,36,16117.2
+20pc_g40_G_KM_tree,G_KM 20/lớp,critA_or,results/runs/configs_v1/critA_or_20pc_g40_G_KM_tree,12,30,2,61,16967.8
+20pc_g40_G_KM_tree,G_KM 20/lớp,critA_and,results/runs/configs_v1/critA_and_20pc_g40_G_KM_tree,12,29,3,5,16967.8
+20pc_g40_G_KM_tree,G_KM 20/lớp,critB,results/runs/configs_v1/critB_20pc_g40_G_KM_tree,12,29,3,30,1686.5
+20pc_g40_G_KM_tree,G_KM 20/lớp,critBn,results/runs/configs_v1/critBn_20pc_g40_G_KM_tree,12,29,3,30,1686.5
+20pc_g40_G_KM_tree,G_KM 20/lớp,critBf,results/runs/configs_v1/critBf_20pc_g40_G_KM_tree,12,29,3,13,1615.3
+20pc_g40_G_KM_tree,G_KM 20/lớp,critC,results/runs/configs_v1/critC_20pc_g40_G_KM_tree,12,30,2,36,16969.6
+20pc_g40_G_KM_tree,G_KM 20/lớp,critMMD,results/runs/configs_v1/critMMD_20pc_g40_G_KM_tree,12,29,3,20,1582.6

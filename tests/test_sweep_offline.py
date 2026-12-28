@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
 
 from derive_grace import alarms_from_trace  # noqa: E402
-from sweep_offline import alarms  # noqa: E402
+from sweep_offline import alarms, gammas_for  # noqa: E402
 
 
 class AlarmsTest(unittest.TestCase):
@@ -31,3 +31,10 @@ class AlarmsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GammaGridTest(unittest.TestCase):
+    def test_grid_contains_each_configured_gamma(self):
+        # chunk 500 -> gamma 80, 1000 -> 40, 2000 -> 20, 3000 -> 13 (same reference samples 20000-40000 or the paper's)
+        for chunk, gamma in ((500, 80), (1000, 40), (2000, 20), (3000, 13)):
+            self.assertIn(gamma, gammas_for(chunk))

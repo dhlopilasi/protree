@@ -21,7 +21,13 @@ import numpy as np
 from derive_criticism import count_adjusted
 from matching import score
 
-GAMMAS = {1000: (10, 20, 30, 40, 50, 60), 3000: (4, 7, 10, 13, 17, 20)}
+GAMMAS = {500: (20, 40, 60, 80, 100, 120), 1000: (10, 20, 30, 40, 50, 60), 2000: (5, 10, 15, 20, 25, 30),
+          3000: (4, 7, 10, 13, 17, 20)}
+
+
+def gammas_for(block_size: int) -> tuple[int, ...]:
+    """γ grid for a chunk size: same reference-sample spans as chunk 1000's grid (3000 keeps its own grid)."""
+    return GAMMAS[block_size]
 KS = (2.0, 2.5, 3.0, 3.5, 4.0, 5.0, 6.0, 8.0)
 SIGNALS = {"base": "metric_trace", "critB": "criticism_trace", "critBf": "criticism5_trace", "critMMD": "mmd_trace"}
 
@@ -61,7 +67,7 @@ def main(argv: list[str] | None = None) -> None:
         for f in files:
             run = json.loads(f.read_text())
             C, D = run["block_size"], run["drift_duration"]
-            for grace in GAMMAS[3000 if C == 3000 else 1000]:
+            for grace in gammas_for(C):
                 for k in KS:
                     for s in signals:
                         al = signal_alarms(run, s, grace, k)

@@ -495,7 +495,86 @@ paper. They are compared with the paper only as a reference.
   per class. The batch is estimated at about 14 h, split over 3 sessions of about 5 h each in
   `notebooks/colab_runner.ipynb`.
 
-**Results.** Pending.
+**Run.** Google Colab (free), commit `23d2ad7`, river 0.22.0, seed 42, 3 sessions, 60 RaceCP runs (12 streams × 5
+configs). All 60 pass the provenance checks: config hash, commit, clean tree, environment, river version, seed, and the
+PRI trace reproducing the recorded alarms. The batch took about 19 h of Colab time instead of the estimated 14 h: the
+shared ARF learning alone was 19 706 s. Twice the Colab runtime was lost mid-stream (sessions 1 and 3). The stream
+was rerun from scratch after Run all, so no partial run was kept. 32 variant groups were derived offline
+(`derive_criticism.py`), with configs `<variant>_<setting>.yaml`.
+
+**Repeatability.** `crit_1000_g40_tree_a0.05_cc` equals the earlier seed-42 runs on every stream. Equal fields:
+PRI, criticism witness, fixed-5 witness, MMD, criticisms, prototype counts and alarms. Compared runs: crit_v1 (commits
+`14f9aa5`/`7e45038`) and crit_v2 (`efc3ce3`/`5a65867`), 12/12 streams each. Recording `change_criticisms` changed nothing.
+
+**Detection** (TP/FN/FP, paper rule, sum over 12 streams = 32 drifts incl. the 2 nominal SEA1 drifts, k = 3).
+Chunk 1000, 3000 and 5 per class are the earlier seed-42 runs (crit_v1/crit_v2):
+
+| Variant | Chunk 500, γ 80 | Chunk 1000, γ 40 | Chunk 2000, γ 20 | Chunk 3000, γ 13 | 5 per class | 10 per class | 20 per class |
+|---|---|---|---|---|---|---|---|
+| base (= C) | 28/4/79 | 31/1/38 | 29/3/20 | 31/1/7 | 30/2/22 | 30/2/24 | 30/2/36 |
+| A-OR | 28/4/122 | 31/1/57 | 29/3/33 | 31/1/13 | 30/2/31 | 30/2/38 | 30/2/61 |
+| A-AND | 9/23/9 | 9/23/4 | 10/22/2 | 11/21/1 | 20/12/0 | 28/4/2 | 29/3/5 |
+| B | 13/19/52 | 13/19/23 | 12/20/15 | 11/21/7 | 20/12/9 | 28/4/16 | 29/3/30 |
+| Bn | 15/17/70 | 18/14/38 | 19/13/21 | 18/14/12 | 20/12/9 | 28/4/16 | 29/3/30 |
+| Bf | 14/18/49 | 17/15/24 | 18/14/15 | 19/13/8 | — | 26/6/12 | 29/3/13 |
+| MMD | 16/16/50 | 18/14/24 | 18/14/13 | 19/13/8 | 26/6/6 | 29/3/15 | 29/3/20 |
+
+**Detection time** (same batch, sum over 12 streams, timed parts as in `derive_criticism.py`; learning excluded):
+
+| Signal | Chunk 500 | Chunk 1000 (`_cc`) | Chunk 2000 | 10 per class | 20 per class |
+|---|---|---|---|---|---|
+| base (select + PRI) | 2299 s | 1935 s | 1883 s | 5316 s | 16 117 s |
+| C and A (PRI + criticisms) | 3079 s | 2682 s | 2615 s | 6080 s | 16 970 s |
+| B | 1547 s | 1579 s | 1695 s | 1600 s | 1686 s |
+| MMD | 1542 s | 1575 s | 1691 s | 1570 s | 1583 s |
+
+**Trends and why.**
+- **Chunk size moves FP, not TP.** Base keeps 28–31 TP, while FP falls 79 → 38 → 20 → 7 from chunk 500 to 3000.
+  - **Most of the drop is the number of tests.** A stream has 120, 60, 30 and 21 tested blocks at chunk 500, 1000,
+    2000 and 3000. The FP rate per tested block is about the same for 500–2000: 5.5 %, 5.3 % and 5.6 %. It is 2.8 %
+    for 3000.
+  - **The match window also widens.** The paper rule accepts alarms within ±1.5 C, so near-drift alarms count as TP
+    more often at a larger chunk.
+  - **Gradual drift is where the chunk size matters for TP.** On Plane5000 (D = 5000), base finds 2, 1, 2 and 0
+    drifts at chunk 1000, 500, 3000 and 2000. Chunk 500 needs 19 FP to find its one drift.
+- **The criticism signals need prototypes.** A-PETE picks about 3 prototypes per class at every chunk size.
+  - **With A-PETE (dynamic),** B, Bn, Bf and MMD find only 11–19 of 32 drifts.
+  - **With fixed G_KM prototypes,** B goes 20 → 28 → 29 TP at 5 → 10 → 20 per class, MMD 26 → 29 → 29, and A-AND
+    20 → 28 → 29 with FP 0 → 2 → 5.
+  - **Base is unchanged:** 30 TP, with FP 22 → 24 → 36.
+  - **Why.** The witness averages over one criticism per previous prototype, and MMD over the prototypes. With 10–20
+    points per class the statistic is less noisy, so a real change stands out against the reference window.
+- **Cost.** PRI's cost grows with the prototype count: ×2.7 at 10 and ×8.3 at 20 per class, relative to chunk 1000.
+  B and MMD do not grow (about 1600 s). At 10 per class, MMD gives 29/3/15 in 1570 s, against base 30/2/24 in 5316 s.
+  At 20 per class, MMD gives 29/3/20 in 1583 s, against base 30/2/36 in 16 117 s.
+- **Tuned threshold (offline sweep of k at the configured γ; in-sample, so post-hoc).** Source:
+  `results/configs_v1/sweep_offline/sweep.csv`; `sweep_offline.py` now has γ grids for chunk 500 and 2000.
+  - **Base** reaches 30 TP with FP ≤ 5 at 5, 10 and 20 per class.
+  - **A-AND** is the only signal with FP = 0 and many TP: 28 at 10 per class, 29 at 20.
+  - **So** the criticism signals do not beat a tuned PRI on accuracy. Their advantage at 10–20 per class is cost.
+- **Explanation quality** (`explain_quality.py`, both `criticisms` and `change_criticisms`; 0 label mismatches over
+  105 848 criticisms):
+  - **tp-region lift** is 1.08 at chunk 500 (z +2.1), 0.98 at 1000 (`_cc`), 1.04 at 2000, 1.10 at 10 per class
+    (z +7.5) and 1.12 at 20 per class (z +13.4). The controls stay at 1.00.
+  - **Criticisms computed against the previous prototypes** (`change_criticisms`) give nearly the same lifts: 1.07,
+    1.02, 1.01, 1.11 and 1.13. Their first criticism per class is worse.
+  - **In stable chunks**, criticisms keep picking atypical points: the surprise lift grows from 1.56 at chunk 1000 to
+    2.1 at 10 per class and 2.5 at 20 per class.
+  - **So** more prototypes make the criticisms slightly more change-related (10–13 % above random). This is still
+    weak, and comparing against the previous prototypes does not help.
+
+**Caveats.**
+- One seed.
+- The chunk 1000, 3000 and 5 per class rows come from earlier batches and Colab sessions, so the times in the first
+  table are not comparable across batches. Use the same-batch time table.
+- The k sweep chooses on the evaluation data.
+
+**Files.**
+- `results/runs/configs_v1/` (sources and derived groups).
+- `results/configs_v1/<setting>/` (Table 4 format, `compare_*.md`).
+- `results/configs_v1/summary_by_setting.csv`.
+- `results/configs_v1/sweep_offline/`.
+- `results/configs_v1/explain_quality/{criticisms,change_criticisms}/`.
 
 ## TP/FN/FP by the paper's definition, not the script's (2026-12-22)
 

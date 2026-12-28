@@ -1,0 +1,65 @@
+\begin{tabular}{lrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr}
+\toprule
+Algorithm & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{5}{c}{ADWIN} & \multicolumn{7}{c}{Page–Hinkley} \\
+Prototype sel. & \multicolumn{4}{c}{A-PETE} & \multicolumn{4}{c}{A-PETE} & \multicolumn{4}{c}{A-PETE} & \multicolumn{4}{c}{A-PETE} & \multicolumn{4}{c}{A-PETE} & \multicolumn{4}{c}{A-PETE} & \multicolumn{4}{c}{A-PETE} & \multicolumn{4}{c}{A-PETE} & \multicolumn{4}{c}{A-PETE} & \multicolumn{4}{c}{A-PETE} & \multicolumn{4}{c}{A-PETE} & \multicolumn{5}{c}{n/a} & \multicolumn{7}{c}{n/a} \\
+Chunk size & \multicolumn{4}{c}{1000} & \multicolumn{4}{c}{2000} & \multicolumn{4}{c}{2000} & \multicolumn{4}{c}{2000} & \multicolumn{4}{c}{2000} & \multicolumn{4}{c}{2000} & \multicolumn{4}{c}{2000} & \multicolumn{4}{c}{2000} & \multicolumn{4}{c}{2000} & \multicolumn{4}{c}{3000} & \multicolumn{4}{c}{1000} & \multicolumn{5}{c}{1000} & \multicolumn{7}{c}{1000} \\
+No. prototypes & \multicolumn{4}{c}{dynamic} & \multicolumn{4}{c}{dynamic} & \multicolumn{4}{c}{dynamic} & \multicolumn{4}{c}{dynamic} & \multicolumn{4}{c}{dynamic} & \multicolumn{4}{c}{dynamic} & \multicolumn{4}{c}{dynamic} & \multicolumn{4}{c}{dynamic} & \multicolumn{4}{c}{dynamic} & \multicolumn{4}{c}{dynamic} & \multicolumn{4}{c}{5 per class} & \multicolumn{5}{c}{n/a} & \multicolumn{7}{c}{n/a} \\
+\cmidrule(lr){2-5} \cmidrule(lr){6-9} \cmidrule(lr){10-13} \cmidrule(lr){14-17} \cmidrule(lr){18-21} \cmidrule(lr){22-25} \cmidrule(lr){26-29} \cmidrule(lr){30-33} \cmidrule(lr){34-37} \cmidrule(lr){38-41} \cmidrule(lr){42-45} \cmidrule(lr){46-50} \cmidrule(lr){51-57}
+Data stream & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & $\delta$ & Time [s]$^\dagger$ & TP & FN & FP & $\delta$ & $\lambda$ & $\alpha$ & Time [s]$^\dagger$ \\
+\midrule
+Mixed$_1$ & 1 & 0 & 1 & — & 1 & 0 & 0 & 1715.8 & 1 & 0 & 0 & 1769.7 & 0 & 1 & 0 & 1769.7 & 0 & 1 & 0 & 1710.5 & 1 & 0 & 4 & 1710.5 & 0 & 1 & 0 & 1710.8 & 1 & 0 & 0 & 1769.6 & 0 & 1 & 0 & 1710.4 & 1 & 0 & 0 & — & 1 & 0 & 0 & — & 1 & 0 & 1 & .030 & — & 1 & 0 & 0 & .005 & 3.0 & .999 & — \\
+Plane$_{100}$ & 4 & 0 & 1 & — & 4 & 0 & 2 & 1653.4 & 4 & 0 & 2 & 1710.3 & 0 & 4 & 0 & 1710.3 & 0 & 4 & 0 & 1646.5 & 2 & 2 & 0 & 1646.5 & 2 & 2 & 0 & 1646.7 & 4 & 0 & 2 & 1710.3 & 2 & 2 & 0 & 1646.4 & 4 & 0 & 0 & — & 4 & 0 & 0 & — & 3 & 1 & 0 & .400 & — & 4 & 0 & 0 & .010 & .3 & .997 & — \\
+Plane$_{1000}$ & 3 & 0 & 2 & — & 3 & 0 & 2 & 1701.2 & 3 & 0 & 2 & 1763.5 & 0 & 3 & 0 & 1763.5 & 0 & 3 & 0 & 1694.7 & 0 & 3 & 1 & 1694.7 & 1 & 2 & 0 & 1695.0 & 3 & 0 & 2 & 1763.5 & 1 & 2 & 0 & 1694.6 & 3 & 0 & 0 & — & 3 & 0 & 0 & — & 3 & 1 & 0 & .400 & — & 4 & 0 & 0 & .010 & .3 & .997 & — \\
+Plane$_{5000}$ & 1 & 1 & 6 & — & 0 & 2 & 1 & 1637.6 & 0 & 2 & 1 & 1700.3 & 0 & 2 & 0 & 1700.3 & 0 & 2 & 0 & 1633.1 & 1 & 1 & 0 & 1633.1 & 0 & 2 & 0 & 1633.3 & 0 & 2 & 1 & 1700.3 & 0 & 2 & 0 & 1633.0 & 2 & 0 & 0 & — & 2 & 0 & 2 & — & 2 & 0 & 0 & .010 & — & 2 & 0 & 0 & .050 & 2.0 & .999 & — \\
+Random Tree$_{20}$ & 3 & 0 & 1 & — & 3 & 0 & 7 & 1704.7 & 3 & 0 & 7 & 1780.3 & 2 & 1 & 0 & 1780.3 & 2 & 1 & 0 & 1672.6 & 3 & 0 & 1 & 1672.6 & 3 & 0 & 2 & 1672.4 & 3 & 0 & 7 & 1780.4 & 3 & 0 & 0 & 1671.9 & 3 & 0 & 2 & — & 3 & 0 & 0 & — & 2 & 1 & 1 & .020 & — & 3 & 0 & 0 & .200 & .5 & .997 & — \\
+Random Tree$_{500}$ & 3 & 0 & 0 & — & 3 & 0 & 0 & 1232.9 & 3 & 0 & 0 & 1276.0 & 3 & 0 & 0 & 1276.0 & 3 & 0 & 0 & 1219.7 & 3 & 0 & 0 & 1219.7 & 3 & 0 & 0 & 1219.5 & 3 & 0 & 0 & 1276.1 & 2 & 1 & 0 & 1219.1 & 3 & 0 & 0 & — & 3 & 0 & 0 & — & 3 & 0 & 0 & .800 & — & 3 & 0 & 0 & .020 & 0.5 & .999 & — \\
+RBF$_1$ & 3 & 0 & 7 & — & 3 & 0 & 2 & 3280.1 & 3 & 0 & 2 & 3380.2 & 0 & 3 & 1 & 3380.2 & 1 & 2 & 1 & 3253.2 & 1 & 2 & 1 & 3253.2 & 1 & 2 & 1 & 3253.4 & 3 & 0 & 2 & 3380.2 & 1 & 2 & 1 & 3252.8 & 3 & 0 & 0 & — & 3 & 0 & 1 & — & 2 & 1 & 1 & .010 & — & 3 & 0 & 0 & .010 & 1.5 & .999 & — \\
+RBF$_{3000}$ & 2 & 0 & 10 & — & 2 & 0 & 5 & 3566.2 & 2 & 0 & 5 & 3675.5 & 0 & 2 & 0 & 3675.5 & 0 & 2 & 0 & 3536.6 & 0 & 2 & 0 & 3536.6 & 0 & 2 & 0 & 3536.8 & 2 & 0 & 5 & 3675.6 & 1 & 1 & 0 & 3536.2 & 2 & 0 & 0 & — & 2 & 0 & 2 & — & 2 & 0 & 2 & .010 & — & 2 & 0 & 0 & .020 & 4.0 & .999 & — \\
+SEA$_1$ & 0 & 2 & 2 & — & 1 & 1 & 0 & 1895.0 & 1 & 1 & 0 & 1956.1 & 0 & 2 & 0 & 1956.1 & 0 & 2 & 0 & 1884.1 & 0 & 2 & 0 & 1884.1 & 0 & 2 & 0 & 1884.3 & 1 & 1 & 0 & 1956.1 & 0 & 2 & 0 & 1883.9 & 0 & 2 & 0 & — & 0 & 2 & 1 & — & 1 & 1 & 1 & .002 & — & 1 & 1 & 0 & .002 & .1 & .995 & — \\
+Sine$_1$ & 4 & 0 & 4 & — & 4 & 0 & 1 & 1071.1 & 4 & 0 & 2 & 1110.7 & 2 & 2 & 1 & 1110.7 & 2 & 2 & 2 & 1052.1 & 3 & 1 & 2 & 1052.1 & 3 & 1 & 2 & 1052.0 & 4 & 0 & 1 & 1110.8 & 3 & 1 & 2 & 1051.6 & 4 & 0 & 0 & — & 4 & 0 & 2 & — & 2 & 2 & 0 & .300 & — & 4 & 0 & 0 & .002 & 0.2 & .999 & — \\
+Sine$_{500}$ & 3 & 0 & 0 & — & 3 & 0 & 0 & 1033.0 & 3 & 0 & 12 & 1071.8 & 2 & 1 & 0 & 1071.8 & 3 & 0 & 12 & 1020.1 & 3 & 0 & 12 & 1020.1 & 3 & 0 & 10 & 1020.1 & 3 & 0 & 0 & 1071.9 & 3 & 0 & 10 & 1019.8 & 3 & 0 & 0 & — & 3 & 0 & 0 & — & 3 & 0 & 0 & .300 & — & 3 & 0 & 0 & .100 & 0.5 & .999 & — \\
+STAGGER$_1$ & 2 & 0 & 0 & — & 2 & 0 & 0 & 1098.6 & 2 & 0 & 0 & 1127.1 & 1 & 1 & 0 & 1127.1 & 1 & 1 & 0 & 1078.5 & 2 & 0 & 0 & 1078.5 & 2 & 0 & 0 & 1078.3 & 2 & 0 & 0 & 1127.2 & 2 & 0 & 0 & 1078.0 & 2 & 0 & 0 & — & 2 & 0 & 0 & — & 1 & 1 & 0 & .800 & — & 2 & 0 & 0 & .100 & 0.5 & .999 & — \\
+\bottomrule
+\end{tabular}
+
+$^\dagger$ Time [s]: total wall-clock time per stream (ARF learning + prototype selection + detection); — = not reported in the paper.\\
+TP/FN/FP of our groups: the paper's definition (Sec. 6.2.1), an alarm at t detects the drift at t\_d if t ∈ [t\_d − 1.5·C, t\_d + D + 1.5·C].\\
+base\_2000\_g20\_tree\_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 23d2ad7, grace 20, distance tree; np.in1d→np.isin compatibility fix.\\
+base\_2000\_g20\_tree\_a0.05 deviation: chunk\_size=2000: not in the paper (1000 and 3000); supplementary setting, compared with the paper only as a reference\\
+base\_2000\_g20\_tree\_a0.05 deviation: grace\_period=20: same reference samples (20000-40000) as gamma 40 at chunk 1000\\
+base\_2000\_g20\_tree\_a0.05 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)\\
+critA\_or\_2000\_g20\_tree\_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 23d2ad7, grace 20, distance tree; np.in1d→np.isin compatibility fix.\\
+critA\_or\_2000\_g20\_tree\_a0.05 deviation: chunk\_size=2000: not in the paper (1000 and 3000); supplementary setting, compared with the paper only as a reference\\
+critA\_or\_2000\_g20\_tree\_a0.05 deviation: grace\_period=20: same reference samples (20000-40000) as gamma 40 at chunk 1000\\
+critA\_or\_2000\_g20\_tree\_a0.05 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)\\
+critA\_or\_2000\_g20\_tree\_a0.05 deviation: variant A (thesis): alarm if PRI or the criticism witness exceeds its own mean + 3 std\\
+critA\_and\_2000\_g20\_tree\_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 23d2ad7, grace 20, distance tree; np.in1d→np.isin compatibility fix.\\
+critA\_and\_2000\_g20\_tree\_a0.05 deviation: chunk\_size=2000: not in the paper (1000 and 3000); supplementary setting, compared with the paper only as a reference\\
+critA\_and\_2000\_g20\_tree\_a0.05 deviation: grace\_period=20: same reference samples (20000-40000) as gamma 40 at chunk 1000\\
+critA\_and\_2000\_g20\_tree\_a0.05 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)\\
+critA\_and\_2000\_g20\_tree\_a0.05 deviation: variant A (thesis): alarm if PRI and the criticism witness both exceed their mean + 3 std\\
+critB\_2000\_g20\_tree\_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 23d2ad7, grace 20, distance tree; np.in1d→np.isin compatibility fix.\\
+critB\_2000\_g20\_tree\_a0.05 deviation: chunk\_size=2000: not in the paper (1000 and 3000); supplementary setting, compared with the paper only as a reference\\
+critB\_2000\_g20\_tree\_a0.05 deviation: grace\_period=20: same reference samples (20000-40000) as gamma 40 at chunk 1000\\
+critB\_2000\_g20\_tree\_a0.05 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)\\
+critB\_2000\_g20\_tree\_a0.05 deviation: variant B (thesis): criticism witness instead of PRI\\
+critBn\_2000\_g20\_tree\_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 23d2ad7, grace 20, distance tree; np.in1d→np.isin compatibility fix.\\
+critBn\_2000\_g20\_tree\_a0.05 deviation: chunk\_size=2000: not in the paper (1000 and 3000); supplementary setting, compared with the paper only as a reference\\
+critBn\_2000\_g20\_tree\_a0.05 deviation: grace\_period=20: same reference samples (20000-40000) as gamma 40 at chunk 1000\\
+critBn\_2000\_g20\_tree\_a0.05 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)\\
+critBn\_2000\_g20\_tree\_a0.05 deviation: variant Bn (thesis, post-hoc, designed after seeing crit\_v1): criticism witness minus its linear fit on the previous block's prototype count (fit on the reference window only)\\
+critBf\_2000\_g20\_tree\_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 23d2ad7, grace 20, distance tree; np.in1d→np.isin compatibility fix.\\
+critBf\_2000\_g20\_tree\_a0.05 deviation: chunk\_size=2000: not in the paper (1000 and 3000); supplementary setting, compared with the paper only as a reference\\
+critBf\_2000\_g20\_tree\_a0.05 deviation: grace\_period=20: same reference samples (20000-40000) as gamma 40 at chunk 1000\\
+critBf\_2000\_g20\_tree\_a0.05 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)\\
+critBf\_2000\_g20\_tree\_a0.05 deviation: variant Bf (thesis, post-hoc, designed after seeing crit\_v1): criticism witness over a fixed 5 criticisms per class instead of one per previous prototype\\
+critC\_2000\_g20\_tree\_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 23d2ad7, grace 20, distance tree; np.in1d→np.isin compatibility fix.\\
+critC\_2000\_g20\_tree\_a0.05 deviation: chunk\_size=2000: not in the paper (1000 and 3000); supplementary setting, compared with the paper only as a reference\\
+critC\_2000\_g20\_tree\_a0.05 deviation: grace\_period=20: same reference samples (20000-40000) as gamma 40 at chunk 1000\\
+critC\_2000\_g20\_tree\_a0.05 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)\\
+critC\_2000\_g20\_tree\_a0.05 deviation: variant C (thesis): PRI alarms; criticisms only explain the chunk\\
+critMMD\_2000\_g20\_tree\_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 23d2ad7, grace 20, distance tree; np.in1d→np.isin compatibility fix.\\
+critMMD\_2000\_g20\_tree\_a0.05 deviation: chunk\_size=2000: not in the paper (1000 and 3000); supplementary setting, compared with the paper only as a reference\\
+critMMD\_2000\_g20\_tree\_a0.05 deviation: grace\_period=20: same reference samples (20000-40000) as gamma 40 at chunk 1000\\
+critMMD\_2000\_g20\_tree\_a0.05 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)\\
+critMMD\_2000\_g20\_tree\_a0.05 deviation: ablation of B (thesis): MMD between the chunk and the previous prototypes instead of PRI\\

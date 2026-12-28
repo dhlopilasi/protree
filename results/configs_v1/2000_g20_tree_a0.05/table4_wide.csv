@@ -1,0 +1,59 @@
+﻿Algorithm,RACE-P,,,,RACE-P,,,,RACE-P,,,,RACE-P,,,,RACE-P,,,,RACE-P,,,,RACE-P,,,,RACE-P,,,,RACE-P,,,,RACE-P,,,,RACE-P,,,,ADWIN,,,,,Page–Hinkley,,,,,,
+Prototype sel.,A-PETE,,,,A-PETE,,,,A-PETE,,,,A-PETE,,,,A-PETE,,,,A-PETE,,,,A-PETE,,,,A-PETE,,,,A-PETE,,,,A-PETE,,,,A-PETE,,,,n/a,,,,,n/a,,,,,,
+Chunk size,1000,,,,2000,,,,2000,,,,2000,,,,2000,,,,2000,,,,2000,,,,2000,,,,2000,,,,3000,,,,1000,,,,1000,,,,,1000,,,,,,
+No. prototypes,dynamic,,,,dynamic,,,,dynamic,,,,dynamic,,,,dynamic,,,,dynamic,,,,dynamic,,,,dynamic,,,,dynamic,,,,dynamic,,,,5 per class,,,,n/a,,,,,n/a,,,,,,
+Data stream,TP,FN,FP,Time [s]†,TP,FN,FP,Time [s]†,TP,FN,FP,Time [s]†,TP,FN,FP,Time [s]†,TP,FN,FP,Time [s]†,TP,FN,FP,Time [s]†,TP,FN,FP,Time [s]†,TP,FN,FP,Time [s]†,TP,FN,FP,Time [s]†,TP,FN,FP,Time [s]†,TP,FN,FP,Time [s]†,TP,FN,FP,δ,Time [s]†,TP,FN,FP,δ,λ,α,Time [s]†
+Mixed1,1,0,1,—,1,0,0,1715.8,1,0,0,1769.7,0,1,0,1769.7,0,1,0,1710.5,1,0,4,1710.5,0,1,0,1710.8,1,0,0,1769.6,0,1,0,1710.4,1,0,0,—,1,0,0,—,1,0,1,.030,—,1,0,0,.005,3.0,.999,—
+Plane100,4,0,1,—,4,0,2,1653.4,4,0,2,1710.3,0,4,0,1710.3,0,4,0,1646.5,2,2,0,1646.5,2,2,0,1646.7,4,0,2,1710.3,2,2,0,1646.4,4,0,0,—,4,0,0,—,3,1,0,.400,—,4,0,0,.010,.3,.997,—
+Plane1000,3,0,2,—,3,0,2,1701.2,3,0,2,1763.5,0,3,0,1763.5,0,3,0,1694.7,0,3,1,1694.7,1,2,0,1695.0,3,0,2,1763.5,1,2,0,1694.6,3,0,0,—,3,0,0,—,3,1,0,.400,—,4,0,0,.010,.3,.997,—
+Plane5000,1,1,6,—,0,2,1,1637.6,0,2,1,1700.3,0,2,0,1700.3,0,2,0,1633.1,1,1,0,1633.1,0,2,0,1633.3,0,2,1,1700.3,0,2,0,1633.0,2,0,0,—,2,0,2,—,2,0,0,.010,—,2,0,0,.050,2.0,.999,—
+Random Tree20,3,0,1,—,3,0,7,1704.7,3,0,7,1780.3,2,1,0,1780.3,2,1,0,1672.6,3,0,1,1672.6,3,0,2,1672.4,3,0,7,1780.4,3,0,0,1671.9,3,0,2,—,3,0,0,—,2,1,1,.020,—,3,0,0,.200,.5,.997,—
+Random Tree500,3,0,0,—,3,0,0,1232.9,3,0,0,1276.0,3,0,0,1276.0,3,0,0,1219.7,3,0,0,1219.7,3,0,0,1219.5,3,0,0,1276.1,2,1,0,1219.1,3,0,0,—,3,0,0,—,3,0,0,.800,—,3,0,0,.020,0.5,.999,—
+RBF1,3,0,7,—,3,0,2,3280.1,3,0,2,3380.2,0,3,1,3380.2,1,2,1,3253.2,1,2,1,3253.2,1,2,1,3253.4,3,0,2,3380.2,1,2,1,3252.8,3,0,0,—,3,0,1,—,2,1,1,.010,—,3,0,0,.010,1.5,.999,—
+RBF3000,2,0,10,—,2,0,5,3566.2,2,0,5,3675.5,0,2,0,3675.5,0,2,0,3536.6,0,2,0,3536.6,0,2,0,3536.8,2,0,5,3675.6,1,1,0,3536.2,2,0,0,—,2,0,2,—,2,0,2,.010,—,2,0,0,.020,4.0,.999,—
+SEA1,0,2,2,—,1,1,0,1895.0,1,1,0,1956.1,0,2,0,1956.1,0,2,0,1884.1,0,2,0,1884.1,0,2,0,1884.3,1,1,0,1956.1,0,2,0,1883.9,0,2,0,—,0,2,1,—,1,1,1,.002,—,1,1,0,.002,.1,.995,—
+Sine1,4,0,4,—,4,0,1,1071.1,4,0,2,1110.7,2,2,1,1110.7,2,2,2,1052.1,3,1,2,1052.1,3,1,2,1052.0,4,0,1,1110.8,3,1,2,1051.6,4,0,0,—,4,0,2,—,2,2,0,.300,—,4,0,0,.002,0.2,.999,—
+Sine500,3,0,0,—,3,0,0,1033.0,3,0,12,1071.8,2,1,0,1071.8,3,0,12,1020.1,3,0,12,1020.1,3,0,10,1020.1,3,0,0,1071.9,3,0,10,1019.8,3,0,0,—,3,0,0,—,3,0,0,.300,—,3,0,0,.100,0.5,.999,—
+STAGGER1,2,0,0,—,2,0,0,1098.6,2,0,0,1127.1,1,1,0,1127.1,1,1,0,1078.5,2,0,0,1078.5,2,0,0,1078.3,2,0,0,1127.2,2,0,0,1078.0,2,0,0,—,2,0,0,—,1,1,0,.800,—,2,0,0,.100,0.5,.999,—
+
+† Time [s]: total wall-clock time per stream (ARF learning + prototype selection + detection); — = not reported in the paper.
+"TP/FN/FP of our groups: the paper's definition (Sec. 6.2.1), an alarm at t detects the drift at t_d if t ∈ [t_d − 1.5·C, t_d + D + 1.5·C]."
+"base_2000_g20_tree_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 23d2ad7, grace 20, distance tree; np.in1d→np.isin compatibility fix."
+"base_2000_g20_tree_a0.05 deviation: chunk_size=2000: not in the paper (1000 and 3000); supplementary setting, compared with the paper only as a reference"
+base_2000_g20_tree_a0.05 deviation: grace_period=20: same reference samples (20000-40000) as gamma 40 at chunk 1000
+base_2000_g20_tree_a0.05 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)
+"critA_or_2000_g20_tree_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 23d2ad7, grace 20, distance tree; np.in1d→np.isin compatibility fix."
+"critA_or_2000_g20_tree_a0.05 deviation: chunk_size=2000: not in the paper (1000 and 3000); supplementary setting, compared with the paper only as a reference"
+critA_or_2000_g20_tree_a0.05 deviation: grace_period=20: same reference samples (20000-40000) as gamma 40 at chunk 1000
+critA_or_2000_g20_tree_a0.05 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)
+critA_or_2000_g20_tree_a0.05 deviation: variant A (thesis): alarm if PRI or the criticism witness exceeds its own mean + 3 std
+"critA_and_2000_g20_tree_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 23d2ad7, grace 20, distance tree; np.in1d→np.isin compatibility fix."
+"critA_and_2000_g20_tree_a0.05 deviation: chunk_size=2000: not in the paper (1000 and 3000); supplementary setting, compared with the paper only as a reference"
+critA_and_2000_g20_tree_a0.05 deviation: grace_period=20: same reference samples (20000-40000) as gamma 40 at chunk 1000
+critA_and_2000_g20_tree_a0.05 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)
+critA_and_2000_g20_tree_a0.05 deviation: variant A (thesis): alarm if PRI and the criticism witness both exceed their mean + 3 std
+"critB_2000_g20_tree_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 23d2ad7, grace 20, distance tree; np.in1d→np.isin compatibility fix."
+"critB_2000_g20_tree_a0.05 deviation: chunk_size=2000: not in the paper (1000 and 3000); supplementary setting, compared with the paper only as a reference"
+critB_2000_g20_tree_a0.05 deviation: grace_period=20: same reference samples (20000-40000) as gamma 40 at chunk 1000
+critB_2000_g20_tree_a0.05 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)
+critB_2000_g20_tree_a0.05 deviation: variant B (thesis): criticism witness instead of PRI
+"critBn_2000_g20_tree_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 23d2ad7, grace 20, distance tree; np.in1d→np.isin compatibility fix."
+"critBn_2000_g20_tree_a0.05 deviation: chunk_size=2000: not in the paper (1000 and 3000); supplementary setting, compared with the paper only as a reference"
+critBn_2000_g20_tree_a0.05 deviation: grace_period=20: same reference samples (20000-40000) as gamma 40 at chunk 1000
+critBn_2000_g20_tree_a0.05 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)
+"critBn_2000_g20_tree_a0.05 deviation: variant Bn (thesis, post-hoc, designed after seeing crit_v1): criticism witness minus its linear fit on the previous block's prototype count (fit on the reference window only)"
+"critBf_2000_g20_tree_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 23d2ad7, grace 20, distance tree; np.in1d→np.isin compatibility fix."
+"critBf_2000_g20_tree_a0.05 deviation: chunk_size=2000: not in the paper (1000 and 3000); supplementary setting, compared with the paper only as a reference"
+critBf_2000_g20_tree_a0.05 deviation: grace_period=20: same reference samples (20000-40000) as gamma 40 at chunk 1000
+critBf_2000_g20_tree_a0.05 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)
+"critBf_2000_g20_tree_a0.05 deviation: variant Bf (thesis, post-hoc, designed after seeing crit_v1): criticism witness over a fixed 5 criticisms per class instead of one per previous prototype"
+"critC_2000_g20_tree_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 23d2ad7, grace 20, distance tree; np.in1d→np.isin compatibility fix."
+"critC_2000_g20_tree_a0.05 deviation: chunk_size=2000: not in the paper (1000 and 3000); supplementary setting, compared with the paper only as a reference"
+critC_2000_g20_tree_a0.05 deviation: grace_period=20: same reference samples (20000-40000) as gamma 40 at chunk 1000
+critC_2000_g20_tree_a0.05 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)
+critC_2000_g20_tree_a0.05 deviation: variant C (thesis): PRI alarms; criticisms only explain the chunk
+"critMMD_2000_g20_tree_a0.05: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit 23d2ad7, grace 20, distance tree; np.in1d→np.isin compatibility fix."
+"critMMD_2000_g20_tree_a0.05 deviation: chunk_size=2000: not in the paper (1000 and 3000); supplementary setting, compared with the paper only as a reference"
+critMMD_2000_g20_tree_a0.05 deviation: grace_period=20: same reference samples (20000-40000) as gamma 40 at chunk 1000
+critMMD_2000_g20_tree_a0.05 deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)
+critMMD_2000_g20_tree_a0.05 deviation: ablation of B (thesis): MMD between the chunk and the previous prototypes instead of PRI
