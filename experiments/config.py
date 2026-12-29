@@ -41,6 +41,10 @@ class RunConfig:
     streams: tuple[str, ...]
     deviations: tuple[str, ...]
     seed: int = DEFAULT_SEED  # stream generator and ARF; other values only for the robustness check over seeds
+    # ARF size limit (river's max_size MB per tree, memory_estimate_period); None = river's defaults, as the paper
+    # script. Only INSECTS sets them (RAM of Colab free); the 12 synthetic streams never reach the default limit.
+    arf_max_size: float | None = None
+    arf_memory_estimate_period: int | None = None
 
 
 _FIELDS = [f.name for f in dataclasses.fields(RunConfig)]
@@ -52,7 +56,8 @@ def load_config(path: str | Path) -> RunConfig:
     unknown = sorted(set(raw) - set(_FIELDS))
     if unknown:
         raise ValueError(f"{path.name}: unknown keys {unknown}")
-    missing = sorted(set(_FIELDS) - set(raw) - {"streams", "deviations", "seed"})
+    missing = sorted(set(_FIELDS) - set(raw) - {"streams", "deviations", "seed", "arf_max_size",
+                                                "arf_memory_estimate_period"})
     if missing:
         raise ValueError(f"{path.name}: missing keys {missing}")
 
@@ -84,7 +89,17 @@ def load_config(path: str | Path) -> RunConfig:
         streams=streams,
         deviations=tuple(str(d) for d in (raw.get("deviations") or ())),
         seed=int(raw.get("seed", DEFAULT_SEED)),
+        arf_max_size=None if raw.get("arf_max_size") is None else float(raw["arf_max_size"]),
+        arf_memory_estimate_period=(None if raw.get("arf_memory_estimate_period") is None
+                                    else int(raw["arf_memory_estimate_period"])),
     )
+
+
+def arf_kwargs(cfg: RunConfig) -> dict | None:
+    """Extra ARFClassifier arguments of a config, or None for river's defaults."""
+    kw = {"max_size": cfg.arf_max_size, "memory_estimate_period": cfg.arf_memory_estimate_period}
+    kw = {k: v for k, v in kw.items() if v is not None}
+    return kw or None
 
 
 def parse_kw_args(kw_args: str) -> dict[str, str]:
@@ -99,6 +114,9 @@ def config_hash(cfg: RunConfig) -> str:
     payload = {k: v for k, v in dataclasses.asdict(cfg).items() if k not in ("name", "deviations")}
     if payload["seed"] == DEFAULT_SEED:
         del payload["seed"]
+    for k in ("arf_max_size", "arf_memory_estimate_period"):  # unset: hash as before these fields existed
+        if payload[k] is None:
+            del payload[k]
     payload["streams"] = list(payload["streams"])
     canon = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     return hashlib.sha256(canon.encode("utf-8")).hexdigest()[:12]

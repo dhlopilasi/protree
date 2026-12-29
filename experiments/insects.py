@@ -18,6 +18,8 @@ import os
 import urllib.request
 from pathlib import Path
 
+import numpy as np
+
 NAME = "insects_abrupt_imbalanced"
 DRIFT_POSITIONS = [83859, 128651, 182320, 242883, 268380]  # Souza et al. 2020, Table 2
 N_ROWS = 355275
@@ -57,16 +59,18 @@ class InsectsStream:
 
     def __init__(self, path: Path | None = None) -> None:
         path = Path(path or default_path())
-        features, labels = [], []  # rows kept as tuples (~3x smaller than dicts); dicts are built in take()
+        features, labels = [], []
         with open(path, newline="", encoding="utf-8") as fh:
             for line_no, row in enumerate(csv.reader(fh), start=1):
                 if not row:
                     continue
                 if len(row) != N_FEATURES + 1:
                     raise ValueError(f"{path}:{line_no}: expected {N_FEATURES + 1} columns, got {len(row)}")
-                features.append(tuple(float(v) for v in row[:-1]))
+                features.append([float(v) for v in row[:-1]])
                 labels.append(int(float(row[-1])))
-        self._features, self._labels = features, labels
+        # one float64 array (~95 MB) instead of 355k Python tuples (~0.5 GB); dicts are built in take()
+        self._features = np.array(features, dtype=np.float64).reshape(-1, N_FEATURES)
+        self._labels = labels
         self._pos = 0
         self.drift_position = list(DRIFT_POSITIONS)
 
@@ -75,6 +79,6 @@ class InsectsStream:
 
     def take(self, n: int) -> list[tuple[dict[int, float], int]]:
         end = min(self._pos + n, len(self._labels))
-        out = [(dict(enumerate(self._features[i])), self._labels[i]) for i in range(self._pos, end)]
+        out = [(dict(enumerate(self._features[i].tolist())), self._labels[i]) for i in range(self._pos, end)]
         self._pos = end
         return out

@@ -34,10 +34,11 @@ class ColabRunnerNotebookTests(unittest.TestCase):
         self.assertEqual(ns["OUT"],
                          f"/content/drive/MyDrive/racep_replication/{ns['BATCH']}/s{ns['SESSION']}")
 
-    def test_runs_the_insects_v1_batch(self):
-        # current batch insects_v1: the configs_v1 settings on INSECTS abrupt (imbalanced), seed 42 (2026-12-29)
+    def test_runs_the_insects_v2_batch(self):
+        # current batch insects_v2: the configs_v1 settings on INSECTS abrupt (imbalanced), seed 42, ARF trees capped
+        # at 10 MB (insects_v1 ran out of the Colab RAM, 2026-12-29)
         ns = self._first_cell()
-        self.assertEqual((ns["SEED"], ns["BATCH"]), (42, "insects_v1"))
+        self.assertEqual((ns["SEED"], ns["BATCH"]), (42, "insects_v2"))
         self.assertEqual(ns["SESSIONS"], {1: ["insects_abrupt_imbalanced"]})
         expected = {"ins_crit_1000_g40_tree_a0.05", "ins_crit_500_g80_tree_a0.05", "ins_crit_2000_g20_tree_a0.05",
                     "ins_crit_10pc_g40_G_KM_tree", "ins_crit_20pc_g40_G_KM_tree"}
@@ -45,6 +46,7 @@ class ColabRunnerNotebookTests(unittest.TestCase):
         for c in ns["CONFIGS"]:
             cfg = load_config(CONFIGS / f"{c}.yaml")
             self.assertEqual((cfg.streams, cfg.seed, cfg.role), (("insects_abrupt_imbalanced",), 42, "criticism"))
+            self.assertEqual((cfg.arf_max_size, cfg.arf_memory_estimate_period), (10.0, 6000))
             twin = load_config(CONFIGS / f"{c.removeprefix('ins_')}.yaml" if (CONFIGS / f"{c.removeprefix('ins_')}.yaml").exists()
                                else CONFIGS / f"{c.removeprefix('ins_')}_cc.yaml")
             for f in ("explainer", "kw_args", "chunk_size", "grace_period", "distance", "n_trees", "measure", "strategy"):

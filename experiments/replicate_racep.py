@@ -201,7 +201,15 @@ class _Track:
         self.block, self.block_learn_s = [], 0.0
 
 
+def build_arf(n_trees: int, seed: int, arf_kwargs: dict | None = None) -> forest.ARFClassifier:
+    """The ARF of scripts/experiment-detect-drift.py (seed: the paper's 42 unless a config sets it); arf_kwargs
+    (max_size, memory_estimate_period) only where a config sets them (INSECTS)."""
+    return forest.ARFClassifier(seed=seed, n_models=n_trees, leaf_prediction="nba", grace_period=20, delta=0.1,
+                                **(arf_kwargs or {}))
+
+
 def _save_checkpoint(path: Path, state: dict) -> None:
+    gc.collect()
     tmp = path.with_suffix(path.suffix + ".tmp")
     with open(tmp, "wb") as fh:
         pickle.dump(state, fh, protocol=pickle.HIGHEST_PROTOCOL)
@@ -221,7 +229,8 @@ def _load_checkpoint(path: Path | None, key: dict) -> dict | None:
 
 def run_many(stream: str, settings: list[Setting], n_trees: int, seed: int = RANDOM_SEED,
              insects_path: Path | None = None, checkpoint: Path | None = None,
-             checkpoint_every_s: float = 1800.0, should_stop=None) -> list[dict] | None:
+             checkpoint_every_s: float = 1800.0, should_stop=None,
+             arf_kwargs: dict | None = None) -> list[dict] | None:
     """Run every setting on one stream with a single ARF learning pass.
 
     The detectors only read the model (RaceP leaves it unchanged), so each one gets exactly what it would get
@@ -232,14 +241,13 @@ def run_many(stream: str, settings: list[Setting], n_trees: int, seed: int = RAN
     checkpoint_every_s seconds, so a stream longer than a Colab session (INSECTS) resumes where it stopped; a
     resumed run equals an uninterrupted one (tests/test_stream_checkpoint.py). should_stop() is asked after each
     step; when it returns True the state is saved and None is returned (rerun to resume)."""
-    key = {"stream": stream, "settings": [dataclasses.asdict(s) for s in settings], "n_trees": n_trees, "seed": seed}
+    key = {"stream": stream, "settings": [dataclasses.asdict(s) for s in settings], "n_trees": n_trees, "seed": seed,
+           "arf_kwargs": arf_kwargs}
     ds = make_stream(stream, seed, insects_path)
     stream_len = len(ds) if hasattr(ds, "__len__") else None
     state = _load_checkpoint(checkpoint, key)
     if state is None:
-        # Identical configuration to scripts/experiment-detect-drift.py (seed: the paper's 42 unless a config sets it)
-        model = forest.ARFClassifier(seed=seed, n_models=n_trees, leaf_prediction="nba",
-                                     grace_period=20, delta=0.1)
+        model = build_arf(n_trees, seed, arf_kwargs)
         state = {"key": key, "model": model, "consumed": 0, "wall_s": 0.0, "resumed": 0,
                  "tracks": [_Track(s, model, track_samples(stream_len, s.block_size)) for s in settings]}
     else:
@@ -280,6 +288,7 @@ def run_many(stream: str, settings: list[Setting], n_trees: int, seed: int = RAN
     results = [_result(stream, ds, t, n_trees, wall_s, len(settings), seed) for t in tracks]
     for r in results:
         r["resumed_from_checkpoint"] = state["resumed"]
+        r["arf_kwargs"] = arf_kwargs
     return results
 
 

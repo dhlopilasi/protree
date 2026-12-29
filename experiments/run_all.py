@@ -26,7 +26,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from config import config_hash, load_config, params_hash
+from config import arf_kwargs, config_hash, load_config, params_hash
 from registry import append_run
 from replicate_racep import Setting, provenance, run_many
 from streams import ALL_STREAMS
@@ -148,6 +148,8 @@ def main(argv: list[str] | None = None) -> int:
     configs = [ConfigRun(path, Path(args.out), args.streams) for path in args.config]
     if len({c.cfg.n_trees for c in configs}) != 1:
         p.error("configs that run together must have the same n_trees (they share the ARF)")
+    if len({json.dumps(arf_kwargs(c.cfg), sort_keys=True) for c in configs}) != 1:
+        p.error("configs that run together must have the same ARF size limit (they share the ARF)")
     if len({c.cfg.seed for c in configs}) != 1:
         p.error("configs that run together must have the same seed (they share the stream and the ARF)")
     command = sys.argv if argv is None else ["run_all.py", *argv]
@@ -179,7 +181,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"running: {stream} with {len(pending)} config(s) ...", flush=True)
         results = run_many(stream, [c.setting() for c in pending], pending[0].cfg.n_trees, pending[0].cfg.seed,
                            checkpoint=checkpoint_file(Path(args.out), stream, pending),
-                           should_stop=lambda: args.deadline is not None and time.time() > args.deadline)
+                           should_stop=lambda: args.deadline is not None and time.time() > args.deadline,
+                           arf_kwargs=arf_kwargs(pending[0].cfg))
         if results is None:  # stopped mid-stream at the deadline; the checkpoint resumes it next session
             print(f"deadline: {stream} saved to its checkpoint; rerun in a new session to resume", flush=True)
             time_up = True

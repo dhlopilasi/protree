@@ -612,6 +612,50 @@ times on Colab come from configs_v1 (learning 3042 s; PRI at 20 per class 3183 s
 PRI at 20 per class ≈ 7.5 h, at 10 per class ≈ 2 h, A-PETE settings < 1 h each. That is about 17 h in one session group with
 a shared ARF. This is a rough extrapolation from early chunks.
 
+**Results.** None: the run ran out of RAM (see insects_v2 below).
+
+## Batch insects_v2: insects_v1 with ARF trees capped at 10 MB (2026-12-29, Colab)
+
+**What happened to insects_v1.** Started 01:19 (VN time) on Colab free (12.7 GB RAM). The mid-stream checkpoint grew fast:
+717 MB at 01:50, 994 MB at 02:24, 1.36 GB at 02:56 (RAM 9.9/12.7 GB at that check), and 1.05 GB at 04:33, the last complete
+one. The next save stopped at 1.48 GB of `.pkl.tmp` at 05:03 and the runtime died, with no error written: out of RAM. No run
+finished, so insects_v1 has no results. On the 12 synthetic streams the forest never got this big.
+
+**Cause.** river 0.22's ARF has a size limit per tree (`max_size`, 100 MB) but checks it only when the weighted sample count hits an
+exact multiple of `memory_estimate_period` (2,000,000; ARF weights each sample by Poisson(6), so at the earliest after
+about 330,000 samples). INSECTS has 33
+numeric features and keeps growing new leaves; each active leaf keeps per-feature, per-class statistics. 100 trees went past
+the Colab RAM before the first check.
+
+**Change (deviation from the paper; the user chose a tree-size limit over smaller chunks, fewer trees or PCA).**
+The five `ins_crit_*` configs set `arf_max_size: 10` (MB per tree) and `arf_memory_estimate_period: 6000`; both are passed
+to `ARFClassifier`. Over the limit, river deactivates the least promising leaves: they stay in the tree and still route
+and predict, but stop splitting and drop their statistics. The trees, and so the tree distance and prototypes, can differ
+from an uncapped forest once the limit is hit; before that they are identical (the check only measures). The period was first planned at 20,000 and
+set to 6000 because the Poisson weights make the check fire irregularly (it needs the weight sum to hit an exact multiple).
+Configs without these fields keep river's defaults and their config hashes; all 25 configs in the registry keep their hash
+(`tests/test_arf_size_limit.py`). `run_all` refuses to share one forest between configs with different limits.
+
+**Memory probe** (this machine, river 0.22.0, 100 trees, INSECTS from the start, model RAM = VmRSS growth after `gc`):
+
+| samples | 5 MB: model RAM | active / inactive leaves | 10 MB: model RAM | active / inactive leaves |
+|---|---|---|---|---|
+| 5k | 0.31 GB | 5965 / 4 | 0.31 GB | 5968 / 0 |
+| 10k | 0.53 GB | 8703 / 2144 | 0.58 GB | 11135 / 0 |
+| 15k | 0.59 GB | 9339 / 4416 | 0.84 GB | 15271 / 977 |
+| 20k | 0.59 GB | 9117 / 4907 | 0.93 GB | 15063 / 2457 |
+| 25k | 0.63 GB | 9437 / 5533 | 0.94 GB | 15377 / 3946 |
+| 30k | 0.64 GB | 8891 / 7977 | 0.96 GB | 15908 / 6698 |
+| 40k | 0.64 GB | 7480 / 2691 | — | — |
+
+Both levels flatten once the limit is hit (about 12k samples at 10 MB): model RAM stays below 1 GB, far under the 12.7 GB of
+Colab. 10 MB was kept (the value the user agreed to; closer to river's default, about 15,000 active leaves against 9,000 at
+5 MB). 10 MB was probed to 30k samples only.
+Time was about 20 s per 1000 samples for learning alone, as without the limit. The first probe (10 MB, peak RSS including a
+pickle of the model at every step) reached 8.3 GB at 24k samples; most of that was the pickling, not the model.
+
+**Other RAM savings.** The INSECTS features are held as one float64 numpy array instead of 355,275 Python tuples. `gc.collect()` runs before every checkpoint save.
+
 **Results.** Pending.
 
 ## TP/FN/FP by the paper's definition, not the script's (2026-12-22)
