@@ -82,5 +82,27 @@ class RaceCPTests(unittest.TestCase):
             RaceCP(model=None, distance="l2", measure="prototype_reassignment_impact")
 
 
+@unittest.skipUnless(importlib.metadata.version("river") == "0.22.0", "needs river 0.22.0")
+class RaceCPResetTreeTests(unittest.TestCase):
+    """insects_v2 crashed when a block arrived right after ARF had reset a tree (no root: leaf None)."""
+
+    def test_block_after_a_tree_reset(self):
+        model = rr.build_arf(3, 42)
+        setting = rr.Setting(explainer="APete", kw_args="alpha=0.05", block_size=100,
+                             measure="prototype_reassignment_impact", strategy="total", grace_period=4,
+                             distance="tree", criticism=True)
+        track = rr._Track(setting, model, n_samples=300)
+        ds = rr.make_stream("random_tree20", 42)
+        for _ in range(2):
+            block = ds.take(100)
+            for x, y in block:
+                model.learn_one(x, y)
+            track.feed(block, 0.0)
+        model.data[0] = model._new_base_model()  # what ARF does on a drift without a background tree
+        track.feed(ds.take(100), 0.0)
+        self.assertIsInstance(track.criticism_trace[-1], float)
+        self.assertIsInstance(track.mmd_trace[-1], float)
+        self.assertTrue(all(track.criticisms[-1].values()))
+
 if __name__ == "__main__":
     unittest.main()

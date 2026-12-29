@@ -28,8 +28,20 @@ def _leaf_mean(points: np.ndarray, reference: np.ndarray) -> np.ndarray:
     return total / (n_trees * len(reference))
 
 
+EMPTY_TREE_LEAF = -1  # leaf index used for a tree ARF has just reset (no root): leaf ids are id()s, never negative
+
+
+def leaf_array(leaves) -> np.ndarray:
+    """Leaf-index matrix as int64. predict_leaf_one gives None for a tree without a root; the tree distance treats
+    None == None as the same leaf, so every such point gets the same index here."""
+    a = np.asarray(leaves)
+    if a.dtype == object:
+        a = np.where(np.equal(a, None), EMPTY_TREE_LEAF, a).astype(np.int64)
+    return a
+
+
 def mean_kernel(points: np.ndarray, reference: np.ndarray) -> np.ndarray:
-    return _leaf_mean(np.asarray(points), np.asarray(reference))
+    return _leaf_mean(leaf_array(points), leaf_array(reference))
 
 
 def witness(points: np.ndarray, data: np.ndarray, prototypes: np.ndarray) -> np.ndarray:
@@ -49,7 +61,7 @@ def select_criticisms(leaves: np.ndarray, witness_values: np.ndarray, m: int, re
 
     With the regulariser, adding candidate c to the chosen set S multiplies det K_SS by 1 - k_cS K_SS^-1 k_Sc,
     so the gain is |w_c| + log(1 - k_cS K_SS^-1 k_Sc); a point that repeats a chosen one gains -inf."""
-    leaves = np.asarray(leaves)
+    leaves = leaf_array(leaves)
     score = np.abs(np.asarray(witness_values, dtype=float))
     chosen: list[int] = []
     for _ in range(min(m, len(leaves))):

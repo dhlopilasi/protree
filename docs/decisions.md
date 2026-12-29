@@ -656,6 +656,19 @@ pickle of the model at every step) reached 8.3 GB at 24k samples; most of that w
 
 **Other RAM savings.** The INSECTS features are held as one float64 numpy array instead of 355,275 Python tuples. `gc.collect()` runs before every checkpoint save.
 
+**Run log.** Session 1 (09:37–15:41 VN): RAM 5–7.7 GB, checkpoint 0.26–1.09 GB, rising and falling as ARF replaced
+trees; stopped cleanly at the 6 h deadline. Session 2 (from 16:29, resumed from the 15:41 checkpoint) crashed between
+20:45 and 21:15 with `TypeError: '<' not supported between instances of 'NoneType'` in `criticism._leaf_mean`.
+
+**Fix (criticism on a just-reset tree).** Right after ARF replaces a tree without a background tree, the new tree has no
+root and `predict_leaf_one` returns None for it. The tree distance of the original code compares leaves with `==`, so
+all points of such a tree count as one leaf (None == None). The criticism code counted leaves with `np.unique`, which
+cannot sort None. `criticism.leaf_array` now maps None to one index (-1; real leaf ids are `id()`s, never negative),
+which is the tree distance's own reading. Inputs without None are unchanged, so no earlier result changes, and the run
+resumes from its last checkpoint (20:45) with the same config hashes. Tests: `tests/test_criticism_empty_tree.py`, and
+`RaceCPResetTreeTests` in `tests/test_racecp.py` (fails with the Colab error without the fix). No synthetic run met
+this case: it would have crashed the same way.
+
 **Results.** Pending.
 
 ## TP/FN/FP by the paper's definition, not the script's (2026-12-22)
