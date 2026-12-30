@@ -13,7 +13,8 @@ from config import config_hash, load_config  # noqa: E402
 from replicate_racep import build_arf  # noqa: E402
 
 CFG = ROOT / "experiments" / "configs"
-INS = [p for p in sorted(CFG.glob("ins_crit_*.yaml"))]
+INS_ALL = sorted(CFG.glob("ins_crit_*.yaml"))  # insects_v2 (seed 42) and insects_seeds_v1 (seeds 1, 2)
+INS = [p for p in INS_ALL if not p.stem.endswith(("_s1", "_s2"))]  # insects_v2: one seed, so they can run together
 
 
 def _with(src: Path, extra: str) -> Path:
@@ -43,8 +44,8 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(changed, [])
 
     def test_insects_configs_limit_tree_size(self):
-        self.assertEqual(len(INS), 5)
-        for p in INS:
+        self.assertEqual((len(INS), len(INS_ALL)), (5, 13))
+        for p in INS_ALL:
             cfg = load_config(p)
             self.assertEqual((cfg.arf_max_size, cfg.arf_memory_estimate_period), (10.0, 6000), p.name)
             self.assertTrue(any("arf_max_size" in d for d in cfg.deviations), p.name)

@@ -13,6 +13,14 @@ same block (the expectation and variance of a stratified draw without replacemen
   region = post-drift. In a block that straddles the drift this also measures "new-concept share".
 - surprise: the sample's label disagrees with the majority of its K nearest neighbours in the previous block
   (model-free; applies to every stream).
+- novelty: the sample is farther from every point of its class in the previous block than 95 % of that class's
+  points are from each other (leave-one-out nearest-neighbour distance), or its class is absent there: a covariate
+  change (model-free; applies to every stream). Added for INSECTS (2026-12-30), whose drift is a change of the
+  feature distribution and whose changed region is unknown.
+
+INSECTS (real data, `experiments/insects.py`) is read from its CSV instead of regenerated, has no "region" target,
+and its features are standardised by the previous block's mean and std for the KNN targets: their scales differ by
+up to four orders of magnitude. The synthetic streams are left unscaled, so their earlier results do not change.
 
 Block types: "tp" = blocks of alarms that match a drift (paper rule, Sec. 6.2.1, i.e. where C shows an explanation); "ctrl" =
 stable blocks shortly before each drift, scored against that drift's region (a criticism that prefers the region
@@ -49,6 +57,7 @@ class Stream:
     drift_positions: list[int]
     drift_duration: int
     concepts: list[tuple]  # (old, new) concept state per drift
+    scale: bool = False  # standardise features by the previous block for the KNN targets (INSECTS)
 
 
 def concept_labels(kind: str, state, X: np.ndarray) -> np.ndarray:
@@ -66,7 +75,7 @@ def concept_labels(kind: str, state, X: np.ndarray) -> np.ndarray:
 
 def changed_region(stream: Stream, k: int) -> np.ndarray | None:
     """Points whose label differs between the concepts before and after drift k (all points on flip streams)."""
-    if stream.kind == "sea":
+    if stream.kind in ("sea", "insects"):
         return None
     if stream.kind == "flip":
         return np.ones(len(stream.y), dtype=bool)
@@ -85,6 +94,13 @@ def _state(gen, kind: str):
 
 
 def regenerate(name: str, seed: int, n: int = N_SAMPLES) -> Stream:
+    """The stream as the run saw it. INSECTS is read whole from its CSV (seed and n do not apply)."""
+    import insects
+
+    if name == insects.NAME:
+        ds = insects.InsectsStream()
+        return Stream(name, "insects", ds._features, np.asarray(ds._labels), list(ds.drift_position),
+                      ds.drift_duration, [(None, None)] * len(ds.drift_position), scale=True)
     from protree.data.named_stream import NamedStreamGeneratorFactory
 
     kind = KIND[name]
@@ -124,14 +140,47 @@ def expected_hits(y: np.ndarray, hit: np.ndarray, counts: dict) -> tuple[float, 
     return mean, var
 
 
+def _features(stream: Stream, start: int, C: int) -> tuple[np.ndarray, np.ndarray]:
+    """Previous block and this block; standardised by the previous block if the stream asks for it."""
+    prev, cur = stream.X[start - C:start], stream.X[start:start + C]
+    if stream.scale:
+        mu, sd = prev.mean(0), prev.std(0)
+        sd = np.where(sd > 0, sd, 1.0)
+        prev, cur = (prev - mu) / sd, (cur - mu) / sd
+    return prev, cur
+
+
 def surprise(stream: Stream, start: int, C: int) -> np.ndarray:
     """Per sample of block [start, start+C): label differs from the majority of its K nearest neighbours in the
     previous block."""
     from sklearn.neighbors import KNeighborsClassifier
 
-    ref = slice(start - C, start)
-    knn = KNeighborsClassifier(n_neighbors=min(K_NEIGHBOURS, C)).fit(stream.X[ref], stream.y[ref])
-    return knn.predict(stream.X[start:start + C]) != stream.y[start:start + C]
+    prev, cur = _features(stream, start, C)
+    knn = KNeighborsClassifier(n_neighbors=min(K_NEIGHBOURS, C)).fit(prev, stream.y[start - C:start])
+    return knn.predict(cur) != stream.y[start:start + C]
+
+
+NOVELTY_PERCENTILE = 95
+
+
+def novelty(stream: Stream, start: int, C: int) -> np.ndarray:
+    """Per sample of block [start, start+C): its distance to the nearest point of its class in the previous block
+    exceeds the 95th percentile of that class's leave-one-out nearest-neighbour distances there; a class with fewer
+    than two points in the previous block counts as novel."""
+    from sklearn.neighbors import NearestNeighbors
+
+    prev, cur = _features(stream, start, C)
+    y_prev, y_cur = stream.y[start - C:start], stream.y[start:start + C]
+    out = np.ones(len(y_cur), dtype=bool)
+    for cls in np.unique(y_cur):
+        ref = prev[y_prev == cls]
+        if len(ref) < 2:
+            continue
+        nn = NearestNeighbors(n_neighbors=2).fit(ref)
+        limit = np.percentile(nn.kneighbors(ref)[0][:, 1], NOVELTY_PERCENTILE)
+        mask = y_cur == cls
+        out[mask] = nn.kneighbors(cur[mask], n_neighbors=1)[0][:, 0] > limit
+    return out
 
 
 def blocks_to_score(run: dict, stream: Stream) -> list[tuple[str, int, int]]:
@@ -167,7 +216,7 @@ def score_run(run: dict, stream: Stream, field: str = "criticisms") -> tuple[lis
         start, dp = b * C, stream.drift_positions[k]
         crit = {_cls(c): list(v) for c, v in run[field][b].items()}
         yb = stream.y[start:start + C]
-        targets = {"surprise": surprise(stream, start, C)}
+        targets = {"surprise": surprise(stream, start, C), "novelty": novelty(stream, start, C)}
         if regions[k] is not None:
             post = np.arange(start, start + C) >= dp
             targets["region"] = regions[k][start:start + C] & (post if btype == "tp" else True)

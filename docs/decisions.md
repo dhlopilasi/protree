@@ -752,6 +752,111 @@ Against base (F1 on the 5 drifts and detection time; `results/insects_v2/summary
 - `results/insects_v2/summary_by_setting.csv`, `results/insects_v2/sweep_offline/sweep.csv`.
 - `experiments/registry.csv` (5 rows).
 
+## INSECTS: why PRI with A-PETE misses the drifts (diagnosis, 2026-12-30, offline)
+
+**Question.** At seed 42, base finds 0, 0 and 2 of the 5 INSECTS drifts with A-PETE (chunk 500, 1000, 2000), against
+5/5 with G_KM, and against 28–31 of 32 on the synthetic streams. Why? (User request 2026-12-30; no rerun, the
+recorded PRI and prototype-count traces of the Google Colab runs only.)
+
+**Method** (`experiments/diagnose_pri.py`, tests `tests/test_diagnose_pri.py`). Per run: the reference window of
+RACE-P's limit (blocks γ/2 … γ−1, i.e. samples 20 000–40 000 in all three A-PETE settings; limit = mean + 3 std)
+against the blocks outside the drift windows (median, MAD scaled to a std, 99th percentile); per drift, the largest
+PRI in its window (paper rule), its z-score against the reference and against the rest, and its rank among the
+non-drift blocks. Output: `results/insects_v2/pri_diagnosis/insects.csv` (5 insects_v2 runs) and `synthetic.csv` (the
+same settings on the 12 synthetic streams: crit_1000_g40, configs_v1 crit_500/crit_2000/crit_10pc, crit_5pc; 60 runs).
+
+**Results** (medians over drifts; synthetic = median over the 12 streams):
+
+| | A-PETE 500 / 1000 / 2000 on INSECTS | G_KM 10 / 20 pc on INSECTS | A-PETE on synthetic |
+|---|---|---|---|
+| reference std / MAD of the rest | 4.5 / 6.8 / 6.3 | 0.83 / 0.88 | 1.1–1.3 |
+| drift peak / 99th pct of non-drift PRI | 0.37 / 0.39 / 0.62 | 1.17 / 1.18 | 4.3–5.2 |
+| share of non-drift blocks below the drift peak | 0.88 / 0.89 / 0.97 | 1.00 / 1.00 | 1.00 |
+| z of the drift peak vs reference (alarm needs > 3) | 0.18 / 0.20 / 1.35 | 6.1 / 6.3 | 21–25 |
+| z of the drift peak vs the rest (robust) | 3.4 / 4.3 / 13.7 | 4.3 / 4.5 | 19–23 |
+| prototypes per block (mean; CV) | 6.6–6.9; 0.42–0.43 | 57 / 111; 0.08–0.09 | 6.8–7.2; 0.48–0.54 |
+
+**Reading.** Two causes add up.
+1. *Bursty PRI.* With A-PETE, PRI on INSECTS has bursts outside the drifts as large as or larger than the drift peaks:
+   the median drift peak is below the 99th percentile of the non-drift blocks. The drifts do raise PRI (robust z 3–14),
+   but no threshold separates them from the bursts. This is why the offline sweep's best A-PETE result is 2/3/13
+   (chunk 1000) and 4/1/5 (chunk 2000). On the synthetic streams the drift peaks are 4–5 times the 99th percentile.
+2. *Noisy reference window.* The reference window (20k–40k samples) falls on one of these bursts: its std is 4.5–6.8
+   times the robust spread of the rest (synthetic 1.1–1.3). The limit is therefore so high that even the drifts that do
+   stand out (chunk 1000: robust z 9–11 for the first two) are under it. At chunk 1000, PRI std / median PRI is 4.8 in
+   20k–40k and 0.4 in 40k–60k.
+- **Not the ARF size cap.** All five settings share one ARF pass (`n_settings_sharing_learning` = 5): the same capped
+  trees give clean PRI with G_KM (reference ≈ rest, drift peaks above every non-drift block). The difference lies in
+  the prototypes.
+- **Prototypes per class.** A-PETE picks about 7 prototypes per block on INSECTS and on the synthetic streams alike,
+  but INSECTS has 6 classes (synthetic: 2, RBF 3): about one prototype per class, with a count that varies a lot (CV
+  0.42). With one prototype for a class, replacing it moves the whole class, so PRI jumps; with 10 or 20 per class one
+  replacement moves little. This is a reading consistent with the data, not tested directly (the per-class counts are
+  not recorded).
+
+**Caveats.** One stream, one seed. The diagnosis does not change any result; it is not a new detector.
+
+## INSECTS: explanation quality of the criticisms (2026-12-30, offline)
+
+**Question.** Do the criticisms that variant C shows at an alarm point at what changed, on real data?
+
+**Method.** `experiments/explain_quality.py` now reads INSECTS from its CSV (sha256 checked; 0 label mismatches over
+71 138 recorded criticisms). INSECTS has no known changed region, so "region" is not scored. A new model-free target
+fits its drift, which changes the feature distribution:
+- **novelty**: the point is farther from every point of its class in the previous block than 95 % of that class's
+  points are from each other (leave-one-out nearest neighbour), or its class is absent there.
+- For INSECTS only, features are standardised by the previous block for both KNN targets (scales differ by up to 10^4).
+- The synthetic streams stay unscaled; their earlier "region" and "surprise" results are reproduced exactly (checked
+  against `results/configs_v1/explain_quality/`).
+- Lift = criticisms that hit / expected hits of a random stratified pick (1 = random). "tp" = blocks of base's alarms
+  that match a drift; "ctrl" = stable blocks 2–5 blocks before each drift.
+
+**Results** (all criticisms; `criticisms` / `change_criticisms`; `results/insects_v2/explain_quality/`, synthetic
+reference with novelty in `…/synthetic_ref/`, configs_v1 runs, seed 42):
+
+| Setting | INSECTS novelty tp | ctrl | INSECTS surprise tp | ctrl | synthetic novelty tp | ctrl |
+|---|---|---|---|---|---|---|
+| G_KM 10 pc | 1.35 / 1.50 | 1.37 / 1.84 | 1.12 / 1.12 | 1.15 / 1.23 | 1.31 / 1.36 | 1.98 / 1.89 |
+| G_KM 20 pc | 1.31 / 1.59 | 1.79 / 1.91 | 1.11 / 1.15 | 1.36 / 1.39 | 1.49 / 1.43 | 2.29 / 2.36 |
+| A-PETE 2000 | 0.66 / 0.67 (2 blocks) | 0.31 / 0.33 | 0.79 / 0.67 | 0.66 / 0.70 | 1.11 / 1.07 | 1.55 / 1.39 |
+| A-PETE 500, 1000 | no TP alarm | 0.32 / 0.45, 0.31 / 0.24 | — | 0.67 / 0.68, 0.68 / 0.67 | 0.95–1.06 | 1.22–1.73 |
+
+**Reading.**
+- With G_KM, criticisms do favour novel points at the drifts (1.3–1.6 times random). But they favour them as much or
+  more in stable blocks (1.4–1.9). So they point at atypical points, not specifically at what changed. This is the
+  same pattern as the synthetic streams, for surprise (configs_v1) and now for novelty.
+- With A-PETE on INSECTS, criticisms avoid novel and surprising points (0.24–0.45 and 0.66–0.70 times random), unlike
+  on the synthetic streams. A reading, not tested: with about one prototype per class, the witness function is large
+  wherever the data are dense and the single prototype is far, so criticisms land in dense regions, not on outliers.
+
+**Caveats.** One stream, one seed, 7–8 tp blocks with G_KM and 2 with A-PETE. novelty is our own target (not in the
+paper or MMD-critic); its 95 % cut is a free choice made before looking at the results.
+
+## Batch insects_seeds_v1: insects_v2 with ARF seeds 1 and 2 (2026-12-30, Colab)
+
+**Why.** insects_v2 is one stream and one seed. The user asked for more evidence on INSECTS (2026-12-30) along three lines:
+more seeds (this batch), an explanation-quality measure on INSECTS, and a diagnosis of why A-PETE fails there. No
+conclusion goes into the thesis text yet (user's instruction).
+
+**What a seed changes here.** INSECTS is a fixed file, so unlike seeds_v1 the data do not change with the seed; only the
+ARF does (Poisson weights, feature subsets, and so the trees, prototypes and tree distance). The spread over seeds is
+therefore model variance only.
+
+**Configs.** `ins_crit_<setting>_s1` and `_s2` for four settings: chunk 500 (γ 80), 1000 (γ 40), 2000 (γ 20) with
+A-PETE, and G_KM 10 per class. Each is the insects_v2 config plus `seed` and one deviation line; all other fields,
+including the ARF cap (10 MB, period 6000), are equal (`tests/test_colab_runner_notebook.py`). The seed-42 configs keep
+their hashes.
+
+**G_KM 20 per class is left out** (Claude's choice under the delegated authority; it can be added back). Its PRI took
+34 965 s at seed 42, more than half of the run, and it showed the same picture as 10 per class (all 5 drifts, base
+21–23 FP, criticism signals far fewer). Without it one seed is about 31 000 s of compute (17 006 s ARF + 3 692 s for
+the A-PETE settings + 10 293 s for 10 per class, insects_v2 times), about 9 h with checkpoints: two Colab sessions
+per seed instead of four.
+
+**Run.** `notebooks/colab_runner.ipynb`, batch insects_seeds_v1, one `SEED` at a time (Colab free allows one runtime).
+Output goes to `MyDrive/racep_replication/insects_seeds_v1/seed<SEED>/s1/`. `SESSION_HOURS = 6`; Run all again after
+each deadline to resume from the mid-stream checkpoint.
+
 ## TP/FN/FP by the paper's definition, not the script's (2026-12-22)
 
 **Finding.** The paper (Sec. 6.2.1, p. 8) counts a TP when an alarm falls at t ∈ [t_d − 1.5·C, t_d + D + 1.5·C].

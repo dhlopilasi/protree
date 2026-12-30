@@ -34,23 +34,25 @@ class ColabRunnerNotebookTests(unittest.TestCase):
         self.assertEqual(ns["OUT"],
                          f"/content/drive/MyDrive/racep_replication/{ns['BATCH']}/s{ns['SESSION']}")
 
-    def test_runs_the_insects_v2_batch(self):
-        # current batch insects_v2: the configs_v1 settings on INSECTS abrupt (imbalanced), seed 42, ARF trees capped
-        # at 10 MB (insects_v1 ran out of the Colab RAM, 2026-12-29)
+    def test_runs_the_insects_seeds_v1_batch(self):
+        # current batch insects_seeds_v1 (2026-12-30): insects_v2 repeated with ARF seeds 1 and 2; G_KM 20 per class is
+        # left out (about half the Colab time of a seed; same picture as 10 per class at seed 42)
         ns = self._first_cell()
-        self.assertEqual((ns["SEED"], ns["BATCH"]), (42, "insects_v2"))
+        self.assertIn(ns["SEED"], (1, 2))
+        self.assertEqual(ns["BATCH"], f"insects_seeds_v1/seed{ns['SEED']}")
         self.assertEqual(ns["SESSIONS"], {1: ["insects_abrupt_imbalanced"]})
-        expected = {"ins_crit_1000_g40_tree_a0.05", "ins_crit_500_g80_tree_a0.05", "ins_crit_2000_g20_tree_a0.05",
-                    "ins_crit_10pc_g40_G_KM_tree", "ins_crit_20pc_g40_G_KM_tree"}
-        self.assertEqual((len(ns["CONFIGS"]), set(ns["CONFIGS"])), (5, expected))
-        for c in ns["CONFIGS"]:
-            cfg = load_config(CONFIGS / f"{c}.yaml")
-            self.assertEqual((cfg.streams, cfg.seed, cfg.role), (("insects_abrupt_imbalanced",), 42, "criticism"))
-            self.assertEqual((cfg.arf_max_size, cfg.arf_memory_estimate_period), (10.0, 6000))
-            twin = load_config(CONFIGS / f"{c.removeprefix('ins_')}.yaml" if (CONFIGS / f"{c.removeprefix('ins_')}.yaml").exists()
-                               else CONFIGS / f"{c.removeprefix('ins_')}_cc.yaml")
-            for f in ("explainer", "kw_args", "chunk_size", "grace_period", "distance", "n_trees", "measure", "strategy"):
-                self.assertEqual(getattr(cfg, f), getattr(twin, f), (c, f))  # same settings as configs_v1
+        settings = {"1000_g40_tree_a0.05", "500_g80_tree_a0.05", "2000_g20_tree_a0.05", "10pc_g40_G_KM_tree"}
+        self.assertEqual((len(ns["CONFIGS"]), set(ns["CONFIGS"])),
+                         (4, {f"ins_crit_{s}_s{ns['SEED']}" for s in settings}))
+        for seed in (1, 2):
+            for s in settings:
+                cfg = load_config(CONFIGS / f"ins_crit_{s}_s{seed}.yaml")
+                twin = load_config(CONFIGS / f"ins_crit_{s}.yaml")  # the insects_v2 run at seed 42
+                self.assertEqual((cfg.streams, cfg.seed, cfg.role), (("insects_abrupt_imbalanced",), seed, "criticism"))
+                self.assertEqual(cfg.deviations[:-1], twin.deviations)
+                for f in ("explainer", "kw_args", "chunk_size", "grace_period", "distance", "n_trees", "measure",
+                          "strategy", "prototype_sel", "n_prototypes", "arf_max_size", "arf_memory_estimate_period"):
+                    self.assertEqual(getattr(cfg, f), getattr(twin, f), (s, seed, f))
 
     def test_insects_csv_fetched_on_colab_before_the_run(self):
         cells = code_cells()
