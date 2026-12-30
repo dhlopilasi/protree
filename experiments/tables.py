@@ -197,7 +197,8 @@ def validate(groups: list[Group], streams: list[str] = STREAMS) -> None:
     problems: list[str] = []
     paper_ids = {g.group_id for g in groups if g.role == "paper"}
     for g in groups:
-        missing = [s for s in streams if s not in g.cells]
+        # The paper has rows only for its 12 streams; a stream outside it (e.g. INSECTS) is required of our groups only.
+        missing = [s for s in streams if s not in g.cells and (g.role != "paper" or s in STREAMS)]
         if missing:
             problems.append(f"{g.group_id}: missing streams: {', '.join(missing)}")
         if g.role == "paper":

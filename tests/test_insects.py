@@ -17,6 +17,7 @@ from replicate_racep import N_SAMPLES, Setting, _Track, make_stream, track_sampl
 from streams import ALL_STREAMS, DISPLAY_LATEX, DISPLAY_PLAIN, N_DRIFTS, STREAMS  # noqa: E402
 
 NAME = "insects_abrupt_imbalanced"
+CFG = ROOT / "experiments" / "configs"
 PAPER_DRIFTS = [83859, 128651, 182320, 242883, 268380]  # Souza et al. 2020, Table 2
 
 
@@ -120,6 +121,52 @@ class ConfigTests(unittest.TestCase):
         finally:
             run_all.run_many = orig
         self.assertEqual(calls, [])  # the config does not list insects, so nothing runs, but no argparse error
+
+
+class TableTests(unittest.TestCase):
+    """Table 4-format outputs for INSECTS (batch insects_v2): the paper has no INSECTS row, so its cells read "—"."""
+
+    def _make(self, streams):
+        import csv
+        import io
+        from contextlib import redirect_stdout
+
+        sys.path.insert(0, str(ROOT / "tests"))
+        from tests._fixtures import REFERENCE, full_runs, tmpdir
+        import make_table
+
+        base = CFG / "base_ins_1000_g40_tree_a0.05.yaml"
+        crit = CFG / "critB_ins_1000_g40_tree_a0.05.yaml"
+        args = ["--reference", str(REFERENCE), "--streams", *streams]
+        for c in (base, crit):
+            args += ["--group", str(full_runs(c, alarms=(83000,), drift_positions=PAPER_DRIFTS)), str(c)]
+        out = tmpdir() / "out"
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            code = make_table.main(args + ["--out", str(out)])
+        rows = []
+        if code == 0:
+            with (out / "table4_wide.csv").open(encoding="utf-8-sig") as fh:
+                rows = list(csv.reader(fh))
+        return code, buf.getvalue(), out, rows
+
+    def test_table_for_a_stream_outside_the_paper(self):
+        code, log, out, rows = self._make([NAME])
+        self.assertEqual(code, 0, log)
+        row = next(r for r in rows if r and r[0] == DISPLAY_PLAIN[NAME])
+        paper_cols = [i for i, v in enumerate(rows[0]) if v == "RACE-P"][:1]
+        self.assertTrue(paper_cols)
+        self.assertEqual(row[paper_cols[0]:paper_cols[0] + 3], ["—", "—", "—"])  # paper group 1 (no INSECTS)
+        self.assertIn("1", row)  # our TP (1 of 5 drifts: alarm 83000 matches drift 83859)
+        self.assertIn("INSECTS", (out / "compare_critB_ins_1000_g40_tree_a0.05.md").read_text("utf-8"))
+        self.assertIn("INSECTS", (out / "table4.tex").read_text("utf-8"))
+        self.assertEqual(sum(1 for r in rows if r and r[0] in (DISPLAY_PLAIN[s] for s in STREAMS)), 12)
+
+    def test_paper_streams_still_required_of_our_groups(self):
+        code, log, _, _ = self._make([NAME, "mixed1"])
+        self.assertEqual(code, 1)
+        self.assertIn("base_ins_1000_g40_tree_a0.05: missing streams: mixed1", log)
+        self.assertNotIn("paper_racep_apete_1000_dynamic: missing streams", log)
 
 
 if __name__ == "__main__":

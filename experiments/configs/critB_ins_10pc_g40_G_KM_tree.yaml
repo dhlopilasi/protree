@@ -1,0 +1,33 @@
+# variant B (thesis): criticism witness instead of PRI.
+# Derived offline from ins_crit_10pc_g40_G_KM_tree (batch insects_v2, INSECTS abrupt (imbalanced), derive_criticism.py); environment: Google Colab.
+name: critB_ins_10pc_g40_G_KM_tree
+role: criticism
+pairs_with: paper_racep_apete_1000_5pc
+algorithm: RACE-P
+prototype_sel: G_KM
+chunk_size: 1000
+n_prototypes: 10 per class
+explainer: G_KM
+kw_args: n_prototypes=10
+grace_period: 40
+distance: tree
+n_trees: 100
+measure: criticism_witness
+strategy: total
+streams:
+- insects_abrupt_imbalanced
+arf_max_size: 10
+arf_memory_estimate_period: 6000
+deviations:
+- 'ARF arf_max_size=10 MB per tree, arf_memory_estimate_period=6000 (river defaults 100 MB and 2,000,000,
+  never reached on the 12 synthetic streams): batch insects_v1 ran out of the 12.7 GB RAM of Colab free;
+  over the limit river stops splitting the least promising leaves'
+- 'stream INSECTS abrupt (imbalanced) (Souza et al. 2020): real data outside the paper, 355,275 rows,
+  33 features, 6 classes, 5 abrupt drifts; features and labels used as in the file'
+- 'G_KM: a class with fewer points in a chunk than n_prototypes gets all its points as prototypes (the
+  original code fails there; classes with enough points are unchanged)'
+- 'selector G_KM with n_prototypes=10: not in the paper (its fixed setting is 5 per class); supplementary
+  setting'
+- distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)
+- grace_period=40 from Fig. 4 (code default is 20)
+- 'variant B (thesis): criticism witness instead of PRI'

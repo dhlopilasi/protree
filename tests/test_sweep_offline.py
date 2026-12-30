@@ -38,3 +38,34 @@ class GammaGridTest(unittest.TestCase):
         # chunk 500 -> gamma 80, 1000 -> 40, 2000 -> 20, 3000 -> 13 (same reference samples 20000-40000 or the paper's)
         for chunk, gamma in ((500, 80), (1000, 40), (2000, 20), (3000, 13)):
             self.assertIn(gamma, gammas_for(chunk))
+
+
+class StreamCountTest(unittest.TestCase):
+    """A batch on one stream outside the paper (insects_v2) is swept with --n-streams 1; the default stays 12."""
+
+    def _run_dir(self):
+        import json
+        import tempfile
+        d = Path(tempfile.mkdtemp())
+        trace = [None] + [0.1 + 0.01 * (i % 3) for i in range(1, 60)]
+        trace[45] = 0.5
+        run = {"block_size": 1000, "drift_duration": 1, "drift_positions": [45000], "metric_trace": trace,
+               "criticism_trace": trace, "mmd_trace": trace, "n_prototypes_trace": [3] * 60}
+        (d / "ins_crit__insects_abrupt_imbalanced.json").write_text(json.dumps(run))
+        return d
+
+    def test_default_requires_12_streams(self):
+        from sweep_offline import main
+        d = self._run_dir()
+        with self.assertRaises(SystemExit) as e:
+            main([f"42:x:{d}", "--out", str(d / "out")])
+        self.assertIn("expected 12 streams, found 1", str(e.exception))
+
+    def test_n_streams_one(self):
+        import csv
+        from sweep_offline import main
+        d = self._run_dir()
+        main([f"42:x:{d}", "--out", str(d / "out"), "--n-streams", "1"])
+        with (d / "out" / "sweep.csv").open() as fh:
+            rows = [r for r in csv.DictReader(fh) if r["signal"] == "base" and r["gamma"] == "40" and r["k"] == "3.0"]
+        self.assertEqual([(r["TP"], r["FN"], r["n_streams"]) for r in rows], [("1", "0", "1")])

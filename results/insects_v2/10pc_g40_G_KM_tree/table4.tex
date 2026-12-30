@@ -1,0 +1,90 @@
+\begin{tabular}{lrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr}
+\toprule
+Algorithm & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{4}{c}{RACE-P} & \multicolumn{5}{c}{ADWIN} & \multicolumn{7}{c}{Page–Hinkley} \\
+Prototype sel. & \multicolumn{4}{c}{A-PETE} & \multicolumn{4}{c}{A-PETE} & \multicolumn{4}{c}{A-PETE} & \multicolumn{4}{c}{G\_KM} & \multicolumn{4}{c}{G\_KM} & \multicolumn{4}{c}{G\_KM} & \multicolumn{4}{c}{G\_KM} & \multicolumn{4}{c}{G\_KM} & \multicolumn{4}{c}{G\_KM} & \multicolumn{4}{c}{G\_KM} & \multicolumn{4}{c}{G\_KM} & \multicolumn{5}{c}{n/a} & \multicolumn{7}{c}{n/a} \\
+Chunk size & \multicolumn{4}{c}{1000} & \multicolumn{4}{c}{3000} & \multicolumn{4}{c}{1000} & \multicolumn{4}{c}{1000} & \multicolumn{4}{c}{1000} & \multicolumn{4}{c}{1000} & \multicolumn{4}{c}{1000} & \multicolumn{4}{c}{1000} & \multicolumn{4}{c}{1000} & \multicolumn{4}{c}{1000} & \multicolumn{4}{c}{1000} & \multicolumn{5}{c}{1000} & \multicolumn{7}{c}{1000} \\
+No. prototypes & \multicolumn{4}{c}{dynamic} & \multicolumn{4}{c}{dynamic} & \multicolumn{4}{c}{5 per class} & \multicolumn{4}{c}{10 per class} & \multicolumn{4}{c}{10 per class} & \multicolumn{4}{c}{10 per class} & \multicolumn{4}{c}{10 per class} & \multicolumn{4}{c}{10 per class} & \multicolumn{4}{c}{10 per class} & \multicolumn{4}{c}{10 per class} & \multicolumn{4}{c}{10 per class} & \multicolumn{5}{c}{n/a} & \multicolumn{7}{c}{n/a} \\
+\cmidrule(lr){2-5} \cmidrule(lr){6-9} \cmidrule(lr){10-13} \cmidrule(lr){14-17} \cmidrule(lr){18-21} \cmidrule(lr){22-25} \cmidrule(lr){26-29} \cmidrule(lr){30-33} \cmidrule(lr){34-37} \cmidrule(lr){38-41} \cmidrule(lr){42-45} \cmidrule(lr){46-50} \cmidrule(lr){51-57}
+Data stream & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & Time [s]$^\dagger$ & TP & FN & FP & $\delta$ & Time [s]$^\dagger$ & TP & FN & FP & $\delta$ & $\lambda$ & $\alpha$ & Time [s]$^\dagger$ \\
+\midrule
+Mixed$_1$ & 1 & 0 & 1 & — & 1 & 0 & 0 & — & 1 & 0 & 0 & — &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & 1 & 0 & 1 & .030 & — & 1 & 0 & 0 & .005 & 3.0 & .999 & — \\
+Plane$_{100}$ & 4 & 0 & 1 & — & 4 & 0 & 0 & — & 4 & 0 & 0 & — &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & 3 & 1 & 0 & .400 & — & 4 & 0 & 0 & .010 & .3 & .997 & — \\
+Plane$_{1000}$ & 3 & 0 & 2 & — & 3 & 0 & 0 & — & 3 & 0 & 0 & — &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & 3 & 1 & 0 & .400 & — & 4 & 0 & 0 & .010 & .3 & .997 & — \\
+Plane$_{5000}$ & 1 & 1 & 6 & — & 2 & 0 & 0 & — & 2 & 0 & 2 & — &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & 2 & 0 & 0 & .010 & — & 2 & 0 & 0 & .050 & 2.0 & .999 & — \\
+Random Tree$_{20}$ & 3 & 0 & 1 & — & 3 & 0 & 2 & — & 3 & 0 & 0 & — &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & 2 & 1 & 1 & .020 & — & 3 & 0 & 0 & .200 & .5 & .997 & — \\
+Random Tree$_{500}$ & 3 & 0 & 0 & — & 3 & 0 & 0 & — & 3 & 0 & 0 & — &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & 3 & 0 & 0 & .800 & — & 3 & 0 & 0 & .020 & 0.5 & .999 & — \\
+RBF$_1$ & 3 & 0 & 7 & — & 3 & 0 & 0 & — & 3 & 0 & 1 & — &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & 2 & 1 & 1 & .010 & — & 3 & 0 & 0 & .010 & 1.5 & .999 & — \\
+RBF$_{3000}$ & 2 & 0 & 10 & — & 2 & 0 & 0 & — & 2 & 0 & 2 & — &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & 2 & 0 & 2 & .010 & — & 2 & 0 & 0 & .020 & 4.0 & .999 & — \\
+SEA$_1$ & 0 & 2 & 2 & — & 0 & 2 & 0 & — & 0 & 2 & 1 & — &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & 1 & 1 & 1 & .002 & — & 1 & 1 & 0 & .002 & .1 & .995 & — \\
+Sine$_1$ & 4 & 0 & 4 & — & 4 & 0 & 0 & — & 4 & 0 & 2 & — &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & 2 & 2 & 0 & .300 & — & 4 & 0 & 0 & .002 & 0.2 & .999 & — \\
+Sine$_{500}$ & 3 & 0 & 0 & — & 3 & 0 & 0 & — & 3 & 0 & 0 & — &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & 3 & 0 & 0 & .300 & — & 3 & 0 & 0 & .100 & 0.5 & .999 & — \\
+STAGGER$_1$ & 2 & 0 & 0 & — & 2 & 0 & 0 & — & 2 & 0 & 0 & — &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & 1 & 1 & 0 & .800 & — & 2 & 0 & 0 & .100 & 0.5 & .999 & — \\
+INSECTS abrupt (imbal.) & — & — & — & — & — & — & — & — & — & — & — & — & 5 & 0 & 23 & 26915.4 & 5 & 0 & 25 & 27299.4 & 5 & 0 & 2 & 27299.4 & 5 & 0 & 4 & 17735.4 & 5 & 0 & 14 & 17735.4 & 5 & 0 & 2 & 17727.8 & 5 & 0 & 23 & 27298.5 & 4 & 1 & 3 & 17707.4 & — & — & — & — & — & — & — & — & — & — & — & — \\
+\bottomrule
+\end{tabular}
+
+$^\dagger$ Time [s]: total wall-clock time per stream (ARF learning + prototype selection + detection); — = not reported in the paper.\\
+TP/FN/FP of our groups: the paper's definition (Sec. 6.2.1), an alarm at t detects the drift at t\_d if t ∈ [t\_d − 1.5·C, t\_d + D + 1.5·C].\\
+base\_ins\_10pc\_g40\_G\_KM\_tree: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit d7284e4, grace 40, distance tree; np.in1d→np.isin compatibility fix.\\
+base\_ins\_10pc\_g40\_G\_KM\_tree deviation: ARF arf\_max\_size=10 MB per tree, arf\_memory\_estimate\_period=6000 (river defaults 100 MB and 2,000,000, never reached on the 12 synthetic streams): batch insects\_v1 ran out of the 12.7 GB RAM of Colab free; over the limit river stops splitting the least promising leaves\\
+base\_ins\_10pc\_g40\_G\_KM\_tree deviation: stream INSECTS abrupt (imbalanced) (Souza et al. 2020): real data outside the paper, 355,275 rows, 33 features, 6 classes, 5 abrupt drifts; features and labels used as in the file\\
+base\_ins\_10pc\_g40\_G\_KM\_tree deviation: G\_KM: a class with fewer points in a chunk than n\_prototypes gets all its points as prototypes (the original code fails there; classes with enough points are unchanged)\\
+base\_ins\_10pc\_g40\_G\_KM\_tree deviation: selector G\_KM with n\_prototypes=10: not in the paper (its fixed setting is 5 per class); supplementary setting\\
+base\_ins\_10pc\_g40\_G\_KM\_tree deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)\\
+base\_ins\_10pc\_g40\_G\_KM\_tree deviation: grace\_period=40 from Fig. 4 (code default is 20)\\
+critA\_or\_ins\_10pc\_g40\_G\_KM\_tree: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit d7284e4, grace 40, distance tree; np.in1d→np.isin compatibility fix.\\
+critA\_or\_ins\_10pc\_g40\_G\_KM\_tree deviation: ARF arf\_max\_size=10 MB per tree, arf\_memory\_estimate\_period=6000 (river defaults 100 MB and 2,000,000, never reached on the 12 synthetic streams): batch insects\_v1 ran out of the 12.7 GB RAM of Colab free; over the limit river stops splitting the least promising leaves\\
+critA\_or\_ins\_10pc\_g40\_G\_KM\_tree deviation: stream INSECTS abrupt (imbalanced) (Souza et al. 2020): real data outside the paper, 355,275 rows, 33 features, 6 classes, 5 abrupt drifts; features and labels used as in the file\\
+critA\_or\_ins\_10pc\_g40\_G\_KM\_tree deviation: G\_KM: a class with fewer points in a chunk than n\_prototypes gets all its points as prototypes (the original code fails there; classes with enough points are unchanged)\\
+critA\_or\_ins\_10pc\_g40\_G\_KM\_tree deviation: selector G\_KM with n\_prototypes=10: not in the paper (its fixed setting is 5 per class); supplementary setting\\
+critA\_or\_ins\_10pc\_g40\_G\_KM\_tree deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)\\
+critA\_or\_ins\_10pc\_g40\_G\_KM\_tree deviation: grace\_period=40 from Fig. 4 (code default is 20)\\
+critA\_or\_ins\_10pc\_g40\_G\_KM\_tree deviation: variant A (thesis): alarm if PRI or the criticism witness exceeds its own mean + 3 std\\
+critA\_and\_ins\_10pc\_g40\_G\_KM\_tree: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit d7284e4, grace 40, distance tree; np.in1d→np.isin compatibility fix.\\
+critA\_and\_ins\_10pc\_g40\_G\_KM\_tree deviation: ARF arf\_max\_size=10 MB per tree, arf\_memory\_estimate\_period=6000 (river defaults 100 MB and 2,000,000, never reached on the 12 synthetic streams): batch insects\_v1 ran out of the 12.7 GB RAM of Colab free; over the limit river stops splitting the least promising leaves\\
+critA\_and\_ins\_10pc\_g40\_G\_KM\_tree deviation: stream INSECTS abrupt (imbalanced) (Souza et al. 2020): real data outside the paper, 355,275 rows, 33 features, 6 classes, 5 abrupt drifts; features and labels used as in the file\\
+critA\_and\_ins\_10pc\_g40\_G\_KM\_tree deviation: G\_KM: a class with fewer points in a chunk than n\_prototypes gets all its points as prototypes (the original code fails there; classes with enough points are unchanged)\\
+critA\_and\_ins\_10pc\_g40\_G\_KM\_tree deviation: selector G\_KM with n\_prototypes=10: not in the paper (its fixed setting is 5 per class); supplementary setting\\
+critA\_and\_ins\_10pc\_g40\_G\_KM\_tree deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)\\
+critA\_and\_ins\_10pc\_g40\_G\_KM\_tree deviation: grace\_period=40 from Fig. 4 (code default is 20)\\
+critA\_and\_ins\_10pc\_g40\_G\_KM\_tree deviation: variant A (thesis): alarm if PRI and the criticism witness both exceed their mean + 3 std\\
+critB\_ins\_10pc\_g40\_G\_KM\_tree: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit d7284e4, grace 40, distance tree; np.in1d→np.isin compatibility fix.\\
+critB\_ins\_10pc\_g40\_G\_KM\_tree deviation: ARF arf\_max\_size=10 MB per tree, arf\_memory\_estimate\_period=6000 (river defaults 100 MB and 2,000,000, never reached on the 12 synthetic streams): batch insects\_v1 ran out of the 12.7 GB RAM of Colab free; over the limit river stops splitting the least promising leaves\\
+critB\_ins\_10pc\_g40\_G\_KM\_tree deviation: stream INSECTS abrupt (imbalanced) (Souza et al. 2020): real data outside the paper, 355,275 rows, 33 features, 6 classes, 5 abrupt drifts; features and labels used as in the file\\
+critB\_ins\_10pc\_g40\_G\_KM\_tree deviation: G\_KM: a class with fewer points in a chunk than n\_prototypes gets all its points as prototypes (the original code fails there; classes with enough points are unchanged)\\
+critB\_ins\_10pc\_g40\_G\_KM\_tree deviation: selector G\_KM with n\_prototypes=10: not in the paper (its fixed setting is 5 per class); supplementary setting\\
+critB\_ins\_10pc\_g40\_G\_KM\_tree deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)\\
+critB\_ins\_10pc\_g40\_G\_KM\_tree deviation: grace\_period=40 from Fig. 4 (code default is 20)\\
+critB\_ins\_10pc\_g40\_G\_KM\_tree deviation: variant B (thesis): criticism witness instead of PRI\\
+critBn\_ins\_10pc\_g40\_G\_KM\_tree: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit d7284e4, grace 40, distance tree; np.in1d→np.isin compatibility fix.\\
+critBn\_ins\_10pc\_g40\_G\_KM\_tree deviation: ARF arf\_max\_size=10 MB per tree, arf\_memory\_estimate\_period=6000 (river defaults 100 MB and 2,000,000, never reached on the 12 synthetic streams): batch insects\_v1 ran out of the 12.7 GB RAM of Colab free; over the limit river stops splitting the least promising leaves\\
+critBn\_ins\_10pc\_g40\_G\_KM\_tree deviation: stream INSECTS abrupt (imbalanced) (Souza et al. 2020): real data outside the paper, 355,275 rows, 33 features, 6 classes, 5 abrupt drifts; features and labels used as in the file\\
+critBn\_ins\_10pc\_g40\_G\_KM\_tree deviation: G\_KM: a class with fewer points in a chunk than n\_prototypes gets all its points as prototypes (the original code fails there; classes with enough points are unchanged)\\
+critBn\_ins\_10pc\_g40\_G\_KM\_tree deviation: selector G\_KM with n\_prototypes=10: not in the paper (its fixed setting is 5 per class); supplementary setting\\
+critBn\_ins\_10pc\_g40\_G\_KM\_tree deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)\\
+critBn\_ins\_10pc\_g40\_G\_KM\_tree deviation: grace\_period=40 from Fig. 4 (code default is 20)\\
+critBn\_ins\_10pc\_g40\_G\_KM\_tree deviation: variant Bn (thesis, post-hoc, designed after seeing crit\_v1): criticism witness minus its linear fit on the previous block's prototype count (fit on the reference window only)\\
+critBf\_ins\_10pc\_g40\_G\_KM\_tree: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit d7284e4, grace 40, distance tree; np.in1d→np.isin compatibility fix.\\
+critBf\_ins\_10pc\_g40\_G\_KM\_tree deviation: ARF arf\_max\_size=10 MB per tree, arf\_memory\_estimate\_period=6000 (river defaults 100 MB and 2,000,000, never reached on the 12 synthetic streams): batch insects\_v1 ran out of the 12.7 GB RAM of Colab free; over the limit river stops splitting the least promising leaves\\
+critBf\_ins\_10pc\_g40\_G\_KM\_tree deviation: stream INSECTS abrupt (imbalanced) (Souza et al. 2020): real data outside the paper, 355,275 rows, 33 features, 6 classes, 5 abrupt drifts; features and labels used as in the file\\
+critBf\_ins\_10pc\_g40\_G\_KM\_tree deviation: G\_KM: a class with fewer points in a chunk than n\_prototypes gets all its points as prototypes (the original code fails there; classes with enough points are unchanged)\\
+critBf\_ins\_10pc\_g40\_G\_KM\_tree deviation: selector G\_KM with n\_prototypes=10: not in the paper (its fixed setting is 5 per class); supplementary setting\\
+critBf\_ins\_10pc\_g40\_G\_KM\_tree deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)\\
+critBf\_ins\_10pc\_g40\_G\_KM\_tree deviation: grace\_period=40 from Fig. 4 (code default is 20)\\
+critBf\_ins\_10pc\_g40\_G\_KM\_tree deviation: variant Bf (thesis, post-hoc, designed after seeing crit\_v1): criticism witness over a fixed 5 criticisms per class instead of one per previous prototype\\
+critC\_ins\_10pc\_g40\_G\_KM\_tree: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit d7284e4, grace 40, distance tree; np.in1d→np.isin compatibility fix.\\
+critC\_ins\_10pc\_g40\_G\_KM\_tree deviation: ARF arf\_max\_size=10 MB per tree, arf\_memory\_estimate\_period=6000 (river defaults 100 MB and 2,000,000, never reached on the 12 synthetic streams): batch insects\_v1 ran out of the 12.7 GB RAM of Colab free; over the limit river stops splitting the least promising leaves\\
+critC\_ins\_10pc\_g40\_G\_KM\_tree deviation: stream INSECTS abrupt (imbalanced) (Souza et al. 2020): real data outside the paper, 355,275 rows, 33 features, 6 classes, 5 abrupt drifts; features and labels used as in the file\\
+critC\_ins\_10pc\_g40\_G\_KM\_tree deviation: G\_KM: a class with fewer points in a chunk than n\_prototypes gets all its points as prototypes (the original code fails there; classes with enough points are unchanged)\\
+critC\_ins\_10pc\_g40\_G\_KM\_tree deviation: selector G\_KM with n\_prototypes=10: not in the paper (its fixed setting is 5 per class); supplementary setting\\
+critC\_ins\_10pc\_g40\_G\_KM\_tree deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)\\
+critC\_ins\_10pc\_g40\_G\_KM\_tree deviation: grace\_period=40 from Fig. 4 (code default is 20)\\
+critC\_ins\_10pc\_g40\_G\_KM\_tree deviation: variant C (thesis): PRI alarms; criticisms only explain the chunk\\
+critMMD\_ins\_10pc\_g40\_G\_KM\_tree: Google Colab, Python 3.13.18, numpy 2.4.6, pandas 2.2.3, river 0.22.0, scikit-learn 1.6.1, commit d7284e4, grace 40, distance tree; np.in1d→np.isin compatibility fix.\\
+critMMD\_ins\_10pc\_g40\_G\_KM\_tree deviation: ARF arf\_max\_size=10 MB per tree, arf\_memory\_estimate\_period=6000 (river defaults 100 MB and 2,000,000, never reached on the 12 synthetic streams): batch insects\_v1 ran out of the 12.7 GB RAM of Colab free; over the limit river stops splitting the least promising leaves\\
+critMMD\_ins\_10pc\_g40\_G\_KM\_tree deviation: stream INSECTS abrupt (imbalanced) (Souza et al. 2020): real data outside the paper, 355,275 rows, 33 features, 6 classes, 5 abrupt drifts; features and labels used as in the file\\
+critMMD\_ins\_10pc\_g40\_G\_KM\_tree deviation: G\_KM: a class with fewer points in a chunk than n\_prototypes gets all its points as prototypes (the original code fails there; classes with enough points are unchanged)\\
+critMMD\_ins\_10pc\_g40\_G\_KM\_tree deviation: selector G\_KM with n\_prototypes=10: not in the paper (its fixed setting is 5 per class); supplementary setting\\
+critMMD\_ins\_10pc\_g40\_G\_KM\_tree deviation: distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)\\
+critMMD\_ins\_10pc\_g40\_G\_KM\_tree deviation: grace\_period=40 from Fig. 4 (code default is 20)\\
+critMMD\_ins\_10pc\_g40\_G\_KM\_tree deviation: ablation of B (thesis): MMD between the chunk and the previous prototypes instead of PRI\\

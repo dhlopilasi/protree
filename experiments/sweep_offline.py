@@ -55,6 +55,8 @@ def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("runs", nargs="+", help="SEED:SETTING:DIR with RaceCP run JSONs")
     p.add_argument("--out", required=True, type=Path)
+    p.add_argument("--n-streams", dest="n_streams", type=int, default=12,
+                   help="streams expected per DIR (12 = the paper's; 1 for a batch on one extra stream, e.g. INSECTS)")
     a = p.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
     signals = list(SIGNALS) + ["critBn", "critA_or", "critA_and"]
@@ -62,8 +64,8 @@ def main(argv: list[str] | None = None) -> None:
     for spec in a.runs:
         seed, setting, d = spec.split(":", 2)
         files = sorted(Path(d).glob("*__*.json"))
-        if len(files) != 12:
-            sys.exit(f"{d}: expected 12 streams, found {len(files)}")
+        if len(files) != a.n_streams:
+            sys.exit(f"{d}: expected {a.n_streams} streams, found {len(files)}")
         for f in files:
             run = json.loads(f.read_text())
             C, D = run["block_size"], run["drift_duration"]

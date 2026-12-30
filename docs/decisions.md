@@ -669,7 +669,88 @@ resumes from its last checkpoint (20:45) with the same config hashes. Tests: `te
 `RaceCPResetTreeTests` in `tests/test_racecp.py` (fails with the Colab error without the fix). No synthetic run met
 this case: it would have crashed the same way.
 
-**Results.** Pending.
+**Run log (continued).** Session 3 (23:45 → 05:47 VN, Dec 30, commit `d7284e4`, resumed from the 20:45 checkpoint)
+passed the crash point and stopped at its deadline. Session 4 (07:53 → 10:58 VN) finished all five settings. Sessions
+1–2 ran on `1c88abb`, which differs from `d7284e4` only in the None-leaf fix (no effect on inputs without None); runs
+record the last commit and `resumed_from_checkpoint: 3`. Compute time up to the last checkpoint of each session, summed over sessions (`time_wall_s`):
+69 530 s (19.3 h), against the estimated 17 h; the 20:45–crash stretch of session 2 is not counted.
+
+**Results** (Google Colab free, river 0.22.0, seed 42, one stream, 5 drifts; run_ids
+`ins_crit_<setting>__insects_abrupt_imbalanced` and the 40 derived `<variant>_ins_<setting>__insects_abrupt_imbalanced`).
+All five runs pass the provenance checks: config hash equal to the shipped config, clean tree, environment, river
+version, seed, and the PRI trace reproducing the recorded alarms (`derive_criticism.py`). The paper and the script rule
+give the same TP/FN/FP here: every drift is abrupt (D = 1).
+
+TP/FN/FP (paper rule, 5 drifts):
+
+| Variant | Chunk 500, γ 80 | Chunk 1000, γ 40 | Chunk 2000, γ 20 | 10 per class | 20 per class |
+|---|---|---|---|---|---|
+| base (= C) | 0/5/2 | 0/5/1 | 2/3/2 | 5/0/23 | 5/0/21 |
+| A-OR | 0/5/18 | 1/4/13 | 3/2/9 | 5/0/25 | 5/0/24 |
+| A-AND | 0/5/0 | 0/5/0 | 0/5/0 | 5/0/2 | 5/0/4 |
+| B | 0/5/16 | 1/4/12 | 2/3/7 | 5/0/4 | 5/0/7 |
+| Bn | 1/4/32 | 3/2/16 | 2/3/15 | 5/0/14 | 5/0/16 |
+| Bf | 1/4/5 | 1/4/7 | 0/5/6 | 5/0/2 | 5/0/9 |
+| MMD | 0/5/0 | 0/5/2 | 0/5/9 | 4/1/3 | 4/1/3 |
+
+Detection time (s, timed parts as in `derive_criticism.py`; ARF learning, shared by the five settings, is 17 006 s,
+16 960 s at chunk 2000):
+
+| Signal | Chunk 500 | Chunk 1000 | Chunk 2000 | 10 per class | 20 per class |
+|---|---|---|---|---|---|
+| base (select + PRI) | 969 | 865 | 785 | 9 909 | 34 965 |
+| C and A (PRI + criticisms) | 1 344 | 1 223 | 1 125 | 10 293 | 35 393 |
+| B, Bn | 705 | 711 | 707 | 729 | 769 |
+| Bf | 711 | 714 | 710 | 722 | 736 |
+| MMD | 694 | 704 | 703 | 701 | 700 |
+
+Against base (F1 on the 5 drifts and detection time; `results/insects_v2/summary_by_setting.csv`):
+
+| | Settings |
+|---|---|
+| better F1 and faster | B (1000, 10pc, 20pc); Bn (500, 1000, 10pc, 20pc); Bf (500, 1000, 10pc, 20pc); MMD (10pc, 20pc) |
+| better F1 only | A-OR (1000); A-AND (10pc, 20pc) |
+| faster only | B (500, 2000); Bn (2000); Bf (2000); MMD (500, 1000, 2000) |
+| neither | C (all: same alarms as base, slower); A-OR (500, 2000, 10pc, 20pc); A-AND (500, 1000, 2000) |
+
+**Trends and why.**
+- **With A-PETE every signal is weak on INSECTS.** Base finds 0, 0 and 2 of 5 drifts at chunk 500, 1000 and 2000
+  (on the 12 synthetic streams: 28–31 of 32). A-PETE picks 6.6–6.9 prototypes per chunk for 6 classes (mean; 2–19),
+  about one per class. The "better F1" entries at chunk 500 and 1000 are 1–3 TP bought with 5–32 FP, so they are not
+  useful detectors either. Why PRI fails here and not on the synthetic streams is not established; candidate reasons,
+  untested: the drifts change feature distributions and class shares while one prototype per class barely moves, and
+  the ARF size cap (a deviation) changes the trees.
+- **With fixed G_KM prototypes all signals find the drifts.** At 10 and 20 per class, base, A, B, Bn, Bf find 5/5 and
+  MMD 4/5. Base pays with 23 and 21 FP; B (4, 7 FP), Bf (2, 9) and A-AND (2, 4) are far more precise. As on the
+  synthetic streams, the criticism signals need more than a few prototypes.
+- **Cost.** PRI's cost grows with the prototype count (9 909 s at 10, 34 965 s at 20 per class; at 20 per class it is
+  twice the ARF learning). B, Bf and MMD stay at about 700–770 s. At 10 per class, Bf gives 5/0/2 in 722 s against
+  base 5/0/23 in 9 909 s; at 20 per class, B gives 5/0/7 in 769 s against base 5/0/21 in 34 965 s.
+- **Tuned threshold** (offline sweep of γ and k, in-sample, post-hoc; `results/insects_v2/sweep_offline/sweep.csv`,
+  `sweep_offline.py --n-streams 1`). At the configured γ, base reaches 5/0/3 (k 5) at 10 per class and 5/0/2 (k 5)
+  at 20 per class; B, Bf and A-AND reach 5/0/1 at 10 per class. With A-PETE the best of any γ and k is 2/3/13 for
+  base at chunk 1000 and 4/1/5 at chunk 2000 (γ 30, k 3.5). So, as on the synthetic streams, a tuned PRI closes most of
+  the accuracy gap; the cost gap remains.
+- **Same picture as configs_v1**, with one difference: on INSECTS the A-PETE settings fail for the baseline too.
+
+**Caveats.**
+- One stream, one seed, 5 drifts: one drift moves F1 a lot.
+- ARF trees are capped at 10 MB (deviation); the synthetic batches were not.
+- Bn and Bf are post-hoc designs (after crit_v1); the k sweep chooses on the evaluation data.
+- Explanation quality (`explain_quality.py`) is not computed: it regenerates the synthetic streams and its "region"
+  target needs a known changed region, which INSECTS does not have.
+
+**Code changes for the analysis** (tested; earlier tables unchanged):
+- `tables.validate` no longer requires paper groups to have a stream outside the paper; our groups still must.
+- `render` adds a row per stream outside the paper that one of our groups has; the paper's cells there read "—".
+- `sweep_offline.py --n-streams` (default 12).
+- Tests: `TableTests` in `tests/test_insects.py`, `StreamCountTest` in `tests/test_sweep_offline.py`.
+
+**Files.**
+- `results/runs/insects_v2/` (the 5 RaceCP runs and 40 derived groups; configs `<variant>_ins_<setting>.yaml`).
+- `results/insects_v2/<setting>/` (Table 4 format, `compare_*.md`).
+- `results/insects_v2/summary_by_setting.csv`, `results/insects_v2/sweep_offline/sweep.csv`.
+- `experiments/registry.csv` (5 rows).
 
 ## TP/FN/FP by the paper's definition, not the script's (2026-12-22)
 

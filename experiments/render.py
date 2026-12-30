@@ -11,7 +11,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 from matching import DESCRIPTIONS as MATCH_DESCRIPTIONS
-from streams import DISPLAY_LATEX, DISPLAY_PLAIN, STREAMS
+from streams import ALL_STREAMS, DISPLAY_LATEX, DISPLAY_PLAIN, STREAMS
 from tables import Cell, Group
 
 HEADER_LABELS = ["Algorithm", "Prototype sel.", "Chunk size", "No. prototypes"]
@@ -35,6 +35,20 @@ def _columns(g: Group) -> list[str]:
 
 def _cell_values(g: Group, c: Cell) -> list[str]:
     return [str(c.tp), str(c.fn), str(c.fp), *(c.params.get(p, "") for p in g.param_names), _fmt_time(c.time_s)]
+
+
+def _row_streams(groups: list[Group]) -> list[str]:
+    """The paper's 12 streams, then each stream outside the paper (e.g. INSECTS) that one of our groups has."""
+    return STREAMS + [s for s in ALL_STREAMS if s not in STREAMS and any(s in g.cells for g in groups)]
+
+
+def _row_values(g: Group, s: str) -> list[str]:
+    c = g.cells.get(s)
+    if c:
+        return _cell_values(g, c)
+    if g.role == "paper" and s not in STREAMS:
+        return [NOT_REPORTED] * len(_columns(g))  # stream not in the paper
+    return [""] * len(_columns(g))
 
 
 def _header_values(g: Group) -> list[str]:
@@ -84,11 +98,10 @@ def to_latex(groups: list[Group]) -> str:
     for g in groups:
         labels += ["TP", "FN", "FP", *(PARAM_LABEL_LATEX[p] for p in g.param_names), TIME_LATEX]
     lines += [" & ".join(labels) + " \\\\", "\\midrule"]
-    for s in STREAMS:
+    for s in _row_streams(groups):
         row = [DISPLAY_LATEX[s]]
         for g in groups:
-            c = g.cells.get(s)
-            row += _cell_values(g, c) if c else [""] * len(_columns(g))
+            row += _row_values(g, s)
         lines.append(" & ".join(row) + " \\\\")
     lines += ["\\bottomrule", "\\end{tabular}", ""]
     lines += [_latex_escape(n).replace("†", "$^\\dagger$") + "\\\\" for n in build_notes(groups)]
@@ -106,11 +119,10 @@ def to_wide_csv(groups: list[Group], path: Path) -> None:
     for g in groups:
         labels += ["TP", "FN", "FP", *(PARAM_LABEL_PLAIN[p] for p in g.param_names), TIME_PLAIN]
     rows.append(labels)
-    for s in STREAMS:
+    for s in _row_streams(groups):
         row = [DISPLAY_PLAIN[s]]
         for g in groups:
-            c = g.cells.get(s)
-            row += _cell_values(g, c) if c else [""] * len(_columns(g))
+            row += _row_values(g, s)
         rows.append(row)
     rows.append([])
     rows += [[n] for n in build_notes(groups)]
@@ -126,7 +138,7 @@ def compare(ours: Group, ref: Group) -> list[dict]:
         return f"{a} ({b})" + ("*" if a != b else "")
 
     rows, tot_o, tot_r = [], [0, 0, 0], [0, 0, 0]
-    for s in STREAMS:
+    for s in ALL_STREAMS:
         o, r = ours.cells.get(s), ref.cells.get(s)
         if o is None or r is None:
             continue
