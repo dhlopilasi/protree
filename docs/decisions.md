@@ -857,6 +857,52 @@ per seed instead of four.
 Output goes to `MyDrive/racep_replication/insects_seeds_v1/seed<SEED>/s1/`. `SESSION_HOURS = 6`; Run all again after
 each deadline to resume from the mid-stream checkpoint.
 
+### Seed 1 results (2026-12-31, Google Colab)
+
+**Run log.** Session 1 (15:33 → 21:33 VN, Dec 30) stopped cleanly at its deadline; session 2 (00:38 → 02:51 VN, Dec 31)
+resumed from the checkpoint and finished all four settings. Commit `3377b30`, river 0.22.0, `random_seed` 1,
+`resumed_from_checkpoint: 2`, `time_wall_s` 34 226 s (9.5 h; estimate 9 h). ARF learning 17 411 s (17 362 s at chunk
+2000; seed 42: 17 006 s). Run JSONs in `results/runs/insects_seeds_v1/ins_crit_<setting>_s1/`, four registry rows.
+
+**Derived variants.** 32 configs `<variant>_ins_<setting>_s1` (the insects_v2 variant config plus the seed line and
+`seed: 1`) and 32 runs from `derive_criticism.py`; all pass its checks (config hash equal to the shipped config, PRI trace
+reproducing the recorded alarms).
+
+TP/FN/FP (paper rule, 5 drifts), seed 42 → seed 1:
+
+| Variant | Chunk 500, γ 80 | Chunk 1000, γ 40 | Chunk 2000, γ 20 | 10 per class |
+|---|---|---|---|---|
+| base (= C) | 0/5/2 → 0/5/6 | 0/5/1 → 1/4/1 | 2/3/2 → 1/4/2 | 5/0/23 → 5/0/47 |
+| A-OR | 0/5/18 → 2/3/32 | 1/4/13 → 1/4/15 | 3/2/9 → 4/1/14 | 5/0/25 → 5/0/58 |
+| A-AND | 0/5/0 → 0/5/0 | 0/5/0 → 0/5/0 | 0/5/0 → 0/5/0 | 5/0/2 → 5/0/6 |
+| B | 0/5/16 → 2/3/26 | 1/4/12 → 0/5/14 | 2/3/7 → 4/1/12 | 5/0/4 → 5/0/17 |
+| Bn | 1/4/32 → 2/3/24 | 3/2/16 → 1/4/18 | 2/3/15 → 4/1/10 | 5/0/14 → 5/0/11 |
+| Bf | 1/4/5 → 1/4/13 | 1/4/7 → 0/5/21 | 0/5/6 → 2/3/17 | 5/0/2 → 5/0/22 |
+| MMD | 0/5/0 → 0/5/9 | 0/5/2 → 3/2/36 | 0/5/9 → 2/3/10 | 4/1/3 → 3/2/1 |
+
+Detection time at seed 1 (s): base 1 028 / 879 / 821 / 10 425; C and A 1 433 / 1 258 / 1 175 / 10 842; B and Bn
+761 / 737 / 736 / 772; Bf 767 / 741 / 738 / 764; MMD 748 / 730 / 732 / 742 (order: chunk 500, 1000, 2000, 10 per class).
+
+**What holds at seed 1 and what does not** (one more seed; no conclusion for the thesis text yet).
+- Holds: with A-PETE every signal stays weak (base 0–1 of 5 drifts; the TP of A-OR, B, Bn, Bf and MMD come with 10–36 FP), and
+  A-AND finds nothing. With G_KM 10 per class base, A-OR, A-AND, B, Bn and Bf all find 5/5 and MMD 3/5. B, Bn, Bf and MMD
+  stay 13–14× faster than base with G_KM.
+- Changes: the false alarms with G_KM roughly double for base (23 → 47) and A-OR, and grow much more for B (4 → 17) and Bf
+  (2 → 22). Every criticism signal still has fewer FP than base (A-AND 6, MMD 1, Bn 11, B 17, Bf 22 against 47), but the
+  seed-42 order "Bf and A-AND best, then B" is not stable: at seed 1 A-AND and Bn lead and Bf is last of them.
+- The FP counts move by a factor 2–10 between two seeds on the same data, so a single seed on INSECTS is not enough to
+  rank the criticism signals by FP.
+
+**PRI diagnosis at seed 1** (`results/insects_seeds_v1/seed1/pri_diagnosis/insects.csv`, medians over the 5 drifts):
+reference std / rest MAD 4.8 / 5.4 / 3.9 for A-PETE 500 / 1000 / 2000 against 0.55 for G_KM; drift peak / p99 of the
+non-drift PRI 0.38 / 0.96 / 0.66 against 1.30; A-PETE picks 6.4–6.8 prototypes per chunk. Same picture as seed 42: with
+A-PETE the reference window is noisy and the drift peaks do not stand out.
+
+**Explanation quality at seed 1** (`results/insects_seeds_v1/seed1/explain_quality/`, 0 label mismatches). Lift of the
+criticisms on novel points, stable (ctrl) / TP blocks: G_KM 1.28 / 1.36 (seed 42: 1.37 / 1.35); A-PETE 0.09–0.49 in
+stable blocks. The TP blocks of A-PETE are only 0–1 per setting. Same reading as seed 42: with G_KM the criticisms favour
+novel points about equally at drifts and in stable blocks; with A-PETE they avoid them.
+
 ## TP/FN/FP by the paper's definition, not the script's (2026-12-22)
 
 **Finding.** The paper (Sec. 6.2.1, p. 8) counts a TP when an alarm falls at t ∈ [t_d − 1.5·C, t_d + D + 1.5·C].

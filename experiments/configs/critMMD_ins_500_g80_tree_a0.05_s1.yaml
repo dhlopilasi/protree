@@ -1,0 +1,33 @@
+# ablation of B (thesis): MMD between the chunk and the previous prototypes instead of PRI.
+# Derived offline from ins_crit_500_g80_tree_a0.05_s1 (batch insects_seeds_v1, ARF seed 1, INSECTS abrupt (imbalanced), derive_criticism.py); environment: Google Colab.
+name: critMMD_ins_500_g80_tree_a0.05_s1
+role: criticism
+pairs_with: paper_racep_apete_1000_dynamic
+algorithm: RACE-P
+prototype_sel: A-PETE
+chunk_size: 500
+n_prototypes: dynamic
+explainer: APete
+kw_args: alpha=0.05
+grace_period: 80
+distance: tree
+n_trees: 100
+measure: prototype_mmd
+strategy: total
+streams:
+- insects_abrupt_imbalanced
+arf_max_size: 10
+arf_memory_estimate_period: 6000
+deviations:
+- 'ARF arf_max_size=10 MB per tree, arf_memory_estimate_period=6000 (river defaults 100 MB and 2,000,000,
+  never reached on the 12 synthetic streams): batch insects_v1 ran out of the 12.7 GB RAM of Colab free;
+  over the limit river stops splitting the least promising leaves'
+- 'stream INSECTS abrupt (imbalanced) (Souza et al. 2020): real data outside the paper, 355,275 rows,
+  33 features, 6 classes, 5 abrupt drifts; features and labels used as in the file'
+- 'chunk_size=500: not in the paper (1000 and 3000); supplementary setting, compared with the paper only
+  as a reference'
+- 'grace_period=80: same reference samples (20000-40000) as gamma 40 at chunk 1000'
+- distance=tree passed to RaceP (the paper script accepts --distance but does not forward it)
+- 'ablation of B (thesis): MMD between the chunk and the previous prototypes instead of PRI'
+- 'seed=1 for the ARF (paper and code: 42; INSECTS is a fixed file, so the data are the same); thesis robustness check over seeds'
+seed: 1
