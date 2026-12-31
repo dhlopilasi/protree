@@ -903,6 +903,46 @@ criticisms on novel points, stable (ctrl) / TP blocks: G_KM 1.28 / 1.36 (seed 42
 stable blocks. The TP blocks of A-PETE are only 0–1 per setting. Same reading as seed 42: with G_KM the criticisms favour
 novel points about equally at drifts and in stable blocks; with A-PETE they avoid them.
 
+### Seed 2 results and the three seeds together (2026-12-31, Google Colab)
+
+**Run log.** Session 1 (08:01 → 14:01 VN) stopped at its deadline (checkpoint 14:02). A resume at 15:35 lost its runtime
+at 16:01, before its first checkpoint (about 25 min redone; the user's machine had run out of RAM earlier that day).
+Session 2 (16:58 → 20:23 VN) resumed from the 14:02 checkpoint and finished all four settings. Commit `e3d922c` (adds
+only seed-1 results to `3377b30`; no code change), river 0.22.0, `random_seed` 2, `resumed_from_checkpoint: 1` (the
+15:35 resume saved nothing), `time_wall_s` 33 758 s (9.4 h). ARF learning 17 055 s (17 000 s at chunk 2000). Four
+registry rows; 32 derived configs `<variant>_ins_<setting>_s2` and runs, all passing `derive_criticism.py`'s checks.
+
+TP/FN/FP (paper rule, 5 drifts) at seeds 42 · 1 · 2, and F1 mean ± std over the three seeds:
+
+| Variant | Chunk 500, γ 80 | Chunk 1000, γ 40 | Chunk 2000, γ 20 | 10 per class |
+|---|---|---|---|---|
+| base (= C) | 0/5/2 · 0/5/6 · 1/4/7 (0.05 ± 0.07) | 0/5/1 · 1/4/1 · 1/4/2 (0.18 ± 0.13) | 2/3/2 · 1/4/2 · 2/3/0 (0.42 ± 0.13) | 5/0/23 · 5/0/47 · 5/0/21 (0.27 ± 0.07) |
+| A-OR | 0/5/18 · 2/3/32 · 1/4/12 (0.07 ± 0.05) | 1/4/13 · 1/4/15 · 1/4/6 (0.12 ± 0.03) | 3/2/9 · 4/1/14 · 2/3/3 (0.37 ± 0.02) | 5/0/25 · 5/0/58 · 5/0/33 (0.22 ± 0.06) |
+| A-AND | 0/5/0 · 0/5/0 · 0/5/0 (0) | 0/5/0 · 0/5/0 · 0/5/0 (0) | 0/5/0 · 0/5/0 · 0/5/0 (0) | 5/0/2 · 5/0/6 · 5/0/5 (0.71 ± 0.09) |
+| B | 0/5/16 · 2/3/26 · 0/5/5 (0.04 ± 0.06) | 1/4/12 · 0/5/14 · 0/5/4 (0.04 ± 0.05) | 2/3/7 · 4/1/12 · 0/5/3 (0.22 ± 0.16) | 5/0/4 · 5/0/17 · 5/0/17 (0.49 ± 0.16) |
+| Bn | 1/4/32 · 2/3/24 · 1/4/13 (0.10 ± 0.03) | 3/2/16 · 1/4/18 · 0/5/4 (0.11 ± 0.10) | 2/3/15 · 4/1/10 · 0/5/2 (0.20 ± 0.17) | 5/0/14 · 5/0/11 · 5/0/9 (0.47 ± 0.04) |
+| Bf | 1/4/5 · 1/4/13 · 1/4/2 (0.18 ± 0.06) | 1/4/7 · 0/5/21 · 0/5/2 (0.05 ± 0.07) | 0/5/6 · 2/3/17 · 0/5/2 (0.06 ± 0.08) | 5/0/2 · 5/0/22 · 5/0/11 (0.54 ± 0.22) |
+| MMD | 0/5/0 · 0/5/9 · 1/4/0 (0.11 ± 0.16) | 0/5/2 · 3/2/36 · 1/4/1 (0.14 ± 0.12) | 0/5/9 · 2/3/10 · 0/5/0 (0.08 ± 0.11) | 4/1/3 · 3/2/1 · 4/1/1 (0.71 ± 0.06) |
+
+Detection time at seed 2 (s; chunk 500 / 1000 / 2000 / 10 per class): base 1 004 / 896 / 817 / 10 237; C and A
+1 396 / 1 261 / 1 173 / 10 637; B and Bn 733 / 724 / 738 / 753; Bf 738 / 727 / 740 / 745; MMD 720 / 717 / 734 / 725.
+
+**What the three seeds show** (model variance only: the data are the same file; no conclusion for the thesis text yet).
+- **G_KM 10 per class: every criticism signal except A-OR beats base on F1 at every seed** (A-AND, B, Bn, Bf, MMD;
+  base F1 0.30 / 0.18 / 0.32), and B, Bn, Bf and MMD do it 13–14× faster than base. This is the one ranking that holds
+  across seeds.
+- Among them the order moves: by mean F1 A-AND and MMD lead (0.71), then Bf, B, Bn (0.47–0.54). Bn is the steadiest
+  (± 0.04); Bf and B swing most (Bf FP 2 → 22 → 11). MMD trades one missed drift (3–4 of 5) for 1–3 FP.
+- **A-PETE: every signal stays weak at every seed.** Base finds 0–2 of 5 drifts; the criticism signals either find
+  nothing (A-AND) or buy 1–4 TP with many FP. Chunk 2000 base is the best A-PETE cell (F1 0.42 ± 0.13).
+- **PRI diagnosis at seed 2** (`results/insects_seeds_v1/seed2/pri_diagnosis/insects.csv`): reference std / rest MAD
+  4.5 / 6.6 / 6.1 for A-PETE against 0.76 for G_KM; drift peak / p99 0.49 / 0.45 / 1.32 against 1.37; 6.6–7.0
+  prototypes per chunk. Same picture at all three seeds.
+- **Explanation quality at seed 2** (`results/insects_seeds_v1/seed2/explain_quality/`, 0 label mismatches over 31 437
+  criticisms): novelty lift G_KM 1.41 stable / 1.29 TP blocks; A-PETE 0.07–0.36 in stable blocks. Same reading at all
+  three seeds: with G_KM the criticisms favour novel points as much in stable blocks as at drifts, so on INSECTS they
+  are not shown to single out what changed.
+
 ## TP/FN/FP by the paper's definition, not the script's (2026-12-22)
 
 **Finding.** The paper (Sec. 6.2.1, p. 8) counts a TP when an alarm falls at t ∈ [t_d − 1.5·C, t_d + D + 1.5·C].
